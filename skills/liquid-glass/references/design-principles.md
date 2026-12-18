@@ -17,6 +17,9 @@ light on its rims, and reacts to touch as if it were fluid.
 | Content (bottom) | Opaque or plain | Articles, cards in a feed, lists, tables |
 | Transitional | Glass while interacting | Switch and slider thumbs while held |
 
+Pick components by role, not by name: a website header is a toolbar on the chrome layer;
+the navigation bar is the top bar of an app screen. The chooser is in `../SKILL.md`.
+
 ## Optical properties and their web equivalents
 
 | Property | What happens | On the web |

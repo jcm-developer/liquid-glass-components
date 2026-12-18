@@ -24,12 +24,14 @@ JavaScript only.
 ## Quick start
 
 1. Copy `snippets/tokens.css` and load it first.
-2. Copy the component snippets you need (`snippets/glass-*.css`). The usage markup is in the
-   docblock at the top of each file; use it as written.
+2. Copy the component snippets you need (`snippets/glass-*.css`). Each docblock shows example
+   markup: keep its class names, ARIA attributes and `data-*` hooks, and write everything
+   else for the project (see [Snippets are references](#snippets-are-references)).
 3. Optional but recommended: copy `snippets/liquid-glass.js` and load it with `defer`. It adds
    real refraction to elements with `data-refract`, sliding selection indicators, switch
    toggling, slider fill and dock magnification.
-4. For a custom glass element, use `.glass-surface` from `snippets/glass-surface.css`.
+4. For a glass element no snippet covers, build it from `.glass-surface`
+   (`snippets/glass-surface.css`) with the recipe in [Building a component](#building-a-component).
 
 ```html
 <link rel="stylesheet" href="tokens.css">
@@ -216,6 +218,56 @@ Use the dual ring (black outline plus white ring) so focus is visible on any bac
    children; render tooltips and menus outside glass containers.
 5. Pause decorative animation behind glass when it is off screen.
 
+## Snippets are references
+
+The snippets show how each component is built. They are not finished screens to paste.
+
+- **Keep the contract:** class names, the element structure the CSS selects on, ARIA roles
+  and states, `data-refract` and the other `data-*` hooks that `liquid-glass.js` reads.
+- **Replace the example content:** labels, titles, brand names, links, icons, the number of
+  items and the actions are placeholders ("Library", "Brand", "Edit"). Never ship them; write
+  what the project needs.
+- **Use the project's syntax:** translate the markup to JSX, Vue, Svelte or the project's
+  templates, and its icons and routing, keeping the same classes and attributes.
+- **Extend in the same style:** when the project needs something the snippet lacks (text
+  links in a header, a badge, an extra slot), add a BEM element to the component with flat
+  fills and the existing tokens, and give it the same states and fallbacks.
+- **Adjust sizes and layout** through tokens or new rules in the project's stylesheet; keep
+  the material block, the no glass on glass rule and the four accessibility fallbacks.
+
+## Choosing a component
+
+| The project needs | Use |
+|---|---|
+| A website header with brand, links and actions | `glass-toolbar--fixed`, adding the links it needs |
+| An app screen top bar: back button, title, actions, large title that collapses | `glass-nav-bar` |
+| Bottom navigation between a few sections | `glass-tab-bar` |
+| Side navigation with many sections | `glass-sidebar` |
+| A floating group of tools or formatting actions | `glass-toolbar` |
+| A launcher of apps or shortcuts | `glass-dock` |
+| A choice between two to five views in place | `glass-segmented` |
+| A dialog, or a panel from the bottom on mobile | `glass-modal`, `glass-modal--sheet` |
+| A menu anchored to a button | `glass-popover` |
+| Anything else on the chrome layer | `.glass-surface` and the recipe below |
+
+## Building a component
+
+Every snippet follows the same recipe. Follow it to adapt one or to build a new one:
+
+1. **Root carries the material block** in this order: `position: relative`,
+   `isolation: isolate`, `background: var(--glass-bg)`, the paired `-webkit-backdrop-filter`
+   and `backdrop-filter` with `blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation))`,
+   `box-shadow: var(--glass-shadow-rim), var(--glass-shadow)`, the transparent 1px outline,
+   `color: var(--glass-text-primary)` and `text-shadow: var(--glass-text-shadow)`.
+2. **Children are flat:** `var(--glass-fill)` and `var(--glass-fill-hover)` backgrounds, never
+   a second backdrop filter. Inner radius = outer radius minus padding.
+3. **States:** hover, active (grow with `--glass-press-scale`, never shrink), focus-visible
+   (dual ring), disabled, and the selected state in ARIA.
+4. **Variants** are token overrides (`--glass-tint`, `--glass-tint-rgb`), not new declarations.
+5. **The four fallbacks** from [Mandatory accessibility fallbacks](#mandatory-accessibility-fallbacks).
+6. **Optional enhancement:** `data-refract` on the root, and a behaviour from
+   `liquid-glass.js` when one fits (`data-glass-indicator` for a sliding selection).
+
 ## Component snippets
 
 | File | Component |
@@ -226,7 +278,7 @@ Use the dual ring (black outline plus white ring) so focus is visible on any bac
 | `glass-button.css` | Button: regular, prominent, icon, small, plain |
 | `glass-card.css` | Floating panel |
 | `glass-dock.css` | Dock with proximity magnification |
-| `glass-nav-bar.css` | Screen navigation bar: glass button groups, collapsing large title, scroll edge |
+| `glass-nav-bar.css` | App screen bar (iOS style): back and action groups, collapsing large title, scroll edge. Not a website header |
 | `glass-modal.css` | Modal and bottom sheet on `<dialog>` |
 | `glass-popover.css` | Contextual menu |
 | `glass-search.css` | Search pill that widens on focus |
@@ -236,21 +288,24 @@ Use the dual ring (black outline plus white ring) so focus is visible on any bac
 | `glass-tab-bar.css` | Tab bar with sliding indicator |
 | `glass-toast.css` | Notification |
 | `glass-toggle.css` | Switch with lens thumb |
-| `glass-toolbar.css` | Tool pill and fixed website header (brand and links) |
+| `glass-toolbar.css` | Tool pill, and the website header (`--fixed`) with brand and actions |
 
-Each snippet includes its usage markup, hover, active, focus-visible and disabled states, and
+Each snippet includes example markup, hover, active, focus-visible and disabled states, and
 all four accessibility fallbacks.
 
 ## Do and don't
 
 ### Do
 - Reserve glass for the chrome layer, over content worth seeing through.
+- Adapt the snippets to the project: its content, its framework, its extra elements.
 - Include every accessibility fallback, with `!important` on `backdrop-filter: none`.
 - Pair `-webkit-backdrop-filter` with `backdrop-filter`.
 - Make pressed controls grow; let selections slide.
 - Keep text at weight 500 or more.
 
 ### Don't
+- Don't ship the example content from a docblock (placeholder labels, "Brand", demo icons).
+- Don't use `glass-nav-bar` as a website header; that is `glass-toolbar--fixed`.
 - Don't apply glass to content, and don't stack glass on glass.
 - Don't rely on refraction: it is Chromium only.
 - Don't use a heavy blur (20px or more): that is frosted glass, not Liquid Glass.

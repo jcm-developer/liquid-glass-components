@@ -29,7 +29,9 @@ agents developing this repository. They are unrelated.
    prompt into any agent.
 2. The agent reads `SKILL.md` or its adapter, then the snippets it needs.
 3. It copies `tokens.css`, the component snippets and, for refraction and behaviours,
-   `liquid-glass.js` into the user's project.
+   `liquid-glass.js` into the user's project, then writes the markup for that project:
+   docblock markup is a reference (classes, ARIA and `data-*` hooks are the contract; labels,
+   links and icons are placeholders). `SKILL.md` says so in "Snippets are references".
 
 ## Invariants
 
@@ -41,6 +43,10 @@ agents developing this repository. They are unrelated.
 - `SKILL.md` lists every snippet; `check-docs.mjs` enforces it.
 
 ## Gotchas
+
+- Agents follow instructions literally. Wording such as "use it as written" made them paste
+  the docblock placeholders ("Library", "Edit") and pick `glass-nav-bar` for a website
+  header. Keep the reference framing and the component chooser in `SKILL.md`.
 
 - Adapters embed a short CSS example. When the material changes, update those examples too;
   a stale example teaches the old look.

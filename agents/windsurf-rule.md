@@ -20,3 +20,5 @@ toasts, floating buttons, switches, sliders or any chrome/control element with a
 8. Weight 500+, 16px body text on glass
 9. At most 3 glass surfaces visible on mobile
 10. Never use `will-change: backdrop-filter` or animate `backdrop-filter`
+11. Snippets are references: keep class names, ARIA and `data-*` hooks; replace example labels, links and icons with the project's own and use its framework
+12. Website header: `glass-toolbar--fixed`; `glass-nav-bar` is an app screen bar, not a website header

@@ -47,6 +47,12 @@ Prefer the tokens in `tokens.css` (`var(--glass-bg)`, `var(--glass-shadow-rim)`)
 - `prefers-reduced-motion: reduce`: no transitions
 - `forced-colors: active`: Canvas/CanvasText system colours
 
+## Using the snippets
+- Snippets are references, not templates: keep class names, ARIA and `data-*` hooks
+- Replace example labels, links and icons with the project's own; write the markup in the project's framework
+- Extend a component with new BEM elements (flat fills, existing tokens, same fallbacks) when it lacks something
+- Website header: `glass-toolbar--fixed`; `glass-nav-bar` is an app screen bar, not a website header
+
 ## Typography: weight 500+, 16px body. No mix-blend-mode on text.
 ## Performance: at most 3 glass surfaces on mobile. No will-change: backdrop-filter.
 

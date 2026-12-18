@@ -26,6 +26,12 @@ Liquid Glass material on the web. Full rules: `.agents/skills/liquid-glass/SKILL
 8. **Typography:** weight 500 or more on glass; 16px body, 14px metadata; no
    `mix-blend-mode` on text.
 9. Always pair `-webkit-backdrop-filter` with `backdrop-filter`.
+10. **Snippets are references, not templates.** Keep their class names, ARIA attributes and
+    `data-*` hooks; replace the example labels, links and icons with the project's own, write
+    the markup in the project's framework, and extend a component with new BEM elements in
+    the same style when it lacks something.
+11. **Website header:** `glass-toolbar--fixed`. `glass-nav-bar` is an app screen bar (back
+    button, collapsing large title), not a website header.
 
 ## Design tokens
 
@@ -34,9 +40,9 @@ Liquid Glass material on the web. Full rules: `.agents/skills/liquid-glass/SKILL
 
 ## Component snippets
 
-`snippets/` holds one CSS file per component, with its usage markup in the top docblock, plus
+`snippets/` holds one CSS file per component, with example markup in the top docblock, plus
 `glass-surface.css` for custom glass elements and `liquid-glass.js` for refraction and
-behaviours.
+behaviours. `SKILL.md` has the component chooser and the recipe for building new ones.
 
 ## Build and test
 

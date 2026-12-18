@@ -24,5 +24,7 @@ When generating UI components with a glass aesthetic:
 10. Never use `will-change: backdrop-filter` (causes iOS crashes) or animate `backdrop-filter`
 11. Never use `border-image` with `border-radius` (incompatible per spec)
 12. Never use `mix-blend-mode` on text over glass
+13. Snippets are references, not templates: keep class names, ARIA and `data-*` hooks; replace example labels, links and icons with the project's own and write the markup in the project's framework
+14. Website header: `glass-toolbar--fixed`; `glass-nav-bar` is an app screen bar (back button, collapsing title), not a website header
 
 See the project's `skills/liquid-glass/snippets/tokens.css` for design tokens.
