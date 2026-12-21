@@ -24,7 +24,9 @@
  *   .glass-tabs, .glass-segmented, .glass-sidebar__nav, [data-glass-indicator]
  *       spring-driven selection indicator that stretches with its speed and turns into a
  *       clear lens (is-lens) while held or travelling; horizontal bars can be scrubbed by
- *       dragging it; roving focus, arrow keys
+ *       dragging it; roving focus, arrow keys. A tab bar's lens magnifies the tab under it;
+ *       a sidebar's indicator trails like gel
+ *   .glass-tabs--minimize  folds to icons while the page scrolls down (is-minimized)
  *   .glass-btn, [data-glass-press]
  *       liquid press: swells, follows a drag like a rubber band, wobbles back like gel
  *   .glass-btn--reveal icon button that opens into its word on a spring; a finger keeps it a moment
@@ -38,6 +40,8 @@
  *   .glass-popover     button that unfolds into its panel; the label comes back letter by letter
  *       (menus: arrow keys, Home and End, typeahead, checkbox and radio rows)
  *   .glass-toggle      aria-checked switching
+ *   .glass-input       shakes like gel each time aria-invalid turns "true"; .glass-field__reveal
+ *       shows and hides a password
  *   .glass-radio       the fill travels from the old choice to the new one
  *   .glass-slider      fill percentage and linked <output>
  *   .glass-progress    the fill follows aria-valuenow on a spring and its head swells
@@ -45,6 +49,11 @@
  *   .glass-page-control the current dot travels as a worm; arrow keys
  *   .glass-badge       buds off its control, pops on a new count, sinks back when emptied
  *   .glass-context     context menu that wells up from the press point; long press, keys
+ *   .glass-modal       a centred dialog grows out of the button that opened it and goes back
+ *       into it; a sheet drags between detents, and its top bulges when pulled past its top
+ *   .glass-toolbar--bud  contextual tools that bud off their pill on a neck while .is-open;
+ *       buttons with aria-controls toggle them
+ *   .glass-toolbar--condense  a header that splits into two drops, brand and actions, on scroll
  *   .glass-dock        proximity magnification
  *   .glass-nav-bar     scroll edge and collapsing title (is-scrolled, is-collapsed)
  *   .glass-sheen       pointer-reactive highlight
@@ -626,6 +635,21 @@
     return t * t * (3 - 2 * t);
   }
 
+  /**
+   * Finds the element that scrolls a component: its nearest ancestor with a scrollable
+   * overflow, or null when the window scrolls it.
+   *
+   * @param {HTMLElement} el - The component.
+   * @return {?HTMLElement} The scroll container, or null for the window.
+   */
+  function scrollParent(el) {
+    for (let node = el.parentElement; node && node !== document.body && node !== html; node = node.parentElement) {
+      const overflow = global.getComputedStyle(node).overflowY;
+      if (overflow === 'auto' || overflow === 'scroll') return node;
+    }
+    return null;
+  }
+
   /* ── Pointer and press ── */
 
   let pointerBound = false;
@@ -801,15 +825,26 @@
   }
 
   /**
-   * Initialises every registered behaviour and refraction inside a root. Safe to call again
-   * after adding markup; already initialised elements are skipped.
+   * Initialises every registered behaviour and refraction inside a root, the root included.
+   * Safe to call again after adding markup; already initialised elements are skipped.
    *
    * @param {ParentNode} [root=document] - The subtree to scan.
    */
   function init(root) {
     const scope = root || document;
-    registry.forEach(([selector, initElement]) => scope.querySelectorAll(selector).forEach(initElement));
-    scope.querySelectorAll('[data-refract]').forEach((el) => refract(el));
+    /**
+     * Lists the elements of the subtree that match a selector, the root first when it does.
+     *
+     * @param {string} selector - The selector.
+     * @return {Element[]} The matches.
+     */
+    const within = (selector) => {
+      const found = [...scope.querySelectorAll(selector)];
+      if (scope.matches && scope.matches(selector)) found.unshift(scope);
+      return found;
+    };
+    registry.forEach(([selector, initElement]) => within(selector).forEach(initElement));
+    within('[data-refract]').forEach((el) => refract(el));
     bindPointer();
     bindPress();
     started = true;
@@ -837,7 +872,7 @@
       html, mq, blockers, coarse, reducedMotion, isChromium, SVG_NS, num, resizeObserver,
       liquidMotion, spring, aim, stepSpring, settled, animate, rubberBand,
       SPRING_SLIDE, SPRING_PRESS, SPRING_FOLLOW, SPRING_JELLY_X, SPRING_JELLY_Y,
-      clamp01, lerp, smoothstep, register, expose,
+      clamp01, lerp, smoothstep, scrollParent, register, expose,
     },
   };
 
@@ -861,8 +896,8 @@
   'use strict';
   const C = global.LiquidGlass && global.LiquidGlass._core;
   if (!C) return;
-  const { html, blockers, resizeObserver, liquidMotion, spring, aim, animate, SPRING_SLIDE,
-    SPRING_PRESS, SPRING_JELLY_X } = C;
+  const { html, blockers, resizeObserver, liquidMotion, spring, aim, animate, scrollParent,
+    SPRING_SLIDE, SPRING_PRESS, SPRING_JELLY_X } = C;
 
   /* ── Selection indicator ── */
 
@@ -870,6 +905,14 @@
   const ITEM_SELECTOR = '[role="tab"], [role="radio"], [data-glass-item], .glass-sidebar__link';
   /** Containers that get an indicator. */
   const INDICATOR_SELECTOR = '.glass-tabs, .glass-segmented, .glass-sidebar__nav, [data-glass-indicator]';
+  /** A sidebar indicator's tail: slower than its head, so it trails behind like gel. */
+  const SPRING_TRAIL = { w: 9, z: 0.85 };
+  /** The indicator speed (px/s) at which a tab bar's lens magnifies fully. */
+  const MAGNIFY_SPEED = 600;
+  /** How far a page scrolls one way (px) before a minimizing tab bar changes. */
+  const MINIMIZE_TRAVEL = 12;
+  /** Within this distance of the top (px) a minimizing tab bar always shows its labels. */
+  const MINIMIZE_TOP = 24;
 
   /**
    * Returns the ARIA attribute that marks an item as selected.
@@ -922,6 +965,8 @@
     const current = () => items.find(isOn) || null;
     const roving = items.every((item) => /^(tab|radio)$/.test(item.getAttribute('role') || ''));
     const vertical = el.getAttribute('aria-orientation') === 'vertical' || el.classList.contains('glass-sidebar__nav');
+    // A tab bar's lens magnifies what it passes over: icon and label tabs only.
+    const magnify = el.classList.contains('glass-tabs') && !el.classList.contains('glass-tabs--inline');
 
     const indicator = document.createElement('span');
     indicator.className = 'glass-indicator';
@@ -939,7 +984,10 @@
       h: spring(0, SPRING_SLIDE),
     };
     const swell = spring(1, SPRING_PRESS);
-    const springs = [geo.x, geo.y, geo.w, geo.h, swell];
+    // A sidebar's indicator leaves a gel trail: its leading edge follows geo.y, its trailing
+    // edge this slower spring, so it stretches from where it left and then catches up.
+    const trail = el.classList.contains('glass-sidebar__nav') ? spring(0, SPRING_TRAIL) : null;
+    const springs = [geo.x, geo.y, geo.w, geo.h, swell].concat(trail ? [trail] : []);
     const motion = { frame: 0 };
     let held = false;
     if (springy) {
@@ -952,10 +1000,22 @@
      */
     function render() {
       indicator.style.setProperty('--glass-ind-x', geo.x.x + 'px');
-      indicator.style.setProperty('--glass-ind-y', geo.y.x + 'px');
       indicator.style.setProperty('--glass-ind-w', Math.max(0, geo.w.x) + 'px');
-      indicator.style.setProperty('--glass-ind-h', Math.max(0, geo.h.x) + 'px');
       const speed = Math.abs(vertical ? geo.y.v : geo.x.v);
+      if (trail) {
+        const h = Math.max(0, geo.h.x);
+        const top = Math.min(geo.y.x, trail.x);
+        const length = Math.max(geo.y.x, trail.x) + h - top;
+        indicator.style.setProperty('--glass-ind-y', top + 'px');
+        indicator.style.setProperty('--glass-ind-h', length + 'px');
+        // The longer the trail, the thinner it gets, as gel does when pulled.
+        const thin = h ? Math.min(0.14, ((length - h) / h) * 0.07) : 0;
+        indicator.style.scale = (1 - thin).toFixed(4) + ' 1';
+        indicator.classList.toggle('is-lens', speed > 300 && !blockers.some((m) => m.matches));
+        return;
+      }
+      indicator.style.setProperty('--glass-ind-y', geo.y.x + 'px');
+      indicator.style.setProperty('--glass-ind-h', Math.max(0, geo.h.x) + 'px');
       const k = Math.min(speed / 2400, 0.16);
       const along = ((1 + k) * swell.x).toFixed(4);
       const across = ((1 - k * 0.6) * swell.x).toFixed(4);
@@ -963,6 +1023,24 @@
       // The clear lens look stands down under the preferences that need solid fills.
       const lens = (held || speed > 300) && !blockers.some((m) => m.matches);
       indicator.classList.toggle('is-lens', lens);
+      if (magnify) magnifyUnder(held ? 1 : Math.min(1, speed / MAGNIFY_SPEED));
+    }
+
+    /**
+     * Grows the content of the tabs under the lens: --glass-tab-mag is 1 for a tab centred
+     * under it and falls to 0 one tab away, scaled by how much of a lens it is.
+     *
+     * @param {number} amount - How much of a lens the indicator is, from 0 to 1.
+     */
+    function magnifyUnder(amount) {
+      const centre = geo.x.x + geo.w.x / 2;
+      // Read every position first, then write, so the frame lays out once.
+      const near = items.map((item) => Math.max(0, 1 - Math.abs(item.offsetLeft + item.offsetWidth / 2 - centre) / item.offsetWidth));
+      items.forEach((item, i) => {
+        const mag = near[i] * amount;
+        if (mag > 0.001) item.style.setProperty('--glass-tab-mag', mag.toFixed(3));
+        else item.style.removeProperty('--glass-tab-mag');
+      });
     }
 
     /**
@@ -980,6 +1058,13 @@
           geo[key].v = 0;
         }
       });
+      if (trail) {
+        aim(trail, box.y);
+        if (jump) {
+          trail.x = box.y;
+          trail.v = 0;
+        }
+      }
       if (jump) render();
       else animate(motion, springs, render);
     }
@@ -1160,6 +1245,34 @@
   }
 
   /**
+   * Minimizes a .glass-tabs--minimize tab bar to its icons while the page scrolls down, and
+   * opens its labels again when it scrolls back up, reaches the top or the bar takes focus.
+   * It follows its nearest scrolling ancestor, else the window.
+   *
+   * @param {HTMLElement} el - The tab bar.
+   */
+  function initMinimize(el) {
+    if (el.__glassMinimize) return;
+    el.__glassMinimize = true;
+    const scroller = scrollParent(el);
+    const top = () => (scroller ? scroller.scrollTop : global.scrollY);
+    let last = top();
+    let run = 0;
+    const set = (on) => el.classList.toggle('is-minimized', on);
+    (scroller || global).addEventListener('scroll', () => {
+      const y = top();
+      const d = y - last;
+      last = y;
+      // Distance travelled in one direction: a change of direction starts it again.
+      run = Math.sign(d) === Math.sign(run) ? run + d : d;
+      if (y <= MINIMIZE_TOP) set(false);
+      else if (run > MINIMIZE_TRAVEL) set(true);
+      else if (run < -MINIMIZE_TRAVEL) set(false);
+    }, { passive: true });
+    el.addEventListener('focusin', () => set(false));
+  }
+
+  /**
    * Selects an item of an initialised tab bar, segmented control or sidebar.
    *
    * @param {HTMLElement} container - The indicator container.
@@ -1172,6 +1285,7 @@
   }
 
   C.register(INDICATOR_SELECTOR, initIndicator);
+  C.register('.glass-tabs--minimize', initMinimize);
   C.expose('select', select);
 })(typeof window !== 'undefined' ? window : this);
 
@@ -1206,6 +1320,126 @@
   }
 
   C.register('.glass-toggle', initToggle);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Input: a .glass-input that shakes off a wrong entry like gel, and the password eye.
+ *
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { liquidMotion, spring, animate } = C;
+
+  /* ── Input ── */
+
+  /** The shake: quick and barely damped, so the field swings a few times like gel. */
+  const SPRING_INPUT_SHAKE = { w: 38, z: 0.2 };
+  /** The sideways kick a wrong entry gives the field (px/s). */
+  const INPUT_KICK = 330;
+  /** How much the field squashes per px/s of speed: it stretches along its swing. */
+  const INPUT_SQUASH = 1 / 5000;
+
+  /**
+   * Finds the error message of a field: the .glass-field__error that aria-describedby or
+   * aria-errormessage names.
+   *
+   * @param {HTMLElement} input - The .glass-input.
+   * @return {?HTMLElement} The message, or null.
+   */
+  function errorOf(input) {
+    const ids = ((input.getAttribute('aria-errormessage') || '') + ' ' + (input.getAttribute('aria-describedby') || '')).trim();
+    if (!ids) return null;
+    for (const id of ids.split(/\s+/)) {
+      const el = document.getElementById(id);
+      if (el && el.classList.contains('glass-field__error')) return el;
+    }
+    return null;
+  }
+
+  /**
+   * Shakes a field once, and condenses its error message again. Runs each time the page sets
+   * aria-invalid="true", even when it was already true, so every refused try answers.
+   *
+   * @param {HTMLElement} input - The .glass-input.
+   */
+  function refuse(input) {
+    const error = errorOf(input);
+    if (error) {
+      // Replays the CSS condense: drop the animation for one style pass, then give it back.
+      error.style.animation = 'none';
+      void error.offsetWidth;
+      error.style.animation = '';
+    }
+    if (!liquidMotion()) return;
+    // A password field shakes with its eye: the shared box moves, not the input alone.
+    const box = input.closest('.glass-field__control') || input;
+    const st = box.__glassShake || (box.__glassShake = { frame: 0, x: spring(0, SPRING_INPUT_SHAKE) });
+    st.x.v -= INPUT_KICK;
+    const render = () => {
+      const squash = Math.min(0.05, Math.abs(st.x.v) * INPUT_SQUASH);
+      box.style.setProperty('--glass-input-x', st.x.x.toFixed(2) + 'px');
+      box.style.setProperty('--glass-input-sx', (1 + squash).toFixed(4));
+      box.style.setProperty('--glass-input-sy', (1 - squash * 0.8).toFixed(4));
+    };
+    box.classList.add('is-liquid');
+    render();
+    animate(st, [st.x], render, () => {
+      box.classList.remove('is-liquid');
+      ['--glass-input-x', '--glass-input-sx', '--glass-input-sy'].forEach((p) => box.style.removeProperty(p));
+    });
+  }
+
+  let watcher = null;
+
+  /**
+   * Watches a field's aria-invalid: setting it to "true" shakes the field. One observer serves
+   * every field.
+   *
+   * @param {HTMLElement} input - The .glass-input.
+   */
+  function initInput(input) {
+    if (input.__glassInput) return;
+    input.__glassInput = true;
+    if (!watcher) {
+      watcher = new MutationObserver((records) => {
+        records.forEach((r) => {
+          if (r.target.getAttribute('aria-invalid') === 'true') refuse(r.target);
+        });
+      });
+    }
+    watcher.observe(input, { attributes: true, attributeFilter: ['aria-invalid'] });
+  }
+
+  /**
+   * Makes a .glass-field__reveal button show and hide the password in its field: it flips
+   * the input between type="password" and type="text" and sets aria-pressed, which opens
+   * the eye in CSS. The caret stays where it was.
+   *
+   * @param {HTMLElement} button - The .glass-field__reveal.
+   */
+  function initReveal(button) {
+    if (button.__glassReveal) return;
+    const input = button.parentElement && button.parentElement.querySelector('.glass-input');
+    if (!input) return;
+    button.__glassReveal = true;
+    button.addEventListener('click', () => {
+      const shown = button.getAttribute('aria-pressed') !== 'true';
+      const focused = document.activeElement === input;
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      input.type = shown ? 'text' : 'password';
+      button.setAttribute('aria-pressed', String(shown));
+      if (focused && start != null) input.setSelectionRange(start, end);
+    });
+  }
+
+  C.register('.glass-input', initInput);
+  C.register('.glass-field__reveal', initReveal);
 })(typeof window !== 'undefined' ? window : this);
 
 /**
@@ -1673,24 +1907,9 @@
   'use strict';
   const C = global.LiquidGlass && global.LiquidGlass._core;
   if (!C) return;
-  const { html } = C;
+  const { scrollParent } = C;
 
   /* ── Navigation bar ── */
-
-  /**
-   * Finds the element that scrolls a navigation bar: its nearest ancestor with a scrollable
-   * overflow, or null when the window scrolls it.
-   *
-   * @param {HTMLElement} el - The .glass-nav-bar.
-   * @return {?HTMLElement} The scroll container, or null for the window.
-   */
-  function scrollParent(el) {
-    for (let node = el.parentElement; node && node !== document.body && node !== html; node = node.parentElement) {
-      const overflow = global.getComputedStyle(node).overflowY;
-      if (overflow === 'auto' || overflow === 'scroll') return node;
-    }
-    return null;
-  }
 
   /**
    * Shows the scroll edge once content moves under a navigation bar, and moves the title
@@ -2529,6 +2748,529 @@
   }
 
   C.register('.glass-context', initContext);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Modal and Sheet: a .glass-modal that grows out of the button that opened it, and a
+ * .glass-modal--sheet that the hand can drag between detents and pull down to close.
+ *
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { liquidMotion, spring, aim, animate, rubberBand, lerp, smoothstep } = C;
+
+  /* ── Modal ── */
+
+  /** Growing out of the button, horizontal axis: it inflates a little past its size. */
+  const SPRING_MODAL_OPEN_X = { w: 15, z: 0.62 };
+  /** Vertical axis: a beat slower, so the panel wobbles like gel as it lands. */
+  const SPRING_MODAL_OPEN_Y = { w: 12, z: 0.55 };
+  /** Going back into the button: quick, without bounce. */
+  const SPRING_MODAL_CLOSE = { w: 26, z: 1 };
+  /** How long a closing dialog stays on screen while it goes back into its button (ms). */
+  const MODAL_RETURN = 380;
+  /** A press this recent (ms) is taken as the one that opened a dialog. */
+  const OPENER_GAP = 1000;
+
+  let lastPress = null;
+  let lastPressAt = 0;
+  let tracking = false;
+
+  /**
+   * Remembers the last button or link pressed, the likely opener of a dialog that opens next.
+   * One listener serves every dialog.
+   */
+  function trackPresses() {
+    if (tracking) return;
+    tracking = true;
+    document.addEventListener('click', (e) => {
+      const hit = e.target.closest && e.target.closest('button, a, [role="button"]');
+      if (!hit) return;
+      lastPress = hit;
+      lastPressAt = performance.now();
+    }, true);
+  }
+
+  /**
+   * Finds the control that opened a dialog: the only element that names it (data-dialog,
+   * commandfor or aria-controls), else the button pressed just before it opened.
+   *
+   * @param {HTMLDialogElement} dialog - The dialog.
+   * @return {?HTMLElement} The opener, or null when there is none to grow from.
+   */
+  function openerOf(dialog) {
+    let found = null;
+    if (dialog.id) {
+      const id = CSS.escape(dialog.id);
+      const named = [...document.querySelectorAll(`[data-dialog="${id}"], [commandfor="${id}"], [aria-controls="${id}"]`)];
+      if (named.includes(lastPress)) found = lastPress;
+      else if (named.length === 1) found = named[0];
+    }
+    if (!found && lastPress && performance.now() - lastPressAt < OPENER_GAP && !dialog.contains(lastPress)) found = lastPress;
+    return found && found.getBoundingClientRect().width ? found : null;
+  }
+
+  /**
+   * Makes a centred .glass-modal grow out of the button that opened it: the button's glass
+   * travels to the centre and inflates into the panel, its content surfacing last; on close it
+   * goes back into the button. With no button to grow from, or under reduced motion, the CSS
+   * entrance and exit play.
+   *
+   * @param {HTMLDialogElement} dialog - The .glass-modal.
+   * @param {HTMLElement} panel - Its .glass-modal__panel.
+   */
+  function initGrow(dialog, panel) {
+    const st = { frame: 0, x: spring(0, SPRING_MODAL_OPEN_X), y: spring(0, SPRING_MODAL_OPEN_Y) };
+    let opener = null;
+    let from = null;
+    let to = null;
+    let radius = 0;
+
+    /** Writes the panel's place, size, corners and content opacity from the two springs. */
+    const render = () => {
+      const sx = Math.max(0.01, lerp(from.width / to.width, 1, st.x.x));
+      const sy = Math.max(0.01, lerp(from.height / to.height, 1, st.y.x));
+      const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+      const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+      // The corners keep their drawn size under the stretch: the button's pill grows into the
+      // panel's radius.
+      const r = lerp(from.height / 2, radius, Math.min(1, Math.max(0, st.x.x)));
+      panel.style.setProperty('--glass-modal-x', (dx * (1 - st.x.x)).toFixed(2) + 'px');
+      panel.style.setProperty('--glass-modal-y', (dy * (1 - st.y.x)).toFixed(2) + 'px');
+      panel.style.setProperty('--glass-modal-sx', sx.toFixed(4));
+      panel.style.setProperty('--glass-modal-sy', sy.toFixed(4));
+      panel.style.setProperty('--glass-modal-rx', (r / sx).toFixed(2) + 'px');
+      panel.style.setProperty('--glass-modal-ry', (r / sy).toFixed(2) + 'px');
+      panel.style.setProperty('--glass-modal-content', smoothstep(0.45, 0.95, st.x.x).toFixed(3));
+    };
+
+    /** Puts everything back once the panel is home in its button. */
+    const settleClosed = () => {
+      dialog.classList.remove('is-liquid');
+      dialog.style.removeProperty('transition-duration');
+      ['x', 'y', 'sx', 'sy', 'rx', 'ry', 'content'].forEach((p) => panel.style.removeProperty('--glass-modal-' + p));
+      if (opener) opener.style.removeProperty('opacity');
+      opener = null;
+    };
+
+    const open = () => {
+      const by = openerOf(dialog);
+      if (!liquidMotion() || !by) return;
+      if (opener && opener !== by) opener.style.removeProperty('opacity');
+      opener = by;
+      from = opener.getBoundingClientRect();
+      // Measure the panel where it rests: is-liquid drops the CSS entrance first.
+      const fresh = !dialog.classList.contains('is-liquid');
+      dialog.classList.add('is-liquid');
+      dialog.style.transitionDuration = MODAL_RETURN + 'ms';
+      if (fresh) {
+        ['x', 'y', 'sx', 'sy'].forEach((p) => panel.style.removeProperty('--glass-modal-' + p));
+        st.x.x = 0;
+        st.x.v = 0;
+        st.y.x = 0;
+        st.y.v = 0;
+      }
+      to = panel.getBoundingClientRect();
+      if (!fresh) {
+        // Reopened on its way back: measure without the transform it still carries.
+        const sx = parseFloat(panel.style.getPropertyValue('--glass-modal-sx')) || 1;
+        const sy = parseFloat(panel.style.getPropertyValue('--glass-modal-sy')) || 1;
+        const w = to.width / sx;
+        const h = to.height / sy;
+        to = { left: to.left + to.width / 2 - w / 2, top: to.top + to.height / 2 - h / 2, width: w, height: h };
+      }
+      radius = parseFloat(global.getComputedStyle(panel).borderTopLeftRadius) || 0;
+      opener.style.opacity = '0';
+      aim(st.x, 1, SPRING_MODAL_OPEN_X);
+      aim(st.y, 1, SPRING_MODAL_OPEN_Y);
+      render();
+      animate(st, [st.x, st.y], render);
+    };
+
+    const close = () => {
+      if (!dialog.classList.contains('is-liquid') || !opener) return;
+      if (!liquidMotion() || !opener.isConnected) {
+        settleClosed();
+        return;
+      }
+      from = opener.getBoundingClientRect();
+      aim(st.x, 0, SPRING_MODAL_CLOSE);
+      aim(st.y, 0, SPRING_MODAL_CLOSE);
+      animate(st, [st.x, st.y], render, settleClosed);
+    };
+
+    new MutationObserver(() => (dialog.open ? open() : close()))
+      .observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  }
+
+  /* ── Sheet ── */
+
+  /** Where the sheet settles after a drag or as it opens: a rebound with a small overshoot. */
+  const SPRING_SHEET = { w: 16, z: 0.62 };
+  /** The bulge of the top edge: soft, so it jiggles back like gel. */
+  const SPRING_SHEET_BULGE = { w: 18, z: 0.35 };
+  /** Leaving after a drag down: quick, without bounce. */
+  const SPRING_SHEET_CLOSE = { w: 22, z: 1 };
+  /** How far past its top the sheet can be pulled (px). */
+  const SHEET_PULL = 60;
+  /** How much of that pull bulges the top edge instead of moving it. */
+  const SHEET_BULGE = 0.5;
+  /** A flick down faster than this (px/s) closes the sheet. */
+  const SHEET_FLICK = 900;
+  /** How far into the future a release is projected to pick its detent (s). */
+  const SHEET_PROJECT = 0.18;
+  /** Dragged down past this share of what shows, the sheet closes. */
+  const SHEET_CLOSE_SHARE = 0.35;
+  /** The medium detent of a .glass-modal--detents sheet: this share of the viewport shows. */
+  const SHEET_MEDIUM = 0.5;
+  /** Where a drag can start: the grabber, the header or the panel's own padding. */
+  const SHEET_HANDLE = '.glass-modal__grabber, .glass-modal__header';
+  /** Controls that keep their press, even inside the header. */
+  const SHEET_CONTROLS = 'button, a, input, select, textarea, label, [contenteditable], [tabindex]';
+
+  /**
+   * Makes a .glass-modal--sheet draggable. It rises on a spring; a drag down follows the hand
+   * and, released far enough or flicked, closes the sheet; a pull past the top resists like a
+   * rubber band while the top edge bulges, and lets go with a rebound. A
+   * .glass-modal--detents sheet rests at a medium detent first and opens to large on a drag
+   * up, a scroll or focus below the fold.
+   *
+   * @param {HTMLDialogElement} dialog - The .glass-modal--sheet.
+   * @param {HTMLElement} panel - Its .glass-modal__panel.
+   */
+  function initSheet(dialog, panel) {
+    const st = { frame: 0, y: spring(0, SPRING_SHEET), b: spring(0, SPRING_SHEET_BULGE) };
+    const detented = dialog.classList.contains('glass-modal--detents');
+    let drag = null;
+    let closing = false;
+
+    /**
+     * Returns the offsets the sheet can rest at, smallest (highest) first.
+     *
+     * @return {number[]} The offsets from fully open, in pixels.
+     */
+    const detents = () => {
+      if (!detented) return [0];
+      const medium = Math.max(0, panel.offsetHeight - global.innerHeight * SHEET_MEDIUM);
+      return medium > 0 ? [0, medium] : [0];
+    };
+
+    const render = () => {
+      panel.style.setProperty('--glass-sheet-y', st.y.x.toFixed(2) + 'px');
+      panel.style.setProperty('--glass-sheet-bulge', Math.max(0, st.b.x).toFixed(2) + 'px');
+    };
+
+    const reset = () => {
+      dialog.classList.remove('is-liquid');
+      panel.style.removeProperty('--glass-sheet-y');
+      panel.style.removeProperty('--glass-sheet-bulge');
+    };
+
+    /**
+     * Springs the sheet to an offset.
+     *
+     * @param {number} y - The offset from fully open, in pixels.
+     * @param {number} [v] - The velocity to leave with, in px/s.
+     */
+    const settle = (y, v) => {
+      aim(st.y, y, SPRING_SHEET);
+      if (v != null) st.y.v = v;
+      aim(st.b, 0, SPRING_SHEET_BULGE);
+      animate(st, [st.y, st.b], render);
+    };
+
+    const open = () => {
+      closing = false;
+      if (!liquidMotion()) return;
+      dialog.classList.add('is-liquid');
+      const rest = detents();
+      st.y.x = panel.offsetHeight;
+      st.y.v = 0;
+      st.b.x = 0;
+      render();
+      settle(rest[rest.length - 1]);
+    };
+
+    /** Opens a detented sheet all the way. */
+    const expand = () => {
+      if (dialog.classList.contains('is-liquid') && !drag && st.y.to > 0) settle(0);
+    };
+
+    new MutationObserver(() => {
+      if (dialog.open) open();
+      else if (!closing) reset();
+    }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+
+    panel.addEventListener('pointerdown', (e) => {
+      if (!dialog.open || e.button !== 0 || !liquidMotion()) return;
+      if (e.target.closest(SHEET_CONTROLS) && e.target !== panel) return;
+      if (e.target !== panel && !e.target.closest(SHEET_HANDLE)) return;
+      dialog.classList.add('is-liquid');
+      drag = { id: e.pointerId, y0: e.clientY, from: st.y.x, last: e.clientY, at: performance.now(), v: 0 };
+      panel.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    panel.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const now = performance.now();
+      const dt = Math.max(1, now - drag.at) / 1000;
+      // Smoothed, so one jittery event does not decide a flick.
+      drag.v = drag.v * 0.6 + ((e.clientY - drag.last) / dt) * 0.4;
+      drag.last = e.clientY;
+      drag.at = now;
+      const raw = drag.from + e.clientY - drag.y0;
+      let y = raw;
+      let bulge = 0;
+      if (raw < 0) {
+        const pulled = rubberBand(-raw, SHEET_PULL);
+        y = -pulled * (1 - SHEET_BULGE);
+        bulge = pulled * SHEET_BULGE;
+      }
+      st.y.x = st.y.to = y;
+      st.b.x = st.b.to = bulge;
+      st.y.v = st.b.v = 0;
+      render();
+    });
+
+    /**
+     * Ends a drag: closes the sheet, or sends it to the nearest detent.
+     *
+     * @param {PointerEvent} e - The pointerup or pointercancel.
+     */
+    const release = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const v = drag.v;
+      drag = null;
+      const rest = detents();
+      const lowest = rest[rest.length - 1];
+      const shown = panel.offsetHeight - lowest;
+      const projected = st.y.x + v * SHEET_PROJECT;
+      if (e.type === 'pointerup' && ((v > SHEET_FLICK && st.y.x > 0) || projected > lowest + shown * SHEET_CLOSE_SHARE)) {
+        closing = true;
+        aim(st.y, panel.offsetHeight + 24, SPRING_SHEET_CLOSE);
+        st.y.v = Math.max(v, 0);
+        aim(st.b, 0, SPRING_SHEET_BULGE);
+        animate(st, [st.y, st.b], render, () => {
+          dialog.close();
+          closing = false;
+          reset();
+        });
+        return;
+      }
+      const target = rest.reduce((best, d) => (Math.abs(d - projected) < Math.abs(best - projected) ? d : best), rest[0]);
+      settle(target, v);
+    };
+    panel.addEventListener('pointerup', release);
+    panel.addEventListener('pointercancel', release);
+
+    if (detented) {
+      panel.addEventListener('wheel', (e) => { if (e.deltaY > 0) expand(); }, { passive: true });
+      panel.addEventListener('focusin', (e) => {
+        if (e.target.getBoundingClientRect().bottom > global.innerHeight) expand();
+      });
+    }
+  }
+
+  /**
+   * Gives a dialog its motion: the centred modal grows from its button, the sheet drags.
+   * Alerts keep their CSS pop: they are not waved or dragged away.
+   *
+   * @param {HTMLElement} dialog - The .glass-modal.
+   */
+  function initModal(dialog) {
+    if (dialog.__glassModal || dialog.tagName !== 'DIALOG') return;
+    const panel = dialog.querySelector('.glass-modal__panel');
+    if (!panel || dialog.classList.contains('glass-modal--alert')) return;
+    dialog.__glassModal = true;
+    trackPresses();
+    if (dialog.classList.contains('glass-modal--sheet')) initSheet(dialog, panel);
+    else initGrow(dialog, panel);
+  }
+
+  C.register('.glass-modal', initModal);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Toolbar: contextual tools that bud off the pill on a neck, and a header that splits into
+ * two drops once the page scrolls.
+ *
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { liquidMotion, spring, aim, animate, lerp, clamp01, scrollParent } = C;
+
+  /* ── Budding tools ── */
+
+  /** Budding off: it overshoots its size a little as the neck lets go. */
+  const SPRING_BUD_OPEN = { w: 16, z: 0.55 };
+  /** Merging back: quick and without bounce. */
+  const SPRING_BUD_CLOSE = { w: 24, z: 1 };
+  /** Where the neck snaps, as a share of the way out. */
+  const BUD_SNAP = 0.82;
+
+  /**
+   * Makes a .glass-toolbar--bud bud off the pill before it while .is-open, and merge back
+   * into it when it closes. Any button with aria-controls naming the bud toggles it and keeps
+   * its aria-expanded in step.
+   *
+   * @param {HTMLElement} bud - The .glass-toolbar--bud.
+   */
+  function initBud(bud) {
+    if (bud.__glassBud) return;
+    bud.__glassBud = true;
+    const st = { frame: 0, p: spring(bud.classList.contains('is-open') ? 1 : 0, SPRING_BUD_OPEN) };
+    let open = bud.classList.contains('is-open');
+
+    const render = () => {
+      const p = st.p.x;
+      // Thick while the drop is still part of the pill, thinner as it leaves, gone once it snaps.
+      const neck = p < BUD_SNAP ? lerp(0.7, 0.22, clamp01(p / BUD_SNAP)) : 0;
+      bud.style.setProperty('--glass-bud', p.toFixed(4));
+      bud.style.setProperty('--glass-bud-neck', neck.toFixed(3));
+    };
+    const rest = () => {
+      bud.classList.remove('is-liquid');
+      bud.style.removeProperty('--glass-bud');
+      bud.style.removeProperty('--glass-bud-neck');
+    };
+
+    /**
+     * Springs the bud out or back in.
+     *
+     * @param {boolean} on - Whether it is opening.
+     */
+    const move = (on) => {
+      if (!liquidMotion()) {
+        st.p.x = st.p.to = on ? 1 : 0;
+        rest();
+        return;
+      }
+      bud.classList.add('is-liquid');
+      aim(st.p, on ? 1 : 0, on ? SPRING_BUD_OPEN : SPRING_BUD_CLOSE);
+      render();
+      animate(st, [st.p], render, rest);
+    };
+
+    new MutationObserver(() => {
+      const now = bud.classList.contains('is-open');
+      if (now === open) return;
+      open = now;
+      move(now);
+    }).observe(bud, { attributes: true, attributeFilter: ['class'] });
+
+    if (!bud.id) return;
+    document.querySelectorAll(`[aria-controls="${CSS.escape(bud.id)}"]`).forEach((button) => {
+      button.setAttribute('aria-expanded', String(open));
+      button.addEventListener('click', () => {
+        const on = !bud.classList.contains('is-open');
+        bud.classList.toggle('is-open', on);
+        document.querySelectorAll(`[aria-controls="${CSS.escape(bud.id)}"]`)
+          .forEach((b) => b.setAttribute('aria-expanded', String(on)));
+      });
+    });
+  }
+
+  /* ── Condensing header ── */
+
+  /** Parting: the drops overshoot their size a little, like gel letting go. */
+  const SPRING_SPLIT = { w: 14, z: 0.6 };
+  /** Joining again: quicker, so the bar is whole by the time the page is at the top. */
+  const SPRING_JOIN = { w: 20, z: 0.9 };
+  /** How far the page scrolls (px) before the header splits. */
+  const CONDENSE_AT = 24;
+  /** Room the brand's drop leaves after the brand, and the actions' drop around them (px). */
+  const DROP_PAD = 16;
+
+  /**
+   * Makes a .glass-toolbar--condense header split into two drops, brand and actions, once its
+   * scroll container leaves the top, and join again at the top. While split the header lends
+   * its glass to the drops: its own refraction is switched off.
+   *
+   * @param {HTMLElement} el - The header.
+   */
+  function initCondense(el) {
+    if (el.__glassCondense) return;
+    const brand = el.querySelector('.glass-toolbar__brand');
+    const actions = el.querySelector('.glass-toolbar__actions');
+    if (!brand || !actions) return;
+    el.__glassCondense = true;
+    const scroller = scrollParent(el);
+    const st = { frame: 0, p: spring(0, SPRING_SPLIT) };
+    let split = false;
+    let ends = null;
+
+    /** Measures how wide each drop is once apart, from the header's left and right edges. */
+    const measure = () => {
+      const box = el.getBoundingClientRect();
+      const b = brand.getBoundingClientRect();
+      const a = actions.getBoundingClientRect();
+      const inset = box.right - a.right;
+      ends = { half: box.width / 2, left: b.right - box.left + DROP_PAD, right: box.right - a.left + inset };
+    };
+
+    const render = () => {
+      const p = st.p.x;
+      el.style.setProperty('--glass-toolbar-l', lerp(ends.half, ends.left, p).toFixed(2) + 'px');
+      el.style.setProperty('--glass-toolbar-r', lerp(ends.half, ends.right, p).toFixed(2) + 'px');
+    };
+
+    /** Gives the glass back to the header once the drops have joined. */
+    const joined = () => {
+      if (split) return;
+      el.classList.remove('is-split');
+      el.style.removeProperty('--glass-toolbar-l');
+      el.style.removeProperty('--glass-toolbar-r');
+      global.LiquidGlass.enable(el, true);
+    };
+
+    /**
+     * Splits the header or joins it again.
+     *
+     * @param {boolean} on - Whether to split.
+     */
+    const set = (on) => {
+      if (on === split) return;
+      split = on;
+      measure();
+      if (on) {
+        el.classList.add('is-split');
+        // After init: its refraction may not be attached yet when the page loads scrolled.
+        Promise.resolve().then(() => { if (split) global.LiquidGlass.enable(el, false); });
+      }
+      if (!liquidMotion()) {
+        st.p.x = st.p.to = on ? 1 : 0;
+        st.p.v = 0;
+        render();
+        if (!on) joined();
+        return;
+      }
+      aim(st.p, on ? 1 : 0, on ? SPRING_SPLIT : SPRING_JOIN);
+      render();
+      animate(st, [st.p], render, joined);
+    };
+
+    const top = () => (scroller ? scroller.scrollTop : global.scrollY);
+    (scroller || global).addEventListener('scroll', () => set(top() > CONDENSE_AT), { passive: true });
+    global.addEventListener('resize', () => {
+      if (!split) return;
+      measure();
+      render();
+    });
+    set(top() > CONDENSE_AT);
+  }
+
+  C.register('.glass-toolbar--bud', initBud);
+  C.register('.glass-toolbar--condense', initCondense);
 })(typeof window !== 'undefined' ? window : this);
 
 /**

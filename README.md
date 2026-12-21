@@ -80,8 +80,8 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 | Button | `glass-button.css` | Regular, prominent, small and plain variants |
 | Icon Button | `glass-button.css` | Round icon action, one control tall (48px) |
 | Reveal Button | `glass-button.css` | An icon that opens into its word under the pointer, a press or focus |
-| Tab Bar | `glass-tab-bar.css` | Icon and label tabs with a sliding indicator |
-| Toolbar | `glass-toolbar.css` | Floating pill of tools |
+| Tab Bar | `glass-tab-bar.css` | Icon and label tabs; the indicator magnifies what it crosses, and `--minimize` shrinks the bar on scroll |
+| Toolbar | `glass-toolbar.css` | Floating pill of tools that buds contextual tools; a header that splits in two on scroll |
 | Segmented Control | `glass-segmented.css` | Selection that slides and stretches |
 | Select | `glass-select.css` | List that stretches out of its button on a liquid neck |
 | Toggle | `glass-toggle.css` | Thumb that becomes a lens while pressed |
@@ -93,11 +93,11 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 | Progress | `glass-progress.css` | Bar whose fill surges like liquid in a tube; a running drop while the amount is unknown |
 | Spinner | `glass-spinner.css` | A drop that runs around a ring, stretching and gathering |
 | Badge | `glass-badge.css` | A count that buds off its control, pops on each change and sinks back when cleared |
-| Input | `glass-input.css` | Text field with label, hint and error; focus brightens the glass |
+| Input | `glass-input.css` | Text field with label, hint, error and password eye; a wrong entry shakes it like gel |
 | Search | `glass-search.css` | Looks in several layers; they bud off its end as droplets, and it grows into its results |
 | Navigation Bar | `glass-nav-bar.css` | Glass button groups, a large title that collapses on scroll |
-| Modal | `glass-modal.css` | Centred dialog on the native `<dialog>` |
-| Sheet | `glass-modal.css` | Panel that rises from the bottom edge (`glass-modal--sheet`) |
+| Modal | `glass-modal.css` | Centred dialog on the native `<dialog>` that grows out of its button |
+| Sheet | `glass-modal.css` | Panel that rises from the bottom edge and drags between detents (`glass-modal--sheet`) |
 | Alert | `glass-modal.css` | Pops in and refuses a press outside with a wobble; stacked actions make an action sheet |
 | Context Menu | `glass-context-menu.css` | Right click or a long press lifts the target and the menu wells up from that point |
 | Toast | `glass-toast.css` | Arrives on a spring, piles up, opens into a list; swipe to dismiss |
@@ -107,7 +107,7 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 | Floating Action Button | `glass-fab.css` | A round button whose actions bud off upward as a chain of droplets |
 | Sweep | `glass-sweep.css` | The page turns behind a wave of colour, from a button or an edge |
 | Page Control | `glass-page-control.css` | Carousel dots whose current dot travels like a worm |
-| Sidebar | `glass-sidebar.css` | Navigation with a sliding current-page indicator |
+| Sidebar | `glass-sidebar.css` | Navigation whose indicator trails like gel; `--rail` opens from icons into words |
 | Dock | `glass-dock.css` | Proximity magnification |
 
 ## Quick start

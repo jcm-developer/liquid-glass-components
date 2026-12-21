@@ -5,7 +5,7 @@
  * catalog.json, usage/ and the snippets themselves, so the copies never drift from them.
  * Shared by the drawer in index.html and by test.html, which renders every copy.
  *
- * window.LiquidGlassCopy.create(bases) returns { catalog(), build(entry, version) }.
+ * window.LiquidGlassCopy.create(bases) returns { catalog(), build(entry, version), load(path) }.
  */
 (function (global) {
   'use strict';
@@ -14,7 +14,7 @@
    * Creates a copier that reads files from the first base that serves them.
    *
    * @param {string[]} bases - Snippet folder URLs, ending in a slash, tried in order.
-   * @return {Object} The copier: catalog() and build(entry, version).
+   * @return {Object} The copier: catalog(), build(entry, version) and load(path).
    */
   function create(bases) {
     const cache = new Map();
@@ -97,7 +97,7 @@
       return { html, css, js, files, all: parts.join('\n\n') + '\n' };
     }
 
-    return { catalog, build };
+    return { catalog, build, load };
   }
 
   global.LiquidGlassCopy = { create };

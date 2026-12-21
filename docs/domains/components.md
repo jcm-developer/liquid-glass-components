@@ -172,6 +172,12 @@ What makes the components read as one set. A new component follows these before 
   newly chosen `.glass-radio` gets `is-liquid` and `--glass-radio-x/y`, `-sx/sy` and `-dot`
   while the accent disc flies in from the old choice; those rules apply only while it is
   `:checked`, so a choice replaced mid flight empties at once.
+- **Refusing field.** A `.glass-input` with `aria-invalid="true"` shakes like gel
+  (`glass-input-refuse`) and its `.glass-field__error` condenses out of it
+  (`glass-field-condense`). In CSS both play as the state or the message appears; the engine
+  plays them again on every refused try. A password field wraps the input and its
+  `.glass-field__reveal` in `.glass-field__control`, which then shakes in the input's place.
+  The eye is drawn by `aria-pressed`: the lid unfolds and the pupil wells up like a drop.
 - **Flooding chip.** A `.glass-chip` is a glass pill around a native checkbox or radio; its
   state comes from `:has(.glass-chip__input:checked)`, with no script. The colour is a
   `::before` clipped to a circle that opens at `--glass-mx`/`--glass-my` (its radius is the
@@ -192,6 +198,16 @@ What makes the components read as one set. A new component follows these before 
   rolls (`__now`, `__was`), moved by `--glass-stepper-roll` and `--glass-stepper-dir`; at
   rest it is plain text again. A button at a limit gets `aria-disabled` (still focusable),
   and pressing it pushes the pill (`--glass-stepper-give`).
+- **Growing modal.** With the engine a centred `.glass-modal` grows out of the button that
+  opened it and goes back into it; while it does, `is-liquid` replaces the CSS entrance, exit
+  and transitions with `--glass-modal-x/y/sx/sy/rx/ry` and `--glass-modal-content` (the
+  panel's children fade in last). The panel's corners are given as `rx / ry`, so they keep
+  their drawn size under the stretch.
+- **Draggable sheet.** With the engine a sheet rides `--glass-sheet-y` under `is-liquid`, and
+  `--glass-sheet-bulge` widens and deepens its top corners into a dome while it is pulled
+  past its top. `.glass-modal__grabber` is a short bar that marks where to drag; it is
+  `aria-hidden`, since Escape and the buttons close the sheet too. `.glass-modal--detents` makes
+  the panel tall (`min(90dvh, 900px)`); the engine rests it at a medium detent first.
 - **Refusing alert.** `glass-modal--alert` pops in from larger (`glass-alert-in`). A press on
   its backdrop adds `is-refusing`, which appends `glass-modal-refuse` to the panel's
   animation list; the entry animation keeps its place in the list so it does not replay.
@@ -200,6 +216,15 @@ What makes the components read as one set. A new component follows these before 
   `--glass-context-x/y` and grown from `--glass-context-ox/oy`. The engine springs
   `--glass-context` under `is-liquid` (round while small, rows surface last); the target
   takes `is-holding` during a long press and `is-lifted` while the menu is open.
+- **Budding tools.** A `.glass-toolbar--bud` sits next to its pill inside `.glass-toolbars`
+  and shows while `.is-open`. In CSS it swells in from the pill's end (`@starting-style`,
+  `display` with `allow-discrete`); with the engine `--glass-bud` moves it out from under the
+  pill and `--glass-bud-neck` sizes its `::before`, the neck back to the pill. The pill sits
+  above the bud (`z-index`) so the bud comes out from under it.
+- **Splitting header.** `.glass-toolbar--condense` draws two drops with its own `::before`
+  (brand) and `::after` (actions), shown only under `is-split`, when the header itself drops
+  its background, blur and shadow. That is how the drops get glass without being glass inside
+  glass. `--glass-toolbar-l` and `-r` are their widths; 50% each makes the whole bar.
 - **Worm dots.** The engine adds `.glass-page-control__worm` and `is-enhanced`, which flattens
   the current dot so the worm is its only fill; `--glass-page-l` and `--glass-page-r` are
   its ends. Without the engine the current dot is simply opaque.
@@ -211,6 +236,17 @@ What makes the components read as one set. A new component follows these before 
   item keeps a static `--glass-fill` background (`:not(.is-enhanced)` rules). Each snippet
   styles `.glass-indicator.is-lens`, the clear lens the engine shows while it is held or
   travelling.
+  Each family moves its own way: the segmented control slides and stretches; the tab bar's
+  lens magnifies the tab under it (`--glass-tab-mag` on each tab scales its icon and label);
+  the sidebar's indicator trails like gel.
+- **Minimizing tab bar.** `.glass-tabs--minimize` folds its labels away and narrows its tabs
+  to icons under `is-minimized`, which the engine sets while the page scrolls down. Folding
+  takes the exit timing; opening takes the spring, so the labels drop back in like a reveal.
+- **Opening rail.** `.glass-sidebar--rail` is a CSS-only icon rail. It keeps its narrow
+  width in the layout (a negative `margin-inline-end` matches the extra width) and opens over
+  its neighbour on `:hover` and `:focus-within`, each word unfolding from its icon in turn
+  (`--glass-sidebar-i`). Its neighbour must sit below it: a page rule that puts both on one
+  `z-index` lets the neighbour paint over the open rail.
 - **Budding tip.** A `.glass-tooltip` opens its `__tip` on hover and `:focus-visible` in CSS.
   With the engine (`is-enhanced`) only `.is-open` opens it, so the engine owns the delay and
   Escape; while it springs (`is-liquid`) the CSS reads `--glass-tip` and `--glass-tip-o` to
@@ -260,6 +296,9 @@ What makes the components read as one set. A new component follows these before 
   or brightening instead (SKILL.md, Focus indicators).
 - **`<dialog>` display.** `.glass-modal` sets `display: flex` only on `[open]`; setting it on
   the closed dialog would show it.
+- **A split header has no glass in the middle.** Once `.glass-toolbar--condense` splits, only
+  the brand and the actions keep glass behind them; links between them would float on the
+  page. Keep a condensing header to a brand and actions.
 - **Navigation bar scroll container.** The engine watches the nearest ancestor whose
   `overflow-y` is `auto` or `scroll`, else the window, and looks for
   `.glass-nav-bar__large-title` inside it. A bar inside a custom scroller that is not its

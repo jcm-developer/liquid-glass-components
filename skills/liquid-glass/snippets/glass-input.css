@@ -18,11 +18,29 @@
  *     <p class="glass-field__error" id="name-error">Enter your name.</p>
  *   </div>
  *
+ *   <!-- Password: the eye opens like a drop while the password shows -->
+ *   <div class="glass-field">
+ *     <label class="glass-field__label" for="password">Password</label>
+ *     <div class="glass-field__control">
+ *       <input class="glass-input" id="password" type="password" autocomplete="current-password" data-refract>
+ *       <button class="glass-field__reveal" type="button" aria-label="Show password" aria-pressed="false">
+ *         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="glass-field__lid" d="M2.5 12c2.4-4 5.6-6 9.5-6s7.1 2 9.5 6"/><path d="M2.5 12c2.4 4 5.6 6 9.5 6s7.1-2 9.5-6"/><circle class="glass-field__pupil" cx="12" cy="12" r="3"/><path class="glass-field__lashes" d="M6.2 16.6l-1.4 2M12 18.1v2.4M17.8 16.6l1.4 2"/></svg>
+ *       </button>
+ *     </div>
+ *   </div>
+ *
  *   <textarea class="glass-input" rows="3" aria-label="Message" data-refract></textarea>
  *
- *   Sizes: .glass-input--sm (36px) and --lg (56px); the default is --glass-control-height (48px), above the minimum touch
- *   target. No JavaScript: focus brightens the glass, as a text field shows focus even when
- *   clicked. For a search with results, use glass-search.
+ *   Sizes: .glass-input--sm (36px) and --lg (56px); the default is --glass-control-height
+ *   (48px), above the minimum touch target. Focus brightens the glass, as a text field shows
+ *   focus even when clicked. For a search with results, use glass-search.
+ *
+ *   Motion: when the page sets aria-invalid="true" the field shakes like gel and its error
+ *   condenses out of it. In CSS that plays as the state starts; with liquid-glass.js a spring
+ *   drives it (is-liquid, --glass-input-x, --glass-input-sx, --glass-input-sy) and it plays
+ *   again each time aria-invalid is set, so every refused try answers. The eye needs a few
+ *   lines of script to flip the input's type and aria-pressed (liquid-glass.js does it);
+ *   aria-pressed="true" opens the eye: the lid lifts and the pupil wells up like a drop.
  */
 
 /* ── Field ── */
@@ -50,7 +68,18 @@
   line-height: 1.4;
 }
 .glass-field__hint { color: var(--glass-text-secondary); }
-.glass-field__error { color: var(--glass-danger); font-weight: var(--glass-font-weight-body); }
+.glass-field__error {
+  color: var(--glass-danger);
+  font-weight: var(--glass-font-weight-body);
+  transform-origin: 50% 0;
+  animation: glass-field-condense var(--glass-duration-spring) var(--glass-easing-spring);
+}
+
+/* The error condenses out of the field above it: from a blurred, flattened breath to text. */
+@keyframes glass-field-condense {
+  from { opacity: 0; translate: 0 -12px; scale: 0.94 0.4; filter: blur(5px); }
+  45% { opacity: 1; filter: blur(0); }
+}
 
 /* ── Input ── */
 
@@ -103,10 +132,101 @@ textarea.glass-input {
   box-shadow: var(--glass-shadow-rim), inset 0 0 0 1.5px var(--glass-danger), var(--glass-shadow);
 }
 
+.glass-input[aria-invalid="true"],
+.glass-field__control:has(> .glass-input[aria-invalid="true"]) {
+  animation: glass-input-refuse 560ms ease-out;
+}
+/* In a password field the box shakes with its eye, so the input does not shake twice. */
+.glass-field__control > .glass-input { animation: none; }
+
+/* A wrong entry: the field swings a few times, stretching along its swing like gel. */
+@keyframes glass-input-refuse {
+  14% { translate: -8px 0; scale: 1.035 0.97; }
+  30% { translate: 6px 0; scale: 1.025 0.98; }
+  46% { translate: -4px 0; scale: 1.015 0.99; }
+  62% { translate: 2px 0; scale: 1.005 1; }
+  78% { translate: -1px 0; }
+}
+
+/* With the engine the spring drives the shake and plays it on every refused try. */
+.glass-input.is-liquid,
+.glass-field__control.is-liquid {
+  animation: none;
+  translate: var(--glass-input-x, 0) 0;
+  scale: var(--glass-input-sx, 1) var(--glass-input-sy, 1);
+}
+
 .glass-input:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
+
+/* ── Password eye ── */
+
+.glass-field__control {
+  position: relative;
+  display: grid;
+  align-items: center;
+}
+.glass-field__control > * { grid-area: 1 / 1; }
+.glass-field__control > .glass-input { padding-inline-end: calc(var(--glass-target) + 4px); }
+
+/* A flat icon on the field's glass, never glass of its own. */
+.glass-field__reveal {
+  justify-self: end;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--glass-target);
+  height: var(--glass-target);
+  margin: 0 2px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--glass-text-secondary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--glass-duration-fast), background-color var(--glass-duration-fast), scale var(--glass-duration-fast);
+}
+.glass-field__reveal:hover { color: var(--glass-text-primary); background: var(--glass-fill); }
+.glass-field__reveal:active { scale: var(--glass-press-scale); }
+.glass-field__reveal:focus-visible { outline: 2px solid transparent; box-shadow: var(--glass-focus-ring); }
+.glass-field__control:has(> .glass-input--sm) .glass-field__reveal { width: 32px; height: 32px; }
+.glass-field__control:has(> .glass-input--sm) > .glass-input { padding-inline-end: 38px; }
+
+.glass-field__reveal svg {
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--glass-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Shut: the upper lid is folded down onto the lower one, the lashes hang under it and the
+   pupil is gone. Shutting is quick; opening carries the spring, so the pupil overshoots as
+   it wells up, like a drop. */
+.glass-field__lid,
+.glass-field__pupil {
+  transform-origin: 12px 12px;
+  transition: transform var(--glass-duration-exit) var(--glass-easing-exit);
+}
+.glass-field__lid { transform: scaleY(-1); }
+.glass-field__pupil { fill: currentColor; stroke: none; transform: scale(0); }
+.glass-field__lashes { transition: opacity var(--glass-duration-fast); }
+
+.glass-field__reveal[aria-pressed="true"] .glass-field__lid {
+  transform: none;
+  transition: transform var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-field__reveal[aria-pressed="true"] .glass-field__pupil {
+  transform: none;
+  transition: transform var(--glass-duration-spring) var(--glass-easing-spring) 90ms;
+}
+.glass-field__reveal[aria-pressed="true"] .glass-field__lashes { opacity: 0; }
 
 /* ── Sizes ── */
 
@@ -141,7 +261,14 @@ textarea.glass-input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glass-input { transition: none; }
+  .glass-input,
+  .glass-field__reveal,
+  .glass-field__lid,
+  .glass-field__pupil,
+  .glass-field__lashes { transition: none !important; }
+  .glass-input,
+  .glass-field__control,
+  .glass-field__error { animation: none !important; }
 }
 
 @media (forced-colors: active) {
@@ -157,4 +284,6 @@ textarea.glass-input {
   .glass-input:focus-visible { outline: 3px solid Highlight; }
   .glass-input[aria-invalid="true"] { outline-style: dashed; }
   .glass-field__error { color: CanvasText; }
+  .glass-field__reveal { color: ButtonText; background: transparent; }
+  .glass-field__reveal:focus-visible { outline: 2px solid Highlight; }
 }

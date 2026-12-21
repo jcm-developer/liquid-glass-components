@@ -1,11 +1,17 @@
-<div class="glass-toolbar" role="toolbar" aria-label="Formatting" data-refract>
-  <button class="glass-toolbar__btn" type="button" aria-pressed="true" aria-label="Bold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h6a4 4 0 0 1 0 8H7zM7 12h7a4 4 0 0 1 0 8H7z"/></svg></button>
-  <button class="glass-toolbar__btn" type="button" aria-pressed="false" aria-label="Italic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h-4M14 20h-4M15 4 9 20"/></svg></button>
-  <button class="glass-toolbar__btn" type="button" aria-pressed="false" aria-label="Link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
-  <span class="glass-toolbar__divider" aria-hidden="true"></span>
-  <button class="glass-toolbar__btn" type="button" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="glass-toolbars">
+  <div class="glass-toolbar" role="toolbar" aria-label="Formatting" data-refract>
+    <button class="glass-toolbar__btn" type="button" aria-pressed="true" aria-label="Bold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h6a4 4 0 0 1 0 8H7zM7 12h7a4 4 0 0 1 0 8H7z"/></svg></button>
+    <button class="glass-toolbar__btn" type="button" aria-pressed="false" aria-label="Italic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h-4M14 20h-4M15 4 9 20"/></svg></button>
+    <button class="glass-toolbar__btn" type="button" aria-label="Link" aria-expanded="false" aria-controls="link-tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
+    <span class="glass-toolbar__divider" aria-hidden="true"></span>
+    <button class="glass-toolbar__btn" type="button" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+  </div>
+  <div class="glass-toolbar glass-toolbar--bud" id="link-tools" role="toolbar" aria-label="Link" data-refract>
+    <button class="glass-toolbar__btn" type="button" aria-label="Copy link"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+    <button class="glass-toolbar__btn" type="button" aria-label="Remove link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
 </div>
-<header class="glass-toolbar glass-toolbar--fixed" data-refract>
+<header class="glass-toolbar glass-toolbar--fixed glass-toolbar--condense" data-refract>
   <nav class="glass-toolbar__content" aria-label="Main">
     <a class="glass-toolbar__brand" href="/">Brand</a>
     <div class="glass-toolbar__actions">

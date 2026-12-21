@@ -10,8 +10,8 @@
   'use strict';
   const C = global.LiquidGlass && global.LiquidGlass._core;
   if (!C) return;
-  const { html, blockers, resizeObserver, liquidMotion, spring, aim, animate, SPRING_SLIDE,
-    SPRING_PRESS, SPRING_JELLY_X } = C;
+  const { html, blockers, resizeObserver, liquidMotion, spring, aim, animate, scrollParent,
+    SPRING_SLIDE, SPRING_PRESS, SPRING_JELLY_X } = C;
 
   /* ── Selection indicator ── */
 
@@ -19,6 +19,14 @@
   const ITEM_SELECTOR = '[role="tab"], [role="radio"], [data-glass-item], .glass-sidebar__link';
   /** Containers that get an indicator. */
   const INDICATOR_SELECTOR = '.glass-tabs, .glass-segmented, .glass-sidebar__nav, [data-glass-indicator]';
+  /** A sidebar indicator's tail: slower than its head, so it trails behind like gel. */
+  const SPRING_TRAIL = { w: 9, z: 0.85 };
+  /** The indicator speed (px/s) at which a tab bar's lens magnifies fully. */
+  const MAGNIFY_SPEED = 600;
+  /** How far a page scrolls one way (px) before a minimizing tab bar changes. */
+  const MINIMIZE_TRAVEL = 12;
+  /** Within this distance of the top (px) a minimizing tab bar always shows its labels. */
+  const MINIMIZE_TOP = 24;
 
   /**
    * Returns the ARIA attribute that marks an item as selected.
@@ -71,6 +79,8 @@
     const current = () => items.find(isOn) || null;
     const roving = items.every((item) => /^(tab|radio)$/.test(item.getAttribute('role') || ''));
     const vertical = el.getAttribute('aria-orientation') === 'vertical' || el.classList.contains('glass-sidebar__nav');
+    // A tab bar's lens magnifies what it passes over: icon and label tabs only.
+    const magnify = el.classList.contains('glass-tabs') && !el.classList.contains('glass-tabs--inline');
 
     const indicator = document.createElement('span');
     indicator.className = 'glass-indicator';
@@ -88,7 +98,10 @@
       h: spring(0, SPRING_SLIDE),
     };
     const swell = spring(1, SPRING_PRESS);
-    const springs = [geo.x, geo.y, geo.w, geo.h, swell];
+    // A sidebar's indicator leaves a gel trail: its leading edge follows geo.y, its trailing
+    // edge this slower spring, so it stretches from where it left and then catches up.
+    const trail = el.classList.contains('glass-sidebar__nav') ? spring(0, SPRING_TRAIL) : null;
+    const springs = [geo.x, geo.y, geo.w, geo.h, swell].concat(trail ? [trail] : []);
     const motion = { frame: 0 };
     let held = false;
     if (springy) {
@@ -101,10 +114,22 @@
      */
     function render() {
       indicator.style.setProperty('--glass-ind-x', geo.x.x + 'px');
-      indicator.style.setProperty('--glass-ind-y', geo.y.x + 'px');
       indicator.style.setProperty('--glass-ind-w', Math.max(0, geo.w.x) + 'px');
-      indicator.style.setProperty('--glass-ind-h', Math.max(0, geo.h.x) + 'px');
       const speed = Math.abs(vertical ? geo.y.v : geo.x.v);
+      if (trail) {
+        const h = Math.max(0, geo.h.x);
+        const top = Math.min(geo.y.x, trail.x);
+        const length = Math.max(geo.y.x, trail.x) + h - top;
+        indicator.style.setProperty('--glass-ind-y', top + 'px');
+        indicator.style.setProperty('--glass-ind-h', length + 'px');
+        // The longer the trail, the thinner it gets, as gel does when pulled.
+        const thin = h ? Math.min(0.14, ((length - h) / h) * 0.07) : 0;
+        indicator.style.scale = (1 - thin).toFixed(4) + ' 1';
+        indicator.classList.toggle('is-lens', speed > 300 && !blockers.some((m) => m.matches));
+        return;
+      }
+      indicator.style.setProperty('--glass-ind-y', geo.y.x + 'px');
+      indicator.style.setProperty('--glass-ind-h', Math.max(0, geo.h.x) + 'px');
       const k = Math.min(speed / 2400, 0.16);
       const along = ((1 + k) * swell.x).toFixed(4);
       const across = ((1 - k * 0.6) * swell.x).toFixed(4);
@@ -112,6 +137,24 @@
       // The clear lens look stands down under the preferences that need solid fills.
       const lens = (held || speed > 300) && !blockers.some((m) => m.matches);
       indicator.classList.toggle('is-lens', lens);
+      if (magnify) magnifyUnder(held ? 1 : Math.min(1, speed / MAGNIFY_SPEED));
+    }
+
+    /**
+     * Grows the content of the tabs under the lens: --glass-tab-mag is 1 for a tab centred
+     * under it and falls to 0 one tab away, scaled by how much of a lens it is.
+     *
+     * @param {number} amount - How much of a lens the indicator is, from 0 to 1.
+     */
+    function magnifyUnder(amount) {
+      const centre = geo.x.x + geo.w.x / 2;
+      // Read every position first, then write, so the frame lays out once.
+      const near = items.map((item) => Math.max(0, 1 - Math.abs(item.offsetLeft + item.offsetWidth / 2 - centre) / item.offsetWidth));
+      items.forEach((item, i) => {
+        const mag = near[i] * amount;
+        if (mag > 0.001) item.style.setProperty('--glass-tab-mag', mag.toFixed(3));
+        else item.style.removeProperty('--glass-tab-mag');
+      });
     }
 
     /**
@@ -129,6 +172,13 @@
           geo[key].v = 0;
         }
       });
+      if (trail) {
+        aim(trail, box.y);
+        if (jump) {
+          trail.x = box.y;
+          trail.v = 0;
+        }
+      }
       if (jump) render();
       else animate(motion, springs, render);
     }
@@ -309,6 +359,34 @@
   }
 
   /**
+   * Minimizes a .glass-tabs--minimize tab bar to its icons while the page scrolls down, and
+   * opens its labels again when it scrolls back up, reaches the top or the bar takes focus.
+   * It follows its nearest scrolling ancestor, else the window.
+   *
+   * @param {HTMLElement} el - The tab bar.
+   */
+  function initMinimize(el) {
+    if (el.__glassMinimize) return;
+    el.__glassMinimize = true;
+    const scroller = scrollParent(el);
+    const top = () => (scroller ? scroller.scrollTop : global.scrollY);
+    let last = top();
+    let run = 0;
+    const set = (on) => el.classList.toggle('is-minimized', on);
+    (scroller || global).addEventListener('scroll', () => {
+      const y = top();
+      const d = y - last;
+      last = y;
+      // Distance travelled in one direction: a change of direction starts it again.
+      run = Math.sign(d) === Math.sign(run) ? run + d : d;
+      if (y <= MINIMIZE_TOP) set(false);
+      else if (run > MINIMIZE_TRAVEL) set(true);
+      else if (run < -MINIMIZE_TRAVEL) set(false);
+    }, { passive: true });
+    el.addEventListener('focusin', () => set(false));
+  }
+
+  /**
    * Selects an item of an initialised tab bar, segmented control or sidebar.
    *
    * @param {HTMLElement} container - The indicator container.
@@ -321,5 +399,6 @@
   }
 
   C.register(INDICATOR_SELECTOR, initIndicator);
+  C.register('.glass-tabs--minimize', initMinimize);
   C.expose('select', select);
 })(typeof window !== 'undefined' ? window : this);

@@ -60,6 +60,15 @@ two jelly springs with different X and Y so a release wobbles).
   proportion to its speed, and sets `is-lens` while it is held or fast. On a horizontal bar a
   press and drag scrubs the lens across (`touch-action: pan-y`); releasing selects the item
   under it, and the click that follows is ignored.
+  - In a tab bar (not `--inline`) the lens magnifies: each frame `magnifyUnder` writes
+    `--glass-tab-mag` on the tabs near its centre, scaled by how much of a lens it is (held, or
+    its speed over `MAGNIFY_SPEED`), and clears it once the indicator rests.
+  - In a sidebar the indicator trails like gel: its leading edge follows `geo.y` and its
+    trailing edge a slower spring (`SPRING_TRAIL`), so it stretches from where it left and
+    thins as it does; it is not scrubbed.
+  - `initMinimize` (`.glass-tabs--minimize`) adds `is-minimized` once the scroll container
+    (`scrollParent`, shared in core) has run `MINIMIZE_TRAVEL` px down, and removes it on as
+    much travel up, within `MINIMIZE_TOP` of the top, or on `focusin`. The CSS does the motion.
 - `bindPress` is one delegated `pointerdown` listener for `.glass-btn` and `[data-glass-press]`:
   the control swells to `--glass-press-scale` (at most `--glass-grow-max` px each way when it
   sets one, `growCap`), follows a drag through `rubberBand` while stretching along it, and
@@ -91,6 +100,15 @@ A spring (`SPRING_PROGRESS`) moves `--glass-progress` there, clamped to 0..1, an
 over `PROGRESS_SURGE_SPEED` becomes `--glass-progress-surge`; `is-liquid` is set while it
 runs. Without spring physics the value is written at once.
 
+**Inputs.** `initInput` watches the `aria-invalid` of every `.glass-input` with one
+`MutationObserver`, so each time the page sets it to `"true"` (even when it already was)
+`refuse` kicks a barely damped spring (`SPRING_INPUT_SHAKE`, `INPUT_KICK`) and writes
+`--glass-input-x`, `-sx` and `-sy` under `is-liquid`: the field swings and stretches along
+its swing. A password field shakes as one box with its eye (`.glass-field__control`). It
+also replays the CSS condense of the `.glass-field__error` that `aria-errormessage` or
+`aria-describedby` names. `initReveal` flips the input's `type` and the button's
+`aria-pressed` and keeps the caret.
+
 **Steppers.** `initStepper` reads `data-min`, `data-max` and `data-step`, moves the value
 on its `[data-glass-step]` buttons and the arrow keys, and fires `glass:change` (`{ value }`).
 A change swaps the output for a rolling pair of spans and springs `--glass-stepper-roll` from
@@ -116,6 +134,38 @@ held `CONTEXT_HOLD` without moving more than `CONTEXT_SLOP`, and on the menu key
 `CONTEXT_MARGIN` inside the box, springs `--glass-context` (`SPRING_CONTEXT_OPEN`, closing
 `SPRING_CONTEXT_CLOSE`), handles the arrow keys, Home, End, Enter, Space, Escape and Tab, fires
 `glass:select` (`{ value, item }`) and closes on a press outside, a scroll, a resize or blur.
+
+**Modals.** `initModal` takes every `dialog.glass-modal` but alerts, and watches its `open`
+attribute. A centred modal (`initGrow`) finds its opener (`openerOf`: the one element that
+names it in `data-dialog`, `commandfor` or `aria-controls`, else the button pressed within
+`OPENER_GAP`, which one capturing `click` listener remembers). On open it adds `is-liquid`,
+measures the panel at rest and springs two values from the button's box to the panel's
+(`SPRING_MODAL_OPEN_X` and a slower `_Y`, so it lands like gel), writing
+`--glass-modal-x/y/sx/sy`, corner radii divided by the scale (`-rx`, `-ry`) so the pill
+stays round, and `--glass-modal-content`; the opener goes transparent meanwhile. On close it
+springs back into the opener (`SPRING_MODAL_CLOSE`); an inline `transition-duration` of
+`MODAL_RETURN` keeps the closing dialog rendered that long. With no opener the CSS entrance
+plays.
+
+**Sheets.** `initSheet` springs a `.glass-modal--sheet` up on open (`SPRING_SHEET`) and lets a
+pointer drag it from the panel's padding, `.glass-modal__grabber` or `.glass-modal__header`
+(never from a control). Above its top a drag goes through `rubberBand` (`SHEET_PULL`) and
+part of the pull (`SHEET_BULGE`) becomes `--glass-sheet-bulge`, which the CSS turns into a
+domed top edge; it jiggles back on `SPRING_SHEET_BULGE`. On release the position is projected
+by `SHEET_PROJECT` seconds of velocity: past `SHEET_CLOSE_SHARE` of what shows, or a flick
+over `SHEET_FLICK`, it leaves (`SPRING_SHEET_CLOSE`) and then calls `close()`; otherwise it
+settles on the nearest detent. `.glass-modal--detents` adds a medium detent where
+`SHEET_MEDIUM` of the viewport shows; a wheel down or focus below the fold opens it fully.
+
+**Toolbars.** `initBud` watches the class of a `.glass-toolbar--bud` and springs `--glass-bud`
+when `is-open` changes (`SPRING_BUD_OPEN`, `SPRING_BUD_CLOSE`), with `--glass-bud-neck` thick at
+first, thinner as it leaves and 0 past `BUD_SNAP`; buttons whose `aria-controls` names the bud
+toggle it and keep `aria-expanded`. `initCondense` adds `is-split` to a
+`.glass-toolbar--condense` once its scroll container passes `CONDENSE_AT`, switches the
+header's refraction off (`LiquidGlass.enable`, a microtask later so it also holds on a page
+loaded scrolled) and springs `--glass-toolbar-l` and `-r` from half the header to each drop's
+size (`SPRING_SPLIT`); at the top it springs back (`SPRING_JOIN`) and only then gives the
+glass back to the header.
 
 **Floating action buttons.** `initFab` toggles `is-open` on a `.glass-fab` (click, Escape, a
 press outside, focus leaving) and fires `glass:select` (`{ item, index }`) when an action is
@@ -240,8 +290,9 @@ selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlas
 
 | Module | Registers or exposes | Needs |
 |---|---|---|
-| `indicator.js` | `data-glass-indicator` containers, `select()` | core |
+| `indicator.js` | `data-glass-indicator` containers, `.glass-tabs--minimize`, `select()` | core |
 | `toggle.js` | `.glass-toggle` | core |
+| `input.js` | `.glass-input`, `.glass-field__reveal` | core |
 | `radio.js` | `.glass-radio` | core |
 | `slider.js` | `input.glass-slider` | core |
 | `progress.js` | `.glass-progress` | core |
@@ -254,6 +305,8 @@ selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlas
 | `fab.js` | `.glass-fab` | core |
 | `badge.js` | `.glass-badge` | core |
 | `context-menu.js` | `.glass-context` | core |
+| `modal.js` | `.glass-modal` | core |
+| `toolbar.js` | `.glass-toolbar--bud`, `.glass-toolbar--condense` | core |
 | `popup.js` | Adds the liquid popup (`createPopup`, `createGoo`, `paintGoo`, `placePanel`, `dismissOutside`, `typeahead`...) to `_core` | core |
 | `select.js` | `.glass-select` | popup |
 | `menu.js` | `.glass-menu` | popup |
@@ -262,7 +315,9 @@ selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlas
 | `toast.js` | `toast()`, `toaster()` | core |
 | `search.js` | `search()` | popup |
 
-`init(root)` runs every registered selector, then `[data-refract]`, the sheen and the press.
+`init(root)` runs every registered selector on the root and its subtree, then `[data-refract]`,
+the sheen and the press. The root counts: a page that initialises a `<dialog>` by itself
+gets its behaviour too.
 Auto-init waits for `DOMContentLoaded`, or one microtask when the document is already parsed,
 so every module of the single file has registered first. A module that registers after
 `init()` has run applies itself to the document straight away, so late `<script>` tags work.

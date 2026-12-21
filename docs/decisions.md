@@ -300,3 +300,32 @@ landing loads the bundle. No build step for users (D1 holds).
 Consequences: one request for all the CSS (212 KB, about 39 KB gzipped). Editing a stylesheet
 now needs `--write` before the checks pass. Snippets must not depend on the order between
 component files beyond the three that go first.
+
+## D26. A signature motion per component, opt-in where it changes layout (2026-12-21)
+
+Context: half of the catalogue shared the sliding indicator or had no motion of its own, so
+components could not be told apart by how they move (issue #11).
+
+Decision: every component that shared a motion or had none gets one of its own, written in
+its own module:
+
+- The input shakes like gel on `aria-invalid="true"` and its error condenses out of it; the
+  password eye opens like a drop (`input.js`).
+- The tab bar's lens magnifies the tab under it and the sidebar's indicator trails like gel,
+  while the segmented control keeps the plain slide and stretch (`indicator.js`).
+- The modal grows out of the button that opened it, and the sheet drags between detents with
+  a bulging top edge (`modal.js`).
+- The toolbar buds contextual tools off its pill on a neck (`toolbar.js`).
+
+The engine finds a modal's opener on its own (the element that names it, else the last press)
+rather than asking for an API call, so `showModal()` stays the way to open it. Motion that
+changes layout or needs a scroll container is opt-in through a modifier: `--minimize` (tab
+bar), `--rail` (sidebar), `--condense` (header), `--detents` (sheet). The condensing header
+draws its two drops with its own pseudo-elements and drops its own glass while split, because a
+drop inside the header would be glass on glass and would not see the page. Surface keeps no
+motion: it is the base material. The menu's `--stretch` variant keeps the select's motion on
+purpose.
+
+Consequences: four more modules in `liquid-glass.js`. `scrollParent` moves into core, since the
+navigation bar, the tab bar and the header all follow a scroll container. `init(root)` now
+includes the root itself, so a `<dialog>` initialised on its own gets its behaviour.

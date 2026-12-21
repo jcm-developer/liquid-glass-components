@@ -24,7 +24,17 @@
  *     <footer class="glass-sidebar__footer">…</footer>
  *   </aside>
  *
+ *   <!-- Rail: icons only; pointing at it or focusing a link opens every word -->
+ *   <aside class="glass-sidebar glass-sidebar--rail" aria-label="Library" data-refract data-refract-bezel="18">…</aside>
+ *
  *   The current link is marked with aria-current="page" (the v1 .active class still works).
+ *
+ *   Motion: with liquid-glass.js the indicator springs to the current link and leaves a gel
+ *   trail: its leading edge arrives first and the tail follows, thinning as it stretches.
+ *   The rail is pure CSS. It keeps its narrow width in the layout and opens over what is next
+ *   to it on :hover and :focus-within; each word unfolds from its icon, one link after
+ *   another (the first eight are staggered). Links keep their text, hidden while shut, so
+ *   their names never change.
  */
 
 /* ── Base ── */
@@ -170,6 +180,60 @@
   box-shadow: var(--glass-focus-ring);
 }
 
+/* ── Rail ── */
+
+.glass-sidebar--rail {
+  --glass-sidebar-rail: 60px;
+  --glass-sidebar-open: 220px;
+  z-index: 10;
+  flex: none;
+  width: var(--glass-sidebar-rail);
+  overflow: hidden;
+  transition:
+    width var(--glass-duration-exit) var(--glass-easing-exit),
+    margin var(--glass-duration-exit) var(--glass-easing-exit);
+}
+/* Opening carries the spring. The negative margin keeps the rail's place in the layout, so
+   the open sidebar covers its neighbour instead of pushing it. */
+.glass-sidebar--rail:is(:hover, :focus-within) {
+  width: var(--glass-sidebar-open);
+  margin-inline-end: calc(var(--glass-sidebar-rail) - var(--glass-sidebar-open));
+  transition:
+    width var(--glass-duration-spring) var(--glass-easing-spring),
+    margin var(--glass-duration-spring) var(--glass-easing-spring);
+}
+/* The icons stay centred in the rail whether it is shut or open. */
+.glass-sidebar--rail .glass-sidebar__link { padding-inline: calc((var(--glass-sidebar-rail) - 16px - 17px) / 2); white-space: nowrap; }
+.glass-sidebar--rail :is(.glass-sidebar__section-title, .glass-sidebar__header, .glass-sidebar__footer) { white-space: nowrap; }
+
+/* Shut, the words sit folded into their icons; quick to fold, sprung to open. */
+.glass-sidebar--rail :is(.glass-sidebar__link-text, .glass-sidebar__badge, .glass-sidebar__section-title, .glass-sidebar__header, .glass-sidebar__footer) {
+  opacity: 0;
+  translate: -10px 0;
+  scale: 0.7 1;
+  transform-origin: 0 50%;
+  transition:
+    opacity var(--glass-duration-exit) var(--glass-easing-exit),
+    translate var(--glass-duration-exit) var(--glass-easing-exit),
+    scale var(--glass-duration-exit) var(--glass-easing-exit);
+}
+.glass-sidebar--rail:is(:hover, :focus-within) :is(.glass-sidebar__link-text, .glass-sidebar__badge, .glass-sidebar__section-title, .glass-sidebar__header, .glass-sidebar__footer) {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  transition:
+    opacity var(--glass-duration-normal) var(--glass-easing-smooth) calc(var(--glass-sidebar-i, 0) * 35ms),
+    translate var(--glass-duration-spring) var(--glass-easing-spring) calc(var(--glass-sidebar-i, 0) * 35ms),
+    scale var(--glass-duration-spring) var(--glass-easing-spring) calc(var(--glass-sidebar-i, 0) * 35ms);
+}
+.glass-sidebar--rail .glass-sidebar__link:nth-of-type(2) { --glass-sidebar-i: 1; }
+.glass-sidebar--rail .glass-sidebar__link:nth-of-type(3) { --glass-sidebar-i: 2; }
+.glass-sidebar--rail .glass-sidebar__link:nth-of-type(4) { --glass-sidebar-i: 3; }
+.glass-sidebar--rail .glass-sidebar__link:nth-of-type(5) { --glass-sidebar-i: 4; }
+.glass-sidebar--rail .glass-sidebar__link:nth-of-type(6) { --glass-sidebar-i: 5; }
+.glass-sidebar--rail .glass-sidebar__link:nth-of-type(7) { --glass-sidebar-i: 6; }
+.glass-sidebar--rail .glass-sidebar__link:nth-of-type(n + 8) { --glass-sidebar-i: 7; }
+
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
   .glass-sidebar {
@@ -195,7 +259,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .glass-sidebar__nav > .glass-indicator,
-  .glass-sidebar__link { transition: none; }
+  .glass-sidebar__link,
+  .glass-sidebar--rail,
+  .glass-sidebar--rail * { transition: none !important; }
 }
 
 @media (forced-colors: active) {

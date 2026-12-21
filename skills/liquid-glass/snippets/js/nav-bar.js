@@ -9,24 +9,9 @@
   'use strict';
   const C = global.LiquidGlass && global.LiquidGlass._core;
   if (!C) return;
-  const { html } = C;
+  const { scrollParent } = C;
 
   /* ── Navigation bar ── */
-
-  /**
-   * Finds the element that scrolls a navigation bar: its nearest ancestor with a scrollable
-   * overflow, or null when the window scrolls it.
-   *
-   * @param {HTMLElement} el - The .glass-nav-bar.
-   * @return {?HTMLElement} The scroll container, or null for the window.
-   */
-  function scrollParent(el) {
-    for (let node = el.parentElement; node && node !== document.body && node !== html; node = node.parentElement) {
-      const overflow = global.getComputedStyle(node).overflowY;
-      if (overflow === 'auto' || overflow === 'scroll') return node;
-    }
-    return null;
-  }
 
   /**
    * Shows the scroll edge once content moves under a navigation bar, and moves the title

@@ -2,7 +2,7 @@
  * Toolbar: a floating pill of tools, and its fixed variant, a website header with brand and
  * actions. Both hold flat buttons.
  *
- * Liquid Glass Components v3.0.0. Requires tokens.css. Optional: liquid-glass.js (refraction).
+ * Liquid Glass Components v3.0.0. Requires tokens.css. Optional: liquid-glass.js (refraction, budding tools, condensing header).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:
@@ -24,8 +24,32 @@
  *     </nav>
  *   </header>
  *
+ *   <!-- Contextual tools that bud off the pill: a button names them with aria-controls -->
+ *   <div class="glass-toolbars">
+ *     <div class="glass-toolbar" role="toolbar" aria-label="Formatting" data-refract>
+ *       <button class="glass-toolbar__btn" type="button" aria-label="Link" aria-expanded="false" aria-controls="link-tools">…</button>
+ *     </div>
+ *     <div class="glass-toolbar glass-toolbar--bud" id="link-tools" role="toolbar" aria-label="Link" data-refract>…</div>
+ *   </div>
+ *
+ *   <!-- A header that splits into two drops, brand and actions, once the page scrolls -->
+ *   <header class="glass-toolbar glass-toolbar--fixed glass-toolbar--condense" data-refract>…</header>
+ *
  *   Buttons inside the toolbar are flat fills, never glass (no glass on glass).
  *   For an app screen header with a collapsing large title, use glass-nav-bar instead.
+ *   Add .glass-toolbar--sticky to a --fixed header for a pane that scrolls: it sticks to the
+ *   top of its scroll container instead of the viewport.
+ *
+ *   Motion. A bud shows while .is-open. A button with aria-controls toggles it, and its
+ *   aria-expanded, with liquid-glass.js (or a few lines of script, as in usage/). In CSS it
+ *   swells in from the pill's end; with the engine (is-liquid, --glass-bud from 0 to 1,
+ *   --glass-bud-neck) it buds off on a neck that thins and snaps, and merges back into the
+ *   pill when it closes.
+ *   A --condense header needs liquid-glass.js: past the top of the page it adds is-split,
+ *   its own glass stands down and two drops take its place (::before around the brand,
+ *   ::after around the actions); they part from the middle as --glass-toolbar-l and
+ *   --glass-toolbar-r spring to their size, and join again at the top. Keep the header to a
+ *   brand and actions: nothing in between has glass behind it once it splits.
  */
 
 /* ── Base ── */
@@ -121,8 +145,115 @@
   box-shadow: var(--glass-focus-ring);
 }
 
+/* A header for a pane that scrolls: it sticks inside its scroll container. */
+.glass-toolbar--sticky {
+  position: sticky;
+  top: var(--glass-padding-sm);
+  left: auto;
+  translate: none;
+  width: auto;
+  margin: var(--glass-padding-sm);
+}
+
+/* ── Budding tools ── */
+
+.glass-toolbars {
+  --glass-toolbars-gap: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--glass-toolbars-gap);
+}
+.glass-toolbars > .glass-toolbar:not(.glass-toolbar--bud) { z-index: 1; }
+
+/* Closed, a bud is gone; open, it swells in from the pill's end. Leaving is quick. */
+.glass-toolbar--bud {
+  display: none;
+  opacity: 0;
+  scale: 0.5;
+  transform-origin: 0 50%;
+  transition:
+    opacity var(--glass-duration-exit) var(--glass-easing-exit),
+    scale var(--glass-duration-exit) var(--glass-easing-exit),
+    display var(--glass-duration-exit) allow-discrete;
+}
+.glass-toolbar--bud.is-open {
+  display: inline-flex;
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity var(--glass-duration-normal) var(--glass-easing-smooth),
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    display var(--glass-duration-spring) allow-discrete;
+}
+@starting-style {
+  .glass-toolbar--bud.is-open { opacity: 0; scale: 0.5; }
+}
+
+/* With the engine: the bud leaves the pill's end on a neck that thins and snaps, and merges
+   back into it on close. It stays shown while it merges. */
+.glass-toolbar--bud.is-liquid {
+  display: inline-flex;
+  opacity: clamp(0, var(--glass-bud, 0) * 4, 1);
+  scale: calc(0.3 + var(--glass-bud, 0) * 0.7);
+  translate: calc((1 - var(--glass-bud, 0)) * (-50% - var(--glass-toolbars-gap, 10px))) 0;
+  transition: none;
+}
+.glass-toolbar--bud::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(100% - 4px);
+  z-index: -1;
+  display: none;
+  width: calc(var(--glass-toolbars-gap, 10px) + 10px);
+  height: calc(var(--glass-bud-neck, 0) * 100%);
+  translate: 0 -50%;
+  background: var(--glass-bg);
+  pointer-events: none;
+}
+.glass-toolbar--bud.is-liquid::before { display: block; }
+
+/* ── Condensing header ── */
+
+/* The two drops it splits into: drawn by the header itself, which drops its own glass while
+   split, so neither is glass inside glass. */
+.glass-toolbar--condense::before,
+.glass-toolbar--condense::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: -1;
+  display: none;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+}
+.glass-toolbar--condense::before { left: 0; width: var(--glass-toolbar-l, 50%); }
+.glass-toolbar--condense::after { right: 0; width: var(--glass-toolbar-r, 50%); }
+.glass-toolbar--condense.is-split {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.glass-toolbar--condense.is-split::before,
+.glass-toolbar--condense.is-split::after { display: block; }
+
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
+  .glass-toolbar--condense::before,
+  .glass-toolbar--condense::after {
+    background: var(--glass-solid-bg);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline-color: var(--glass-solid-border);
+  }
+  .glass-toolbar--bud::before { background: var(--glass-solid-bg); }
   .glass-toolbar {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);
@@ -142,10 +273,19 @@
     text-shadow: none;
   }
   .glass-toolbar__btn[aria-pressed="true"] { outline: 2px solid currentColor; }
+  .glass-toolbar--condense::before,
+  .glass-toolbar--condense::after {
+    background: var(--glass-solid-bg);
+    outline: 2px solid var(--glass-solid-text);
+    box-shadow: none;
+  }
+  .glass-toolbar--bud::before { display: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glass-toolbar__btn { transition: none; }
+  .glass-toolbar__btn,
+  .glass-toolbar--bud,
+  .glass-toolbar--bud.is-open { transition: none; }
 }
 
 @media (forced-colors: active) {
@@ -158,4 +298,13 @@
     box-shadow: none;
   }
   .glass-toolbar__btn[aria-pressed="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .glass-toolbar--condense::before,
+  .glass-toolbar--condense::after {
+    background: Canvas;
+    outline: 1px solid CanvasText;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+  }
+  .glass-toolbar--bud::before { display: none !important; }
 }

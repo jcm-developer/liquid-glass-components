@@ -69,8 +69,8 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
    catalogue order. Each section opens with a ruled heading (`.g-head`): the name, a count and
    one line on what its components have in common. There is no in-page menu of the sections:
    the headings are enough, and a second sticky bar under the nav crowded the page.
-   "Code" opens a drawer with the component's static and
-   animated copies, each as HTML, CSS and JS, and "Copy all"
+   "Code" opens a drawer with the component's animated and
+   static copies (animated first, and shown by default), each as HTML, CSS and JS, and "Copy all"
    ([components.md](../domains/components.md#usage-files-and-the-two-copies)). Above the code,
    a sandboxed iframe (`#drawer-preview`, `showPreview`) renders the copy shown, so the visitor
    sees what the snippet gives before pasting it.
@@ -136,6 +136,17 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
   menu, Surface the bare shape and the panel (below 640px only the bare shape, which is all one
   stage holds).
 - The Tooltip card's tips are text only and name their buttons (`aria-labelledby`).
+- Cards whose motion needs a page to scroll hold a small phone screen that scrolls (`.nb-phone`;
+  `.tb-phone` is the wider one): Navigation Bar, Tab Bar (`glass-tabs--minimize` pinned to the
+  bottom) and Toolbar (a `--sticky --condense` header on top, the tool pill and its bud pinned
+  to the bottom).
+- The Input card shows a field and a password with its eye. Enter in the email field checks it
+  (page script): a wrong address sets `aria-invalid` and swaps the hint for the error, so the
+  field shakes on every try.
+- The Sidebar card shows the rail. Its neighbour (`.side-content`) is set below it, since
+  `.wall-mini > *` would otherwise put both on one layer and paint the text over the open rail.
+- The page's sheet (`#sheet`) is a `glass-modal--detents` with a long list of actions, so it
+  rests at the medium detent and can be dragged up, pulled past the top and dragged down.
 
 ## Motion and performance
 

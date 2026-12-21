@@ -32,6 +32,24 @@
  *   Buttons inside the panel use .glass-btn--plain: no glass on glass.
  *   Add .glass-modal--sheet for a bottom sheet.
  *
+ *   Motion with liquid-glass.js: a centred modal grows out of the button that opened it (the
+ *   one that names it in data-dialog, commandfor or aria-controls, else the button pressed
+ *   just before): the button's glass travels to the centre and inflates into the panel,
+ *   whose content surfaces last, and on close it goes back into the button. The engine
+ *   writes --glass-modal-x, -y, -sx, -sy, -rx, -ry and -content under is-liquid.
+ *   A sheet rises on a spring and can be dragged by its grabber, header or padding: down to
+ *   close it, past its top to feel it resist while the top edge bulges
+ *   (--glass-sheet-y, --glass-sheet-bulge).
+ *   <dialog class="glass-modal glass-modal--sheet" aria-labelledby="share-title">
+ *     <div class="glass-modal__panel" data-refract data-refract-bezel="28">
+ *       <div class="glass-modal__grabber" aria-hidden="true"></div>
+ *       …
+ *     </div>
+ *   </dialog>
+ *   Add .glass-modal--detents for a tall sheet that rests at a medium detent (half the
+ *   viewport shows) and opens to large on a drag up, a scroll or focus below the fold.
+ *   Without the engine it simply shows at large.
+ *
  *   Alert: a short question that needs an answer. It pops in from slightly larger, and a press
  *   on the backdrop does not close it: the script adds .is-refusing and the panel wobbles.
  *   Escape still closes it, as the cancel answer.
@@ -183,6 +201,18 @@
 .glass-modal--sheet[open] .glass-modal__panel { animation-name: glass-sheet-in; }
 @keyframes glass-sheet-in { from { translate: 0 100%; } }
 
+/* The grabber: a short bar at the top of a sheet, where a drag starts. */
+.glass-modal__grabber {
+  width: 36px;
+  height: 5px;
+  margin: -14px auto 12px;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-text-secondary);
+  opacity: 0.6;
+}
+.glass-modal--sheet :is(.glass-modal__grabber, .glass-modal__header) { touch-action: none; }
+.glass-modal--sheet.glass-modal--detents .glass-modal__panel { height: min(90dvh, 900px); max-height: none; }
+
 /* Alert: narrow and centred; it pops in from slightly larger */
 .glass-modal--alert .glass-modal__panel {
   width: min(100%, 300px);
@@ -217,6 +247,29 @@
   20% { scale: 1.05 0.97; }
   45% { scale: 0.98 1.035; }
   70% { scale: 1.015 0.99; }
+}
+
+/* With the engine: the modal grows out of its button and goes back into it; the sheet
+   follows the hand. The springs write the transform, so the CSS entrance, exit and
+   transitions stand down. */
+.glass-modal.is-liquid .glass-modal__panel {
+  opacity: 1;
+  translate: var(--glass-modal-x, 0) var(--glass-modal-y, 0);
+  scale: var(--glass-modal-sx, 1) var(--glass-modal-sy, 1);
+  border-radius: var(--glass-modal-rx, var(--glass-radius-xl)) / var(--glass-modal-ry, var(--glass-radius-xl));
+  animation: none;
+  transition: none;
+}
+.glass-modal.is-liquid .glass-modal__panel > * { opacity: var(--glass-modal-content, 1); }
+.glass-modal--sheet.is-liquid .glass-modal__panel {
+  translate: 0 var(--glass-sheet-y, 0);
+  scale: 1;
+  /* The bulge: the top corners widen and deepen into a dome, as if pulled from the middle. */
+  border-radius:
+    calc(var(--glass-radius-xl) + var(--glass-sheet-bulge, 0px) * 5)
+    calc(var(--glass-radius-xl) + var(--glass-sheet-bulge, 0px) * 5) 0 0 /
+    calc(var(--glass-radius-xl) + var(--glass-sheet-bulge, 0px))
+    calc(var(--glass-radius-xl) + var(--glass-sheet-bulge, 0px)) 0 0;
 }
 
 /* Inline: the panel in the page flow, open and still */
@@ -282,6 +335,7 @@
   .glass-modal.is-refusing[open] .glass-modal__panel { animation: none; }
 }
 
+
 @media (forced-colors: active) {
   .glass-modal__panel {
     background: Canvas;
@@ -292,4 +346,5 @@
     box-shadow: none;
   }
   .glass-modal__danger { color: LinkText; }
+  .glass-modal__grabber { background: CanvasText; }
 }

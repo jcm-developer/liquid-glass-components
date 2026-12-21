@@ -24,7 +24,9 @@
  *   .glass-tabs, .glass-segmented, .glass-sidebar__nav, [data-glass-indicator]
  *       spring-driven selection indicator that stretches with its speed and turns into a
  *       clear lens (is-lens) while held or travelling; horizontal bars can be scrubbed by
- *       dragging it; roving focus, arrow keys
+ *       dragging it; roving focus, arrow keys. A tab bar's lens magnifies the tab under it;
+ *       a sidebar's indicator trails like gel
+ *   .glass-tabs--minimize  folds to icons while the page scrolls down (is-minimized)
  *   .glass-btn, [data-glass-press]
  *       liquid press: swells, follows a drag like a rubber band, wobbles back like gel
  *   .glass-btn--reveal icon button that opens into its word on a spring; a finger keeps it a moment
@@ -38,6 +40,8 @@
  *   .glass-popover     button that unfolds into its panel; the label comes back letter by letter
  *       (menus: arrow keys, Home and End, typeahead, checkbox and radio rows)
  *   .glass-toggle      aria-checked switching
+ *   .glass-input       shakes like gel each time aria-invalid turns "true"; .glass-field__reveal
+ *       shows and hides a password
  *   .glass-radio       the fill travels from the old choice to the new one
  *   .glass-slider      fill percentage and linked <output>
  *   .glass-progress    the fill follows aria-valuenow on a spring and its head swells
@@ -45,6 +49,11 @@
  *   .glass-page-control the current dot travels as a worm; arrow keys
  *   .glass-badge       buds off its control, pops on a new count, sinks back when emptied
  *   .glass-context     context menu that wells up from the press point; long press, keys
+ *   .glass-modal       a centred dialog grows out of the button that opened it and goes back
+ *       into it; a sheet drags between detents, and its top bulges when pulled past its top
+ *   .glass-toolbar--bud  contextual tools that bud off their pill on a neck while .is-open;
+ *       buttons with aria-controls toggle them
+ *   .glass-toolbar--condense  a header that splits into two drops, brand and actions, on scroll
  *   .glass-dock        proximity magnification
  *   .glass-nav-bar     scroll edge and collapsing title (is-scrolled, is-collapsed)
  *   .glass-sheen       pointer-reactive highlight
@@ -626,6 +635,21 @@
     return t * t * (3 - 2 * t);
   }
 
+  /**
+   * Finds the element that scrolls a component: its nearest ancestor with a scrollable
+   * overflow, or null when the window scrolls it.
+   *
+   * @param {HTMLElement} el - The component.
+   * @return {?HTMLElement} The scroll container, or null for the window.
+   */
+  function scrollParent(el) {
+    for (let node = el.parentElement; node && node !== document.body && node !== html; node = node.parentElement) {
+      const overflow = global.getComputedStyle(node).overflowY;
+      if (overflow === 'auto' || overflow === 'scroll') return node;
+    }
+    return null;
+  }
+
   /* ── Pointer and press ── */
 
   let pointerBound = false;
@@ -801,15 +825,26 @@
   }
 
   /**
-   * Initialises every registered behaviour and refraction inside a root. Safe to call again
-   * after adding markup; already initialised elements are skipped.
+   * Initialises every registered behaviour and refraction inside a root, the root included.
+   * Safe to call again after adding markup; already initialised elements are skipped.
    *
    * @param {ParentNode} [root=document] - The subtree to scan.
    */
   function init(root) {
     const scope = root || document;
-    registry.forEach(([selector, initElement]) => scope.querySelectorAll(selector).forEach(initElement));
-    scope.querySelectorAll('[data-refract]').forEach((el) => refract(el));
+    /**
+     * Lists the elements of the subtree that match a selector, the root first when it does.
+     *
+     * @param {string} selector - The selector.
+     * @return {Element[]} The matches.
+     */
+    const within = (selector) => {
+      const found = [...scope.querySelectorAll(selector)];
+      if (scope.matches && scope.matches(selector)) found.unshift(scope);
+      return found;
+    };
+    registry.forEach(([selector, initElement]) => within(selector).forEach(initElement));
+    within('[data-refract]').forEach((el) => refract(el));
     bindPointer();
     bindPress();
     started = true;
@@ -837,7 +872,7 @@
       html, mq, blockers, coarse, reducedMotion, isChromium, SVG_NS, num, resizeObserver,
       liquidMotion, spring, aim, stepSpring, settled, animate, rubberBand,
       SPRING_SLIDE, SPRING_PRESS, SPRING_FOLLOW, SPRING_JELLY_X, SPRING_JELLY_Y,
-      clamp01, lerp, smoothstep, register, expose,
+      clamp01, lerp, smoothstep, scrollParent, register, expose,
     },
   };
 

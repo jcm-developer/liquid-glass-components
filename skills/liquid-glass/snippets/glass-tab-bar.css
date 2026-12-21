@@ -18,6 +18,16 @@
  *
  *   <!-- Text-only, horizontal tabs -->
  *   <nav class="glass-tabs glass-tabs--inline" role="tablist" aria-label="Sections">…</nav>
+ *
+ *   <!-- Shrinks to its icons while the page scrolls down (needs liquid-glass.js) -->
+ *   <nav class="glass-tabs glass-tabs--minimize" role="tablist" aria-label="Main" data-refract>…</nav>
+ *
+ *   Motion with liquid-glass.js: the indicator is a magnifier. While it is held, dragged or
+ *   travelling it turns into a lens and the tab under it grows (--glass-tab-mag, 0 to 1, set
+ *   on each tab). With --minimize the engine adds is-minimized while the page scrolls down:
+ *   the labels fold away and the tabs narrow to icons; scrolling up, reaching the top or
+ *   focusing the bar opens the labels again on a spring. It follows the nearest scrolling
+ *   ancestor, else the window.
  */
 
 /* ── Base ── */
@@ -71,6 +81,10 @@
   fill: none;
 }
 
+/* The magnifier: what the lens passes over grows, the icon more than its label. */
+.glass-tabs__icon { scale: calc(1 + var(--glass-tab-mag, 0) * 0.3); }
+.glass-tabs__label { scale: calc(1 + var(--glass-tab-mag, 0) * 0.12); transform-origin: 50% 0; }
+
 /* Selection reads through weight as well as colour, so it survives a bright backdrop. */
 .glass-tabs__tab[aria-selected="true"],
 .glass-tabs__tab--active {
@@ -92,6 +106,43 @@
 .glass-tabs--inline .glass-tabs__tab--active {
   color: var(--glass-text-primary);
   font-weight: var(--glass-font-weight-heading);
+}
+
+/* Minimize: opening carries the spring, so the tabs widen past their size and the labels
+   drop back in like a reveal; folding away is quick. */
+.glass-tabs--minimize .glass-tabs__tab {
+  transition:
+    color var(--glass-duration-fast),
+    min-width var(--glass-duration-spring) var(--glass-easing-spring),
+    min-height var(--glass-duration-spring) var(--glass-easing-spring),
+    gap var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-tabs--minimize .glass-tabs__label {
+  display: block;
+  max-height: 1.2em;
+  transition:
+    max-height var(--glass-duration-spring) var(--glass-easing-spring),
+    opacity var(--glass-duration-normal) var(--glass-easing-smooth),
+    scale var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-tabs--minimize.is-minimized .glass-tabs__tab {
+  gap: 0;
+  min-width: 52px;
+  min-height: var(--glass-target);
+  transition:
+    color var(--glass-duration-fast),
+    min-width var(--glass-duration-exit) var(--glass-easing-exit),
+    min-height var(--glass-duration-exit) var(--glass-easing-exit),
+    gap var(--glass-duration-exit) var(--glass-easing-exit);
+}
+.glass-tabs--minimize.is-minimized .glass-tabs__label {
+  max-height: 0;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    max-height var(--glass-duration-exit) var(--glass-easing-exit),
+    opacity var(--glass-duration-exit) var(--glass-easing-exit),
+    scale var(--glass-duration-exit) var(--glass-easing-exit);
 }
 
 /* Static selection when liquid-glass.js is not loaded */
@@ -168,7 +219,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .glass-tabs > .glass-indicator,
-  .glass-tabs__tab { transition: none; }
+  .glass-tabs__tab,
+  .glass-tabs--minimize .glass-tabs__tab,
+  .glass-tabs--minimize .glass-tabs__label { transition: none; }
 }
 
 @media (forced-colors: active) {

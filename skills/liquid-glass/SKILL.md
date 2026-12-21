@@ -157,6 +157,7 @@ globally with the tokens. After changing a `--glass-*` property from script, cal
 - **Switch and slider thumbs turn into a clear lens while held** (`:active`).
 - **Selections slide.** Tab bars, segmented controls and sidebars move a stretching indicator
   between items (`liquid-glass.js`); without the script the selected item keeps a static fill.
+  The tab bar's lens magnifies the tab under it, and the sidebar's indicator trails like gel.
 - **Springs** use `--glass-easing-spring` over `--glass-duration-spring` (600ms). Shorter
   durations cut the overshoot.
 - **Exits are quicker than entrances.** Things arrive on the spring and leave on
@@ -303,7 +304,7 @@ The snippets show how each component is built. They are not finished screens to 
 | A small number picked in steps (guests, quantity) | `glass-stepper`; a wide range is `glass-slider` |
 | A count or a "new" mark on a control | `glass-badge` inside it (`--dot` for no number); keep the count in its `aria-label` |
 | Which page of a carousel or a paged view is showing | `glass-page-control`, over the content it pages |
-| A text field with a label, a hint or an error | `glass-input` inside `glass-field` |
+| A text field with a label, a hint or an error; a password with an eye | `glass-input` inside `glass-field` (`glass-field__control` and `__reveal` for the eye) |
 | A choice from a list of options, like `<select>` | `glass-select` |
 | A search over several kinds of thing (apps, files, people) with results under the field | `glass-search` with `LiquidGlass.search()`; a plain field is `glass-input` |
 | A message that something happened, with an optional action (Undo) | `glass-toast` via `LiquidGlass.toast()`, never for errors the user must act on |
@@ -342,12 +343,12 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
 | `glass-dock.css` | Dock with proximity magnification |
 | `glass-nav-bar.css` | App screen bar (iOS style): back and action groups, collapsing large title, scroll edge. Not a website header |
-| `glass-modal.css` | Modal, bottom sheet, alert and action sheet on `<dialog>` |
+| `glass-modal.css` | Modal that grows out of its button, draggable bottom sheet (`--detents`), alert and action sheet on `<dialog>` |
 | `glass-menu.css` | Menu its button's glass grows into: icons, shortcuts, checkbox and radio rows |
 | `glass-popover.css` | Button that unfolds into a panel of text and actions |
 | `glass-tooltip.css` | Tooltip that buds off its trigger as a droplet on hover and focus |
 | `glass-fab.css` | Floating action button whose actions bud off upward as droplets |
-| `glass-input.css` | Input: text field and textarea with label, hint and error |
+| `glass-input.css` | Input: text field and textarea with label, hint, error and password eye; a wrong entry shakes it |
 | `glass-search.css` | Search field that looks in several layers, buds them off as droplets and grows into its results (`LiquidGlass.search()`) |
 | `glass-segmented.css` | Segmented control with sliding indicator |
 | `glass-stepper.css` | Stepper: minus, value and plus in one pill; the number rolls |
@@ -361,12 +362,12 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `glass-select.css` | Select whose list stretches out of its button on a liquid neck |
 | `glass-spinner.css` | Spinner: a drop that stretches as it runs a ring |
 | `glass-sweep.css` | Sweep: the page turns behind a wave of colour (`LiquidGlass.sweep()`) |
-| `glass-sidebar.css` | Navigation sidebar with sliding indicator |
+| `glass-sidebar.css` | Navigation sidebar whose indicator trails like gel; `--rail` opens from icons into words |
 | `glass-slider.css` | Range slider with lens thumb |
-| `glass-tab-bar.css` | Tab bar with sliding indicator |
+| `glass-tab-bar.css` | Tab bar whose indicator magnifies; `--minimize` folds it to icons on scroll |
 | `glass-toast.css` | Toasts that pile up and open into a list (`LiquidGlass.toast()`) |
 | `glass-toggle.css` | Switch with lens thumb |
-| `glass-toolbar.css` | Tool pill, and the website header (`--fixed`) with brand and actions |
+| `glass-toolbar.css` | Tool pill with budding contextual tools (`--bud`), and the website header (`--fixed`, `--condense` splits it on scroll) |
 
 Each snippet includes example markup, hover, active, focus-visible and disabled states, and
 all four accessibility fallbacks.
