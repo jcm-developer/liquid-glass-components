@@ -2864,8 +2864,9 @@ textarea.glass-input {
  *   (no glass on glass). Put the large title first in the content that scrolls under the bar.
  *   liquid-glass.js watches the nearest scrollable ancestor (or the window) and sets
  *   is-scrolled (scroll edge on) and is-collapsed (title moves into the bar). Without it the
- *   scroll edge stays on and the title stays in the content; use --compact to show the title
- *   in the bar as well.
+ *   title stays in the content (use --compact to show it in the bar as well) and the scroll
+ *   edge starts off; where the browser supports scroll-driven animations, CSS fades it in once
+ *   the page scrolls.
  *   For a website header with a brand and links, use glass-toolbar--fixed instead.
  */
 
@@ -2903,8 +2904,20 @@ textarea.glass-input {
 }
 .glass-nav-bar.is-scrolled::before { opacity: 1; }
 
-/* Without liquid-glass.js nothing reports the scroll, so the edge stays on like a classic bar. */
-.glass-nav-bar:not(.is-enhanced)::before { opacity: 1; }
+/* Without liquid-glass.js the edge starts off, as at the top of a page. Where CSS can follow
+   the scroll, it fades in over the first 24px the content moves under the bar; elsewhere it
+   stays off. */
+@supports (animation-timeline: scroll()) {
+  .glass-nav-bar:not(.is-enhanced)::before {
+    animation: glass-nav-bar-edge linear both;
+    animation-timeline: scroll();
+    animation-range: 0 24px;
+  }
+}
+
+@keyframes glass-nav-bar-edge {
+  to { opacity: 1; }
+}
 
 .glass-nav-bar__group {
   position: relative;

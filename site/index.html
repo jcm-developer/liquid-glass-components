@@ -613,6 +613,7 @@
     .drawer-head h3 { flex: 1; min-width: 0; font: 500 0.92rem var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .drawer-bar { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 18px 0; }
     .drawer-seg { display: inline-flex; padding: 3px; border: 1px solid var(--line-2); border-radius: 999px; }
+    .drawer-seg[hidden] { display: none; }
     .drawer-seg button { padding: 6px 14px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 500 0.8rem inherit; font-family: inherit; cursor: pointer; }
     .drawer-seg button[aria-pressed="true"] { background: var(--line-2); color: var(--text); }
     .drawer-seg button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -1954,16 +1955,16 @@
      */
     async function renderDrawer() {
       const { entry, version, kind } = view;
-      $$('#drawer-version button').forEach(b => {
-        b.setAttribute('aria-pressed', String(b.dataset.version === version));
-        b.disabled = !entry[b.dataset.version];
-      });
+      // A component with one version (components.md, the two copies) shows no switch.
+      $('#drawer-version').hidden = !(entry.static && entry.animated);
+      $$('#drawer-version button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.version === version)));
       $$('#drawer-kind button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
       const modules = ['core'].concat(entry.js.map(f => f.replace(/\.js$/, ''))).join(', ');
       let note = version === 'static'
         ? 'No engine: the look, with CSS transitions only. Load tokens.css first.'
         : 'With the engine (' + modules + ' from js/): refraction and spring motion. Already loading liquid-glass.js? Leave its part out.';
-      if (!entry.static) note = entry.name + ' is only motion, so it has no static version. ' + note;
+      if (!entry.static) note = entry.name + ' is built by the engine, so it has no version without it. ' + note;
+      if (!entry.animated) note = entry.name + ' moves in CSS alone, so it needs no engine. Load tokens.css first.';
       $('#drawer-note').textContent = note;
       drawerCode.textContent = 'Loading...';
       try {
@@ -2003,7 +2004,8 @@
     drawer.addEventListener('click', e => { if (e.target === drawer) drawer.close(); });
     $('#drawer-copy').addEventListener('click', e => copyText(drawerCode.textContent, e.currentTarget));
     $('#drawer-all').addEventListener('click', e => {
-      if (view.copy) copyText(view.copy.all, e.currentTarget, 'Copied ' + view.entry.name + ', ' + view.version);
+      const { entry, version } = view;
+      if (view.copy) copyText(view.copy.all, e.currentTarget, 'Copied ' + entry.name + (entry.static && entry.animated ? ', ' + version : ''));
     });
 
     /* ── Playground ── */

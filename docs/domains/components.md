@@ -64,7 +64,7 @@ panel to Surface ([../decisions.md](../decisions.md), D23). Each entry has:
 | `css` | Every CSS file it needs besides `tokens.css`, in load order |
 | `js` | The engine modules it needs after `js/core.js`, in load order (empty: the core only) |
 | `usage` | Its files in `usage/`: see below |
-| `static`, `animated` | Whether it has a version without the engine, and one with it |
+| `static`, `animated` | Whether it has a version without the engine, and one with it (see below for when one is left out) |
 | `hidden` | Optional. `true` keeps the component out of the landing and out of every stated count; its files, its README row and its `SKILL.md` rows stay. Sweep and Dock are hidden for now |
 
 `check-docs.mjs` holds the catalogue, the snippet files, the engine modules, the `usage/` files,
@@ -73,8 +73,8 @@ the landing cards, the README table and the component counts to each other.
 ## Usage files and the two copies
 
 `usage/` holds the markup a user pastes, once per component, with inline icons so it works in
-an empty page: `<id>.html`. A version that needs other markup has its own (`toast.static.html`
-wins over `toast.html` for the static copy). Scripts: `<name>.static.js` runs only in the static
+an empty page: `<id>.html`. A version that needs other markup can have its own
+(`<id>.static.html` or `<id>.animated.html` wins over `<id>.html`; none does today). Scripts: `<name>.static.js` runs only in the static
 copy, `<name>.animated.js` only in the animated one, any other `.js` in both; several
 components may share one (`popup.static.js`, `dialog.js`).
 
@@ -83,6 +83,21 @@ components may share one (`popup.static.js`, `dialog.js`).
   keeps the keyboard working. No engine.
 - **Animated** is the same markup and CSS plus `js/core.js`, the modules in `js`, and the
   `.animated.js` call where there is one (search, toast, sweep).
+
+A component offers both only when each is worth pasting:
+
+- **Animated only** (`"static": false`) when the component *is* the engine's API, so a static
+  copy would be a stand-in that does not do the job: Search (`LiquidGlass.search()` builds the
+  layers and results), Toast (`LiquidGlass.toast()` builds the pile) and Sweep.
+- **Static only** (`"animated": false`) when its motion is pure CSS and it has no
+  `data-refract`, so the engine would load for nothing: Checkbox and Spinner. The drawer shows
+  their one copy with no version switch.
+- **Both** for the rest: the static copy is a complete component, and the engine adds
+  refraction, a press or a signature motion on top.
+
+Whatever the drawer offers, every component still looks right with the engine off
+([../../AGENTS.md](../../AGENTS.md), Section 5): this rule is about which copies are offered,
+not about the fallback.
 
 `site/copy.js` builds both from the catalogue and these files, for the landing's drawer and for
 `site/test.html`, so no copy is kept anywhere else. A snippet's docblock still documents its

@@ -71,7 +71,9 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
    the headings are enough, and a second sticky bar under the nav crowded the page.
    "Code" opens a drawer with the component's animated and
    static copies (animated first, and shown by default), each as HTML, CSS and JS, and "Copy all"
-   ([components.md](../domains/components.md#usage-files-and-the-two-copies)). Above the code,
+   ([components.md](../domains/components.md#usage-files-and-the-two-copies)). A component with
+   one version (Search, Toast, Checkbox, Spinner) shows no version switch, and the note under
+   the bar says why. Above the code,
    a sandboxed iframe (`#drawer-preview`, `showPreview`) renders the copy shown, so the visitor
    sees what the snippet gives before pasting it. The page it renders is `page()` in
    `site/copy.js`, shared with `site/test.html`: the copy in a plain page's flow (blocks stack,
