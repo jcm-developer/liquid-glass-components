@@ -1,0 +1,196 @@
+/**
+ * Radio button whose drop of colour flows from the old choice to the new one.
+ *
+ * Liquid Glass Components v3.0.0. Requires tokens.css. Optional: liquid-glass.js (the drop travels).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-radio-group" role="radiogroup" aria-label="Billing">
+ *     <label class="glass-radio">
+ *       <input class="glass-radio__input" type="radio" name="billing" value="month" checked>
+ *       <span class="glass-radio__mark"></span>
+ *       <span class="glass-radio__label">Monthly</span>
+ *     </label>
+ *     <label class="glass-radio">
+ *       <input class="glass-radio__input" type="radio" name="billing" value="year">
+ *       <span class="glass-radio__mark"></span>
+ *       <span class="glass-radio__label">Yearly</span>
+ *     </label>
+ *   </div>
+ *
+ *   They are native radios: forms, the arrow keys and screen readers work as usual.
+ *   Without liquid-glass.js the new choice fills in place. With it, the fill leaves the old
+ *   choice as a drop, stretches on the way and settles in the new one.
+ *   .glass-radio-group--row lays the choices side by side.
+ *   A flat fill, so it may sit inside a glass surface. Never give it glass of its own.
+ */
+
+/* ── Base ── */
+
+.glass-radio {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--glass-target);
+  color: var(--glass-text-primary);
+  font: var(--glass-font-weight-body) 0.9375rem/1.4 var(--glass-font-sans);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The native control stays in place, invisible, so focus and forms keep working */
+.glass-radio__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.glass-radio__mark {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--glass-track);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 38%, transparent);
+  outline: 1px solid transparent;
+  transition:
+    scale var(--glass-duration-normal) var(--glass-easing-spring),
+    box-shadow var(--glass-duration-fast);
+}
+
+/* The fill: a disc of the accent colour */
+.glass-radio__mark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--glass-accent);
+  scale: 0;
+  transition:
+    scale var(--glass-duration-fast) var(--glass-easing-smooth),
+    opacity var(--glass-duration-fast);
+}
+
+/* The dot in its middle */
+.glass-radio__mark::after {
+  content: "";
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffffff;
+  scale: 0;
+  transition: scale var(--glass-duration-fast) var(--glass-easing-smooth);
+}
+
+.glass-radio__label {
+  position: relative;
+}
+
+/* ── States ── */
+
+.glass-radio__input:checked + .glass-radio__mark::before {
+  scale: 1;
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    opacity var(--glass-duration-fast);
+}
+
+.glass-radio__input:checked + .glass-radio__mark::after {
+  scale: 1;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring) 70ms;
+}
+
+/* Pressed: the ring swells into a lens you can see the surface through */
+.glass-radio:active .glass-radio__mark {
+  scale: 1.2;
+  box-shadow:
+    inset 1px 1px 0 -0.3px rgb(255 255 255 / 0.95),
+    inset -1px -1px 0 -0.3px rgb(255 255 255 / 0.55),
+    0 4px 12px rgb(0 0 0 / 0.22);
+}
+
+.glass-radio:active .glass-radio__mark::before {
+  opacity: 0.5;
+}
+
+.glass-radio__input:focus-visible + .glass-radio__mark {
+  outline: 2px solid transparent;
+  outline-offset: var(--glass-focus-offset);
+  box-shadow: var(--glass-focus-ring);
+}
+
+.glass-radio:has(.glass-radio__input:disabled) {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ── Group ── */
+
+.glass-radio-group {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.glass-radio-group--row {
+  flex-flow: row wrap;
+  column-gap: 20px;
+}
+
+/* ── Liquid: the drop travels from the old choice ── */
+
+/* The engine writes --glass-radio-x/y (px left to travel), --glass-radio-sx/sy (the stretch)
+   and --glass-radio-dot (0 to 1) on the newly chosen .glass-radio while .is-liquid is set. */
+.glass-radio.is-liquid {
+  z-index: 1;
+}
+
+.glass-radio.is-liquid .glass-radio__input:checked + .glass-radio__mark::before {
+  translate: var(--glass-radio-x, 0px) var(--glass-radio-y, 0px);
+  scale: var(--glass-radio-sx, 1) var(--glass-radio-sy, 1);
+  transition: opacity var(--glass-duration-fast);
+}
+
+.glass-radio.is-liquid .glass-radio__input:checked + .glass-radio__mark::after {
+  scale: var(--glass-radio-dot, 1);
+  transition: none;
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-radio:active .glass-radio__mark::before { opacity: 1; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-radio__mark { box-shadow: inset 0 0 0 2px currentColor; }
+  .glass-radio:active .glass-radio__mark { box-shadow: inset 0 0 0 2px currentColor; }
+  .glass-radio:active .glass-radio__mark::before { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-radio__mark,
+  .glass-radio__mark::before,
+  .glass-radio__mark::after,
+  .glass-radio__input + .glass-radio__mark::before,
+  .glass-radio__input + .glass-radio__mark::after { transition: none; }
+  .glass-radio:active .glass-radio__mark { scale: 1; }
+}
+
+@media (forced-colors: active) {
+  .glass-radio__mark { background: Canvas; box-shadow: none; outline: 2px solid ButtonText; }
+  .glass-radio__mark::before { background: Highlight; }
+  .glass-radio__mark::after { background: HighlightText; }
+  .glass-radio__input:focus-visible + .glass-radio__mark { outline: 3px solid Highlight; }
+  .glass-radio:has(.glass-radio__input:disabled) { color: GrayText; opacity: 1; }
+}

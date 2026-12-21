@@ -1,0 +1,194 @@
+/**
+ * Checkbox whose fill wells up as a drop while the tick draws itself.
+ *
+ * Liquid Glass Components v3.0.0. Requires tokens.css. No JavaScript.
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <label class="glass-checkbox">
+ *     <input class="glass-checkbox__input" type="checkbox" checked>
+ *     <span class="glass-checkbox__mark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.6"/></svg></span>
+ *     <span class="glass-checkbox__label">Email me the receipt</span>
+ *   </label>
+ *
+ *   It is a native checkbox: forms, the keyboard and screen readers work as usual.
+ *   Set input.indeterminate = true from script to show the dash of a partly chosen group.
+ *   Stack several in a .glass-checkbox-group (add --row to lay them side by side).
+ *   A flat fill, so it may sit inside a glass surface. Never give it glass of its own.
+ */
+
+/* ── Base ── */
+
+.glass-checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--glass-target);
+  color: var(--glass-text-primary);
+  font: var(--glass-font-weight-body) 0.9375rem/1.4 var(--glass-font-sans);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The native control stays in place, invisible, so focus and forms keep working */
+.glass-checkbox__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.glass-checkbox__mark {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--glass-track);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 38%, transparent);
+  outline: 1px solid transparent;
+  transition:
+    scale var(--glass-duration-normal) var(--glass-easing-spring),
+    box-shadow var(--glass-duration-fast);
+}
+
+/* The fill: a drop that wells up from the centre and takes the box's shape */
+.glass-checkbox__mark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--glass-accent);
+  scale: 0;
+  transition:
+    scale var(--glass-duration-fast) var(--glass-easing-smooth),
+    border-radius var(--glass-duration-fast) var(--glass-easing-smooth),
+    opacity var(--glass-duration-fast);
+}
+
+.glass-checkbox__mark svg {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14;
+  stroke-dashoffset: 14;
+  transition: stroke-dashoffset var(--glass-duration-fast) var(--glass-easing-smooth);
+}
+
+/* The dash of the indeterminate state */
+.glass-checkbox__mark::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 2.2px;
+  border-radius: 2px;
+  background: #ffffff;
+  scale: 0 1;
+  transition: scale var(--glass-duration-fast) var(--glass-easing-smooth);
+}
+
+.glass-checkbox__label {
+  position: relative;
+}
+
+/* ── States ── */
+
+.glass-checkbox__input:is(:checked, :indeterminate) + .glass-checkbox__mark::before {
+  border-radius: inherit;
+  scale: 1;
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    border-radius var(--glass-duration-normal) var(--glass-easing-smooth),
+    opacity var(--glass-duration-fast);
+}
+
+.glass-checkbox__input:checked:not(:indeterminate) + .glass-checkbox__mark svg {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--glass-duration-normal) var(--glass-easing-smooth) 90ms;
+}
+
+.glass-checkbox__input:indeterminate + .glass-checkbox__mark::after {
+  scale: 1;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring) 60ms;
+}
+
+/* Pressed: the box swells into a lens you can see the surface through */
+.glass-checkbox:active .glass-checkbox__mark {
+  scale: 1.2;
+  box-shadow:
+    inset 1px 1px 0 -0.3px rgb(255 255 255 / 0.95),
+    inset -1px -1px 0 -0.3px rgb(255 255 255 / 0.55),
+    0 4px 12px rgb(0 0 0 / 0.22);
+}
+
+.glass-checkbox:active .glass-checkbox__mark::before {
+  opacity: 0.5;
+}
+
+.glass-checkbox__input:focus-visible + .glass-checkbox__mark {
+  outline: 2px solid transparent;
+  outline-offset: var(--glass-focus-offset);
+  box-shadow: var(--glass-focus-ring);
+}
+
+.glass-checkbox:has(.glass-checkbox__input:disabled) {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ── Group ── */
+
+.glass-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.glass-checkbox-group--row {
+  flex-flow: row wrap;
+  column-gap: 20px;
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-checkbox:active .glass-checkbox__mark::before { opacity: 1; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-checkbox__mark { box-shadow: inset 0 0 0 2px currentColor; }
+  .glass-checkbox:active .glass-checkbox__mark { box-shadow: inset 0 0 0 2px currentColor; }
+  .glass-checkbox:active .glass-checkbox__mark::before { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-checkbox__mark,
+  .glass-checkbox__mark::before,
+  .glass-checkbox__mark::after,
+  .glass-checkbox__mark svg,
+  .glass-checkbox__input + .glass-checkbox__mark::before,
+  .glass-checkbox__input + .glass-checkbox__mark::after,
+  .glass-checkbox__input + .glass-checkbox__mark svg { transition: none; }
+  .glass-checkbox:active .glass-checkbox__mark { scale: 1; }
+}
+
+@media (forced-colors: active) {
+  .glass-checkbox__mark { background: Canvas; box-shadow: none; outline: 2px solid ButtonText; }
+  .glass-checkbox__mark::before { background: Highlight; }
+  .glass-checkbox__mark::after { background: HighlightText; }
+  .glass-checkbox__mark svg { stroke: HighlightText; }
+  .glass-checkbox__input:focus-visible + .glass-checkbox__mark { outline: 3px solid Highlight; }
+  .glass-checkbox:has(.glass-checkbox__input:disabled) { color: GrayText; opacity: 1; }
+}

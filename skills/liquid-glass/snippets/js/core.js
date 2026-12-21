@@ -38,6 +38,7 @@
  *   .glass-popover     button that unfolds into its panel; the label comes back letter by letter
  *       (menus: arrow keys, Home and End, typeahead, checkbox and radio rows)
  *   .glass-toggle      aria-checked switching
+ *   .glass-radio       the fill travels from the old choice to the new one
  *   .glass-slider      fill percentage and linked <output>
  *   .glass-dock        proximity magnification
  *   .glass-nav-bar     scroll edge and collapsing title (is-scrolled, is-collapsed)

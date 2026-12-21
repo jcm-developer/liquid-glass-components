@@ -27,6 +27,8 @@ All under `skills/liquid-glass/snippets/`.
 | `glass-tooltip.css` | Tooltip: a text tip that buds off its trigger on hover and focus (spring in the engine) |
 | `glass-fab.css` | Floating action button and its actions (opened by the engine or `usage/fab.static.js`) |
 | `glass-input.css` | Text field and textarea with label, hint and error |
+| `glass-checkbox.css` | Native checkbox: drop fill and drawn tick, no script |
+| `glass-radio.css` | Native radio whose fill travels between choices (travel in the engine) |
 | `glass-search.css` | Search field, its droplets and results (behaviour in the engine) |
 | `glass-segmented.css` | Segmented control with sliding indicator |
 | `glass-select.css` | Select: list that stretches out of its button on a liquid neck (behaviour in the engine) |
@@ -131,6 +133,14 @@ Selection inside a glass surface uses `--glass-fill`; separators use `--glass-se
   press point; nothing shrinks on press.
 - **Lens thumbs.** The toggle and slider thumbs turn into a clear lens while held, in pure
   CSS (`:active`).
+- **Native checks.** `glass-checkbox` and `glass-radio` wrap a real `<input>` that stays in
+  place at `opacity: 0`, so forms, labels, the arrow keys and screen readers need no script;
+  the `__mark` next to it draws every state from `:checked`, `:indeterminate`,
+  `:focus-visible` and `:disabled`. They are flat fills, the controls to use inside a glass
+  surface. The checkbox is pure CSS. With the engine a radio group moves its fill: the
+  newly chosen `.glass-radio` gets `is-liquid` and `--glass-radio-x/y`, `-sx/sy` and `-dot`
+  while the accent disc flies in from the old choice; those rules apply only while it is
+  `:checked`, so a choice replaced mid flight empties at once.
 - **Sliding indicator.** Tab bars, segmented controls and sidebars get a `.glass-indicator`
   from the engine that springs and stretches between items. Without the engine the selected
   item keeps a static `--glass-fill` background (`:not(.is-enhanced)` rules). Each snippet

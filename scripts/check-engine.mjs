@@ -19,6 +19,7 @@ const MODULES = [
   'core.js',
   'indicator.js',
   'toggle.js',
+  'radio.js',
   'slider.js',
   'dock.js',
   'nav-bar.js',

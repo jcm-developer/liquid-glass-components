@@ -44,7 +44,7 @@ physics that make controls feel liquid. It is optional; every snippet works with
    property change. A preference change calls `reevaluate`, which applies or removes every
    filter.
 
-Behaviours (`initIndicator`, `initToggle`, `initSlider`, `initDock`, `initNavBar`,
+Behaviours (`initIndicator`, `initToggle`, `initRadio`, `initSlider`, `initDock`, `initNavBar`,
 `bindPointer`) are wired
 by the same `init`, are idempotent, and announce changes with a bubbling `glass:change` event.
 `initNavBar` marks the bar `is-enhanced`, then on each scroll frame sets `is-scrolled` (any
@@ -75,6 +75,14 @@ the CSS transitions then do the work.
 does not) with `--glass-tip-o` held to 0..1; `is-closing` keeps the tip visible until the
 closing spring rests. One document listener closes every open tip on Escape, and the tip
 stays closed until the pointer or focus leaves. Without spring physics only `is-open` changes.
+
+**Radios.** `initRadio` remembers the last checked `.glass-radio` of each group (by `name`,
+per form or per document, in `radioGroups`). On `change` it measures the centres of the old
+and new `__mark`, sets `is-liquid` on the new one and springs one value from 0 to 1
+(`SPRING_RADIO`): `--glass-radio-x/y` is the distance left, `--glass-radio-sx/sy` stretch the
+disc along the way (`RADIO_STRETCH`, `RADIO_SQUEEZE`) and `--glass-radio-dot` grows the dot
+back after `RADIO_DOT_FROM`. When it rests the class and the properties are removed. Without
+spring physics, or with no earlier choice, it does nothing and the CSS fills in place.
 
 **Floating action buttons.** `initFab` toggles `is-open` on a `.glass-fab` (click, Escape, a
 press outside, focus leaving) and fires `glass:select` (`{ item, index }`) when an action is
@@ -201,6 +209,7 @@ selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlas
 |---|---|---|
 | `indicator.js` | `data-glass-indicator` containers, `select()` | core |
 | `toggle.js` | `.glass-toggle` | core |
+| `radio.js` | `.glass-radio` | core |
 | `slider.js` | `input.glass-slider` | core |
 | `dock.js` | `.glass-dock` | core |
 | `nav-bar.js` | `.glass-nav-bar` | core |

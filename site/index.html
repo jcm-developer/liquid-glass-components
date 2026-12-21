@@ -48,6 +48,8 @@
   <link rel="stylesheet" href="../skills/liquid-glass/snippets/glass-toolbar.css">
   <link rel="stylesheet" href="../skills/liquid-glass/snippets/glass-tooltip.css">
   <link rel="stylesheet" href="../skills/liquid-glass/snippets/glass-fab.css">
+  <link rel="stylesheet" href="../skills/liquid-glass/snippets/glass-checkbox.css">
+  <link rel="stylesheet" href="../skills/liquid-glass/snippets/glass-radio.css">
   <script src="../skills/liquid-glass/snippets/liquid-glass.js" defer></script>
   <script src="copy.js" defer></script>
 
@@ -787,7 +789,7 @@
             </h1>
           </div>
           <div class="hero-side">
-            <p><strong>21 accessible components and an AI skill</strong> that teach your coding agent real refraction, specular light and spring motion. Pure CSS and vanilla JS, no build step.</p>
+            <p><strong>23 accessible components and an AI skill</strong> that teach your coding agent real refraction, specular light and spring motion. Pure CSS and vanilla JS, no build step.</p>
           </div>
         </div>
 
@@ -854,7 +856,7 @@
         </div>
 
         <div class="stats" aria-label="Project facts">
-          <div class="stat"><b>21</b><span>Components</span></div>
+          <div class="stat"><b>23</b><span>Components</span></div>
           <div class="stat"><b>6</b><span>AI agents</span></div>
           <div class="stat" id="stat-css" hidden><b></b><span>CSS gzip</span></div>
           <div class="stat" id="stat-js" hidden><b></b><span>JS gzip</span></div>
@@ -885,7 +887,7 @@
               <span class="chip">Sheet</span><span class="chip">Search</span><span class="chip">Segmented</span><span class="chip">Sidebar</span><span class="chip">Toast</span><span class="chip">Card</span><span class="chip">Icon Button</span>
             </div>
           </div>
-          <div class="b-txt"><h3>21 chrome-layer components</h3><p>Bars, controls and overlays. The parts of an interface that float above content, which is the only place glass belongs.</p></div>
+          <div class="b-txt"><h3>23 chrome-layer components</h3><p>Bars, controls and overlays. The parts of an interface that float above content, which is the only place glass belongs.</p></div>
         </article>
 
         <article class="card spot reveal" style="--s:3">
@@ -1003,7 +1005,7 @@
           </div>
         </section>
         <section class="g-section" id="c-inputs" aria-labelledby="c-inputs-title">
-          <header class="g-head"><h3 id="c-inputs-title">Inputs</h3><span class="g-count">6</span></header>
+          <header class="g-head"><h3 id="c-inputs-title">Inputs</h3><span class="g-count">8</span></header>
           <div class="gallery">
             <article class="card spot g-card" data-component="input">
               <div class="g-stage wall-mini glass-demo" data-wall="ocean" data-glass-scheme="dark">
@@ -1057,6 +1059,30 @@
                 </div>
               </div>
               <footer class="g-meta"><div><h4>Toggle</h4><p>The thumb turns to glass while pressed</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
+            </article>
+            <article class="card spot g-card" data-component="checkbox">
+              <div class="g-stage wall-mini glass-demo" data-wall="ocean" data-glass-scheme="dark">
+                <div class="glass-surface glass-surface--panel list-card" data-refract data-refract-bezel="18">
+                  <fieldset class="glass-checkbox-group" aria-label="Notifications">
+                    <label class="glass-checkbox"><input class="glass-checkbox__input" type="checkbox" name="demo-notify" value="email" checked><span class="glass-checkbox__mark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.6"/></svg></span><span class="glass-checkbox__label">Email</span></label>
+                    <label class="glass-checkbox"><input class="glass-checkbox__input" type="checkbox" name="demo-notify" value="push" checked><span class="glass-checkbox__mark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.6"/></svg></span><span class="glass-checkbox__label">Push notifications</span></label>
+                    <label class="glass-checkbox"><input class="glass-checkbox__input" type="checkbox" name="demo-notify" value="sms"><span class="glass-checkbox__mark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.6"/></svg></span><span class="glass-checkbox__label">Text message</span></label>
+                  </fieldset>
+                </div>
+              </div>
+              <footer class="g-meta"><div><h4>Checkbox</h4><p>The fill wells up and the tick draws itself</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
+            </article>
+            <article class="card spot g-card" data-component="radio">
+              <div class="g-stage wall-mini glass-demo" data-wall="ocean" data-glass-scheme="dark">
+                <div class="glass-surface glass-surface--panel list-card" data-refract data-refract-bezel="18">
+                  <div class="glass-radio-group" role="radiogroup" aria-label="Billing">
+                    <label class="glass-radio"><input class="glass-radio__input" type="radio" name="demo-billing" value="month" checked><span class="glass-radio__mark"></span><span class="glass-radio__label">Monthly</span></label>
+                    <label class="glass-radio"><input class="glass-radio__input" type="radio" name="demo-billing" value="year"><span class="glass-radio__mark"></span><span class="glass-radio__label">Yearly</span></label>
+                    <label class="glass-radio"><input class="glass-radio__input" type="radio" name="demo-billing" value="life"><span class="glass-radio__mark"></span><span class="glass-radio__label">Lifetime</span></label>
+                  </div>
+                </div>
+              </div>
+              <footer class="g-meta"><div><h4>Radio</h4><p>The fill flows to the new choice</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
             <article class="card spot g-card" data-component="slider">
               <div class="g-stage wall-mini glass-demo" data-wall="ocean" data-glass-scheme="dark">
