@@ -10,7 +10,7 @@ or editing code. What a component must contain (material, states, fallbacks) liv
   The shared material is `glass-surface.css`; behaviour is `liquid-glass.js`.
 - Classes: BEM with the `glass-` prefix: `.glass-<component>`, `.glass-<component>__<element>`,
   `.glass-<component>--<modifier>`. State classes set by JavaScript use `is-`
-  (`is-enhanced`, `is-refracting`, `is-stretching`).
+  (`is-enhanced`, `is-refracting`, `is-stretching`, `is-lens`).
 - Custom properties: `--glass-*` for every token. Component-local properties keep the
   component name (`--glass-search-width`, `--glass-dock-scale`).
 - Data attributes: `data-refract` and `data-refract-<option>` for refraction,
@@ -114,7 +114,10 @@ const MAP_CACHE_SIZE = 48;
 - `'use strict'`, `const` by default, `let` only when reassigned, no `var` (except the
   pre-paint theme script in `site/index.html`, which must run in any browser).
 - No dependencies, no modules that need a bundler. `liquid-glass.js` is a classic script that
-  exposes `window.LiquidGlass`.
+  exposes `window.LiquidGlass`; it is the files in `snippets/js/` joined, so edit those.
+- An engine module is an IIFE that takes what it needs from `LiquidGlass._core` and ends with
+  `C.register(selector, initElement)` or `C.expose(name, fn)`; it shares no variable with
+  another module ([refraction-engine.md](domains/refraction-engine.md#modules)).
 - No `console.log` in shipped code.
 
 ## HTML

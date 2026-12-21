@@ -113,3 +113,129 @@ Decision: `glass-nav-bar.css` keeps the bar clear, makes only the button groups 
 draws the scroll edge as a `--glass-solid-bg` gradient without `backdrop-filter`.
 Consequences: the "no glass on glass" rule holds without an exception; content under the bar
 fades instead of blurring.
+
+## D12. Spring physics in the engine, exits in CSS (2026-12-18)
+Status: accepted
+Context: CSS `linear()` springs cannot react to the pointer: a press cannot follow a drag, and
+an indicator cannot stretch with its real speed or be dragged. Exits also reused the entrance
+spring, so closing felt slow, and the modal had no exit at all.
+Decision: `liquid-glass.js` runs exact damped springs for the press, the indicator and its
+lens, as a progressive enhancement that stands down under reduced motion or
+`data-glass-liquid="off"`. Exits stay in CSS with `--glass-duration-exit` and
+`--glass-easing-exit`; the modal uses `transition-behavior: allow-discrete`.
+Consequences: every component still moves without the script; with it, motion follows the
+pointer. The engine writes motion styles inline only while a spring runs.
+
+## D13. Liquid Glass UI motion is ported, not imported (2026-12-18)
+Status: accepted
+Context: Liquid Glass UI (MIT) has motion worth matching, but it is React, Tailwind, a beta
+headless library and a WebGL2 engine that redraws the page into a canvas.
+Decision: its behaviour is ported to `liquid-glass.js` with its own constants and formulas
+(springs, the stretching popup's distance field), drawing with CSS and SVG over the real page.
+Each port names the original and keeps its MIT notice in the code.
+Consequences: no dependency, no WebGL, the accessibility fallbacks stay; what only a per-pixel
+shader can do (shading inside the glass) is approximated.
+
+## D14. Keyboard focus is an accent halo (2026-12-18)
+Status: accepted
+Context: the black outline plus white ring read as a stray border on glass, and on a field it
+also showed on click, since a text input matches `:focus-visible` when clicked.
+Decision: `--glass-focus-ring` is a soft accent halo, drawn only on `:focus-visible`; outlines
+stay transparent so forced colours can paint them; increased contrast restores the white and
+black ring. Text fields show focus by widening or brightening, with no ring.
+Consequences: focus still shows on every backdrop through the halo's solid inner line; users
+who ask for more contrast get the hard ring back.
+
+## D15. `glass-popover` is a panel; menus move to `glass-menu` (2026-12-18)
+Status: accepted
+Context: the old `.glass-popover` was a menu that faded in. Liquid Glass UI separates a menu
+whose button grows into it, a dropdown that stretches out on a neck, and a popover that
+unfolds into a panel of text and actions.
+Decision: `glass-popover` is now the unfolding panel (breaking: `data-state`, `__item`,
+`__group` and `.glass-popover-anchor` are gone); menus use `glass-menu` or `glass-dropdown`.
+All three share `createPopup` in the engine and fade in plain CSS without it.
+Consequences: projects on the old popover markup must move to `glass-menu`; one motion engine
+serves four components.
+
+## D16. Sweep is drawn without WebGL (2026-12-18)
+Status: accepted
+Context: Liquid Glass UI's Sweep draws Distortion Waves with a WebGL2 shader that reads a
+picture of the page, which it rasterises itself, to bend and blur it along the front.
+Decision: the wave's timeline is ported as is; its colour, edges, edge line and particles are
+painted in a 2D canvas, the old page is cut by a soft CSS mask, and the blur is one masked
+backdrop blur on a view transition layer. The bend of the lens is left out.
+Consequences: no WebGL and no page rasteriser; the look matches the original except the bend;
+the colour is worked out on a coarse grid (`SWEEP_PIXELS`) to hold the frame rate.
+
+## D17. Toasts are built by the engine (2026-12-18)
+Status: accepted
+Context: the old `.glass-toast` was one element the page showed and hid with `data-state`.
+Liquid Glass UI's toasts pile up, open into a list under a header, swipe away and update in
+place, which needs a queue, timers and measures no markup can hold.
+Decision: `glass-toast.css` styles a toaster that `liquid-glass.js` builds; pages call
+`LiquidGlass.toast()` (breaking: `data-state`, `--top`, `__message` and the hand-written
+markup are gone). The gather of the page towards a toast, drawn in WebGL, is left out.
+Consequences: toasts need the engine; one call replaces each page's own show and hide code.
+
+## D18. The search field looks in layers (2026-12-18)
+Status: accepted
+Context: the old `.glass-search` was a pill that widened on focus. Liquid Glass UI's search
+looks in several layers at once, buds them off as droplets and grows into its results.
+Decision: `glass-search.css` now styles a 48px field in a `__field` and `__row` (breaking: the
+icon and input move inside them, `__kbd` and the focus widening are gone);
+`LiquidGlass.search()` adds the results, the droplets and the motion. Without it the field is a
+plain frosted input.
+Consequences: projects on the old markup wrap it in `__field` and `__row`; a search with
+results needs the engine.
+
+## D19. One catalogue entry per component (2026-12-18)
+Status: accepted
+Context: several components shared one file and one card (Button and Icon Button, Modal and
+Sheet, Toolbar and the website header), there was no plain text field, and the inventories
+were kept by hand in four places.
+Decision: `catalog.json` lists every component a user can pick, with its section, CSS files,
+engine behaviour and whether it has static and animated versions. Files stay shared where the
+rules are shared; each component gets its own card, README row and catalogue entry. A plain
+Input (`glass-input.css`) joins, separate from Search. `check-docs.mjs` validates the
+catalogue against the files, the landing and the README.
+Consequences: the count of components is the length of the catalogue (24); the landing and
+the copy feature can read one list instead of their own.
+
+## D20. The engine is split into modules, joined into one file (2026-12-18)
+Status: accepted
+Context: `liquid-glass.js` grew to 5,000 lines and 220 KB with the popups, sweep, toasts and
+search, so a page with one toggle loaded all of it and the copy feature could not hand out one
+behaviour's code.
+Decision: the source is `snippets/js/`: `core.js` (engine, springs, press, registry) and one
+module per behaviour, each a classic script that registers with the core through
+`LiquidGlass._core`. `liquid-glass.js` stays, as those files joined in load order with nothing
+transformed; `scripts/check-engine.mjs` fails CI when it differs and `--write` rewrites it. No
+build step for users (D1 holds); the maintainer check is plain Node.
+Consequences: engine edits go in the module, then `--write`; users load one file or only the
+modules they need. `_core` is internal and may change in any release.
+
+## D21. The reveal is a button; the button group stays still (2026-12-18)
+Status: accepted
+Context: of the ported Button Group, the part worth keeping was the icon that opens into its
+word, and it only worked inside a group. The group's swell under the pointer made a row of
+actions feel like one wobbling object, which is not what most toolbars want.
+Decision: `.glass-btn--reveal` in `glass-button.css` is the reveal on its own: the word is in
+the markup (it is the accessible name), a CSS transition opens it without the engine and
+`js/reveal.js` opens it on a spring with a touch hold. `glass-btn-group` stays as a static
+grouping of flat items: the engine no longer swells or grows its body (`--glass-hover-scale`
+and the hover path of `bindPress` are gone); its keys and `[data-reveal]` items stay.
+Consequences: 25 components. Projects that relied on the group's swell lose it; a lone icon
+with a word uses the Reveal Button instead of a one-item group.
+
+## D22. Copies are built from usage files (2026-12-18)
+Status: accepted
+Context: the gallery's "Code" button showed one CSS file: no markup, no script, and no way to
+take a component without its motion.
+Decision: each component has paste-ready markup in `usage/` (and short scripts where state needs
+them), listed in `catalog.json` with the engine modules it uses. `site/copy.js` builds a static
+copy (no engine; motion-free script only where needed) and an animated copy (plus the core and
+its modules) for the drawer and for `site/test.html`. Static versions keep each component's own
+markup with a few lines of script rather than switching to native elements, so the two copies
+share their HTML and CSS.
+Consequences: a new component needs its usage file; `check-docs.mjs` enforces it. The landing's
+demos stay as they are; the copies come from `usage/`.

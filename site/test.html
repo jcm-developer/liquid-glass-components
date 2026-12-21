@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Copy test · Liquid Glass Components</title>
+  <style>
+    body { margin: 0; padding: 24px; background: #0b0b0f; color: #e4e4e7; font: 14px/1.5 system-ui, sans-serif; }
+    h1 { margin: 0 0 4px; font-size: 1.2rem; }
+    p { margin: 0 0 20px; color: #a1a1aa; }
+    #summary { font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+    figure { margin: 0; border: 1px solid #27272a; border-radius: 12px; overflow: hidden; background: #111114; }
+    figcaption { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #27272a; }
+    figcaption a { color: inherit; }
+    .ok { color: #4ade80; }
+    .bad { color: #f87171; }
+    iframe { display: block; width: 100%; height: 300px; border: 0; }
+  </style>
+</head>
+<body>
+  <h1>Copy test</h1>
+  <p>Every component's static and animated copy, each pasted into an empty page that loads only
+    tokens.css. <span id="summary">Loading…</span> Filter with <code>?only=select</code>.</p>
+  <div class="grid" id="grid"></div>
+
+  <script src="copy.js"></script>
+  <script>
+    'use strict';
+    const SNIPPETS = '../skills/liquid-glass/snippets/';
+    const copier = LiquidGlassCopy.create([SNIPPETS]);
+    const grid = document.getElementById('grid');
+    const summary = document.getElementById('summary');
+    const only = new URLSearchParams(location.search).get('only');
+    /** Status cells, by frame name. */
+    const cells = new Map();
+    let pending = 0;
+    let failed = 0;
+
+    /**
+     * Writes one frame's result and updates the summary.
+     *
+     * @param {string} name - The frame name (id and version).
+     * @param {string} error - The first error it reported, or '' when it rendered cleanly.
+     */
+    function report(name, error) {
+      const cell = cells.get(name);
+      if (!cell || cell.dataset.done) return;
+      cell.dataset.done = '1';
+      cell.textContent = error ? error : 'OK';
+      cell.className = error ? 'bad' : 'ok';
+      pending -= 1;
+      if (error) failed += 1;
+      summary.textContent = pending ? pending + ' still loading.' : failed ? failed + ' failed.' : 'All copies render without errors.';
+      summary.className = pending ? '' : failed ? 'bad' : 'ok';
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.copyTest) report(e.data.copyTest, e.data.error || '');
+    });
+
+    /**
+     * Wraps a copy in the empty page it is tested in: tokens.css, a colourful backdrop for
+     * the glass, and a hook that reports the first error back to this page.
+     *
+     * @param {string} name - The frame name.
+     * @param {string} copy - The copy, as Copy all gives it.
+     * @return {string} The page.
+     */
+    function page(name, copy) {
+      const hook = 'const name = ' + JSON.stringify(name) + ';' +
+        'addEventListener("error", (e) => parent.postMessage({ copyTest: name, error: e.message }, "*"));' +
+        'addEventListener("unhandledrejection", (e) => parent.postMessage({ copyTest: name, error: String(e.reason) }, "*"));' +
+        'addEventListener("load", () => setTimeout(() => parent.postMessage({ copyTest: name }, "*"), 800));';
+      return '<!DOCTYPE html><html lang="en" data-glass-scheme="dark"><head><meta charset="utf-8">' +
+        '<script>' + hook + '<\/script>' +
+        '<link rel="stylesheet" href="' + new URL(SNIPPETS + 'tokens.css', location.href) + '">' +
+        '<style>body{margin:0;min-height:100vh;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:24px;box-sizing:border-box;' +
+        'background:radial-gradient(circle at 20% 20%,#ff7a59,transparent 45%),radial-gradient(circle at 80% 70%,#3b82f6,transparent 50%),linear-gradient(135deg,#1e1b4b,#701a75);' +
+        'color:#fff;font-family:system-ui,sans-serif}</style></head><body>' + copy + '</body></html>';
+    }
+
+    copier.catalog().then((catalog) => {
+      catalog.components.filter((c) => !only || c.id === only).forEach((entry) => {
+        ['static', 'animated'].forEach((version) => {
+          if (!entry[version]) return;
+          const name = entry.id + ' / ' + version;
+          const figure = document.createElement('figure');
+          const caption = document.createElement('figcaption');
+          const title = document.createElement('a');
+          title.href = '?only=' + entry.id;
+          title.textContent = entry.name + ' · ' + version;
+          const cell = document.createElement('span');
+          cell.textContent = 'Loading';
+          caption.append(title, cell);
+          const frame = document.createElement('iframe');
+          frame.title = name;
+          figure.append(caption, frame);
+          grid.append(figure);
+          cells.set(name, cell);
+          pending += 1;
+          copier.build(entry, version)
+            .then((copy) => { frame.srcdoc = page(name, copy.all); })
+            .catch((err) => report(name, err.message));
+        });
+      });
+      summary.textContent = pending + ' still loading.';
+    }).catch((err) => { summary.textContent = err.message; summary.className = 'bad'; });
+  </script>
+</body>
+</html>

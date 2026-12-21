@@ -1,0 +1,298 @@
+/**
+ * Select whose list stretches out of its button as one body of liquid glass, holds on by a
+ * neck that thins and snaps, and closes by the same motion played backwards.
+ *
+ * Liquid Glass Components v2.1.0. Requires tokens.css, liquid-glass.js (behaviour and motion).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Motion ported from Liquid Glass UI (GlassSelect), MIT License, Copyright (c) 2026 Bilal
+ * Abdullah Gürşen. https://github.com/bilalgursen/liquid-glass
+ *
+ * Usage:
+ *   <div class="glass-select">
+ *     <span class="glass-select__label" id="speed-label">Delivery</span>
+ *     <div class="glass-select__field">
+ *       <button class="glass-select__trigger" type="button" aria-haspopup="listbox" aria-expanded="false"
+ *               aria-controls="speed-list" aria-labelledby="speed-label speed-value" data-refract>
+ *         <span class="glass-select__value" id="speed-value" data-placeholder>Choose a speed</span>
+ *         <svg class="glass-select__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+ *       </button>
+ *       <div class="glass-select__list" id="speed-list" role="listbox" aria-labelledby="speed-label" data-refract data-refract-bezel="18">
+ *         <div class="glass-select__option" role="option" aria-selected="false" data-value="standard">Standard</div>
+ *         <div class="glass-select__option" role="option" aria-selected="false" data-value="express">Express</div>
+ *         <div class="glass-select__option" role="option" aria-selected="false" aria-disabled="true" data-value="pickup">Pickup</div>
+ *       </div>
+ *     </div>
+ *     <input type="hidden" name="speed">
+ *   </div>
+ *
+ *   liquid-glass.js opens and closes it (click, Enter, Space, arrows, Escape, typeahead),
+ *   marks the chosen option with aria-selected, writes its text into __value and its
+ *   data-value into the optional hidden input, and fires 'glass:change' ({ value, item }).
+ *   It sets is-open on .glass-select, and is-melting while the list and the button are one
+ *   body (a __goo element it adds draws that body). Under reduced motion, or when a solid
+ *   fallback applies, the list simply fades in and out. It opens upwards (--up) when there is
+ *   no room below.
+ */
+
+/* ── Base ── */
+
+.glass-select {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--glass-gap);
+  width: 256px;
+  font-family: var(--glass-font-sans);
+}
+
+.glass-select__label {
+  color: var(--glass-text-primary);
+  font-size: 0.875rem;
+  font-weight: var(--glass-font-weight-body);
+}
+
+/* Stacking context for the trigger, the list and the melting body; raised while open */
+.glass-select__field {
+  position: relative;
+  z-index: 0;
+}
+.glass-select.is-open .glass-select__field { z-index: 50; }
+
+.glass-select__trigger {
+  position: relative;
+  isolation: isolate;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--glass-gap);
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px 0 20px;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: var(--glass-text-primary);
+  text-shadow: var(--glass-text-shadow);
+  font: var(--glass-font-weight-body) 0.9375rem/1 var(--glass-font-sans);
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    background var(--glass-duration-fast) var(--glass-easing-smooth);
+}
+
+.glass-select__trigger:hover { background: var(--glass-bg-hover); }
+.glass-select__trigger:active { scale: var(--glass-press-scale); }
+
+.glass-select__trigger:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: var(--glass-focus-offset);
+  box-shadow: var(--glass-shadow-rim), var(--glass-focus-ring);
+}
+
+.glass-select__trigger:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.glass-select__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.glass-select__value[data-placeholder] { color: var(--glass-text-secondary); }
+
+.glass-select__chevron {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  opacity: 0.6;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.glass-select__list {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  right: 0;
+  z-index: 3;
+  isolation: isolate;
+  max-height: 288px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: var(--glass-radius-lg);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow-elevated);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: var(--glass-text-primary);
+  text-shadow: var(--glass-text-shadow);
+  scrollbar-width: none;
+  /* Fallback motion (no liquid-glass.js physics): fade and grow from the trigger */
+  transform-origin: top center;
+  transition:
+    opacity var(--glass-duration-fast),
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    visibility 0s;
+}
+
+.glass-select--up .glass-select__list {
+  top: auto;
+  bottom: calc(100% + 12px);
+  transform-origin: bottom center;
+}
+
+.glass-select:not(.is-open) .glass-select__list {
+  opacity: 0;
+  scale: 0.94;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--glass-duration-exit) var(--glass-easing-exit),
+    scale var(--glass-duration-exit) var(--glass-easing-exit),
+    visibility 0s var(--glass-duration-exit);
+}
+
+.glass-select__option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: calc(var(--glass-radius-lg) - 6px);
+  color: inherit;
+  font-size: 0.9375rem;
+  font-weight: var(--glass-font-weight-body);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  /* --glass-items: seconds since the list began to show (liquid-glass.js); 99 at rest */
+  --glass-in: clamp(0, calc((var(--glass-items, 99) - min(var(--glass-i, 0), 7) * 0.06) / 0.22), 1);
+  opacity: calc(var(--glass-base, 1) * var(--glass-in));
+  translate: 0 calc((1 - var(--glass-in)) * 6px);
+}
+
+.glass-select__option:hover,
+.glass-select__option:focus-visible,
+.glass-select__option.is-active { background: var(--glass-fill-hover); }
+/* The option's fill is its focus indicator: a page's own :focus-visible outline never lands on it. */
+.glass-select__option:focus,
+.glass-select__option:focus-visible { outline: none; }
+.glass-select__option[aria-selected="true"] { font-weight: var(--glass-font-weight-heading); }
+.glass-select__option[aria-disabled="true"] {
+  --glass-base: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── The melting body (liquid-glass.js) ── */
+
+/* While one body, the trigger and the list hand their glass to __goo and keep their content */
+.glass-select.is-melting .glass-select__trigger,
+.glass-select.is-melting .glass-select__list {
+  background: transparent;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none;
+}
+.glass-select.is-melting .glass-select__list {
+  opacity: var(--glass-out, 1);
+  scale: 1;
+  overflow: hidden;
+  transition: none;
+}
+
+.glass-select__goo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: none;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  /* liquid-glass.js writes the melted outline as mask-image every frame */
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Its rim and shadow follow the melted outline, so they are drawn in SVG, not box-shadow */
+.glass-select__goo svg,
+.glass-select__goo-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.glass-select__goo-shadow { z-index: 0; display: none; }
+
+.glass-select.is-melting .glass-select__goo,
+.glass-select.is-melting .glass-select__goo-shadow { display: block; }
+
+/* On its way back in, presses go through to the trigger, which reopens it */
+.glass-select.is-leaving .glass-select__list { pointer-events: none; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-select__trigger,
+  .glass-select__list {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline-color: var(--glass-solid-border);
+    text-shadow: none;
+  }
+  .glass-select__label { color: inherit; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-select__trigger,
+  .glass-select__list {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    outline: 2px solid currentColor;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  .glass-select__value[data-placeholder] { color: inherit; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-select__trigger,
+  .glass-select__list,
+  .glass-select:not(.is-open) .glass-select__list { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-select__trigger,
+  .glass-select__list {
+    background: Canvas;
+    color: CanvasText;
+    outline: 1px solid CanvasText;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+  }
+  .glass-select__option:hover,
+  .glass-select__option:focus-visible,
+  .glass-select__option.is-active { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .glass-select__goo,
+  .glass-select__goo-shadow { display: none !important; }
+}

@@ -40,12 +40,14 @@ Prefer the tokens in `tokens.css` (`var(--glass-bg)`, `var(--glass-shadow-rim)`)
 - Pressed controls grow (`scale: var(--glass-press-scale)`), never shrink
 - Switch and slider thumbs become a clear lens while held (`:active`)
 - Selections slide between items; springs use `linear()` over 600ms
+- Exits are quicker than entrances: `--glass-duration-exit` (180ms), no bounce
 
 ## Mandatory fallbacks (include ALL)
 - `prefers-reduced-transparency: reduce`: solid bg, `backdrop-filter: none !important`
 - `prefers-contrast: more`: solid bg, 2px outline, no shadows
 - `prefers-reduced-motion: reduce`: no transitions
 - `forced-colors: active`: Canvas/CanvasText system colours
+- Focus rings only on `:focus-visible`, set on each focusable part; text fields show focus by widening or brightening, not a ring
 
 ## Using the snippets
 - Snippets are references, not templates: keep class names, ARIA and `data-*` hooks

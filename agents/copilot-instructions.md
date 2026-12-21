@@ -18,7 +18,8 @@ When generating UI components with a glass aesthetic:
    - `prefers-reduced-motion: reduce`
    - `prefers-contrast: more`
    - `forced-colors: active`
-7. Pressed controls grow (`var(--glass-press-scale)`); selections slide; `linear()` springs over 600ms
+   - Focus rings only on `:focus-visible`, set on each focusable part; text fields show focus by widening or brightening, not a ring
+7. Pressed controls grow (`var(--glass-press-scale)`); selections slide; `linear()` springs over 600ms; exits quicker (`--glass-duration-exit`), no bounce
 8. Min font-weight 500 on glass surfaces
 9. At most 3 glass surfaces visible on a mobile viewport
 10. Never use `will-change: backdrop-filter` (causes iOS crashes) or animate `backdrop-filter`

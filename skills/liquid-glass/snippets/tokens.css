@@ -79,10 +79,13 @@
   --glass-duration-spring: 600ms;     /* springs need time to visibly settle */
   --glass-easing-spring: linear(0, 0.06 2%, 0.23 4.5%, 0.5 7.5%, 0.73 10.5%, 0.9 13.5%, 1.02 17%, 1.08 20.5%, 1.09 23.5%, 1.07 27%, 1.03 31.5%, 1 37%, 0.99 43%, 0.995 53%, 1);
   --glass-easing-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --glass-duration-exit: 180ms;       /* exits are quicker than entrances */
+  --glass-easing-exit: cubic-bezier(0.3, 0, 0.8, 0.15);  /* accelerates away, no overshoot */
   --glass-press-scale: 1.08;          /* Liquid Glass controls grow when pressed */
 
   /* Focus */
-  --glass-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #000000;
+  /* A soft accent halo, as the system draws keyboard focus; increased contrast makes it a hard ring */
+  --glass-focus-ring: 0 0 0 2px rgb(var(--glass-accent-rgb) / 0.9), 0 0 0 5px rgb(var(--glass-accent-rgb) / 0.3);
   --glass-focus-offset: 3px;
 
   /* Solid fallbacks (reduced transparency) */
@@ -175,9 +178,13 @@
  */
 :where(
   .glass-surface, .glass-btn, .glass-card, .glass-tabs, .glass-toolbar,
-  .glass-segmented, .glass-search, .glass-sidebar, .glass-dock,
-  .glass-popover, .glass-toast, .glass-modal__panel, .glass-slider-wrap,
-  .glass-toggle, .glass-nav-bar__group
+  .glass-segmented, .glass-input, .glass-search__field, .glass-search__goo, .glass-sidebar, .glass-dock,
+  .glass-toast, .glass-modal__panel, .glass-slider-wrap,
+  .glass-toggle, .glass-nav-bar__group, .glass-select__trigger,
+  .glass-select__list, .glass-select__goo, .glass-dropdown__trigger,
+  .glass-dropdown__list, .glass-dropdown__goo, .glass-menu__trigger,
+  .glass-menu__list, .glass-menu__goo, .glass-popover__trigger,
+  .glass-popover__panel, .glass-popover__goo, .glass-btn-group, .glass-toaster__button
 ) {
   --glass-bg: rgb(var(--glass-tint-rgb) / var(--glass-tint));
   --glass-bg-hover: rgb(var(--glass-tint-rgb) / calc(var(--glass-tint) + 0.06));
@@ -210,6 +217,7 @@
     --glass-rim: 1;
     --glass-text-shadow: none;
     --glass-refraction: 0;
+    --glass-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #000000;
   }
 }
 
@@ -218,6 +226,7 @@
     --glass-duration-fast: 0ms;
     --glass-duration-normal: 0ms;
     --glass-duration-spring: 0ms;
+    --glass-duration-exit: 0ms;
     --glass-easing-spring: linear;
     --glass-press-scale: 1;
   }

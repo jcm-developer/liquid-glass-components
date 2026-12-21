@@ -1,0 +1,18 @@
+<button class="glass-btn" type="button" id="notify" data-refract>Notify me</button>
+
+<!-- One toast, shown and hidden by the script; the engine builds a whole toaster instead. -->
+<section class="glass-toaster" popover="manual" aria-label="Notifications" data-side="bottom"
+         style="inset: auto auto 16px 50%; translate: -50%; --glass-toast-open: 0">
+  <ol class="glass-toaster__list" aria-live="polite">
+    <li class="glass-toast" role="status" aria-atomic="true" data-front hidden>
+      <div class="glass-toast__body">
+        <div class="glass-toast__content">
+          <div class="glass-toast__text">
+            <div class="glass-toast__title">Changes saved</div>
+            <div class="glass-toast__description">Friday at 10:00</div>
+          </div>
+        </div>
+      </div>
+    </li>
+  </ol>
+</section>

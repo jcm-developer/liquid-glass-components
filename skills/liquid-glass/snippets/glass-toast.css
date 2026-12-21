@@ -1,139 +1,435 @@
 /**
- * Floating notification that springs in from the bottom or top edge.
+ * Toasts: news that arrives on the page. A toast comes up out of nothing on a spring, the ones
+ * before it pile up behind it, and a press on the pile opens it into a list under a header of
+ * two buttons: one shows less (the list folds back into the pile), one clears it. Each toast is
+ * swiped away, closed from its corner, or leaves by itself, blurring away where it stands.
  *
- * Liquid Glass Components v2.1.0. Requires tokens.css. Optional: liquid-glass.js (refraction).
+ * Liquid Glass Components v2.1.0. Requires tokens.css, liquid-glass.js (the toaster).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Ported from Liquid Glass UI (GlassToast), MIT License, Copyright (c) 2026 Bilal Abdullah
+ * Gürşen. https://github.com/bilalgursen/liquid-glass
  *
- * Usage:
- *   <div class="glass-toast" role="status" aria-live="polite" data-state="visible" data-refract data-refract-bezel="16">
- *     <span class="glass-toast__icon" aria-hidden="true"><svg viewBox="0 0 24 24">…</svg></span>
- *     <div class="glass-toast__content">
- *       <strong class="glass-toast__title">Build ready</strong>
- *       <span class="glass-toast__message">Your preview deployed in 12s.</span>
- *     </div>
- *     <button class="glass-toast__dismiss" type="button" aria-label="Dismiss">×</button>
- *   </div>
+ * Usage (no markup: liquid-glass.js builds the toaster the first time a toast is shown):
+ *   LiquidGlass.toast('Event created');
+ *   LiquidGlass.toast.success('Changes saved', { description: 'Friday at 10:00' });
+ *   LiquidGlass.toast('Message archived', { action: { label: 'Undo', onAction: restore } });
+ *   LiquidGlass.toast.promise(save(), { loading: 'Saving…', success: 'Saved', error: 'Could not save' });
+ *   LiquidGlass.toaster({ side: 'bottom', align: 'center', title: 'Notifications' });  // optional
  *
- *   Toggle data-state="visible|hidden" to spring it in and out.
- *   Add .glass-toast--top to anchor it to the top edge instead of the bottom.
+ *   Types: success, info, warning, error, loading (each with its icon); a toast without a type
+ *   has none. Options: description, action { label, onAction }, cancel { label, onCancel },
+ *   duration (ms, default 5000; Infinity stays), id (to update a toast in place). The toaster
+ *   stands 16px from the top end of the screen unless told otherwise; three toasts show at
+ *   once. F6 brings the keyboard to it; Escape closes the focused toast. Under reduced motion
+ *   toasts only fade.
  */
 
-/* ── Base ── */
+/* ── The toaster ── */
 
-.glass-toast {
-  --glass-toast-offset: var(--glass-padding-xl);
+/* Where the stack stands; liquid-glass.js writes its side, its measures and whether it is a list */
+.glass-toaster {
+  --glass-toast-gap: 10px;
+  --glass-toast-open: 0;
+  --glass-toast-head: 0px;
+  --glass-toast-behind: hidden;
   position: fixed;
-  bottom: var(--glass-toast-offset);
-  left: 50%;
-  z-index: 200;
+  z-index: 2147482000;
+  width: min(22.5rem, calc(100vw - 2rem));
+  height: var(--toast-front-height, 0px);
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--glass-text-primary);
+  font-family: var(--glass-font-sans);
+  contain: layout;
+  interpolate-size: numeric-only;
+  -webkit-tap-highlight-color: transparent;
+}
+.glass-toaster[data-listed] {
+  height: calc(var(--toast-stack-height) + (var(--toast-count) - 1) * var(--glass-toast-gap) + var(--glass-toast-head));
+}
+
+.glass-toaster__list {
+  position: relative;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── A toast ── */
+
+/* A pane of glass in the stack: its place is mixed from pile (0) to list (1) by --glass-toast-open */
+.glass-toast {
+  --glass-tint-rgb: 0 0 0;
+  --glass-tint: 0.6;
+  --glass-toast-index-now: var(--glass-toast-index, var(--toast-index, 0));
+  position: absolute;
+  inset-inline: 0;
+  z-index: calc(100 - var(--glass-toast-index-now));
   isolation: isolate;
+  height: calc(var(--glass-toast-open) * var(--toast-height) + (1 - var(--glass-toast-open)) * var(--toast-front-height));
+  border-radius: 22px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(10.25px) saturate(1.5);
+  backdrop-filter: blur(10.25px) saturate(1.5);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.4), 0 10px 30px rgb(0 0 0 / 0.1);
+  outline: 2px solid transparent;
+  color: #ffffff;
+  font-size: 0.875rem;
+  user-select: none;
+  transform-origin: bottom;
+  translate: var(--toast-swipe-x, 0px) calc(var(--y) + var(--toast-swipe-y, 0px));
+  scale: calc(1 - (1 - var(--glass-toast-open)) * var(--glass-toast-index-now) * 0.05);
+  transition:
+    translate 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease-out;
+}
+.glass-toast[data-front] { height: var(--toast-height); }
+.glass-toast:focus-visible { box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.4), var(--glass-focus-ring); }
+
+/* Hanging from the top: by the toasts before it and the header (a list), or 10px each (a pile) */
+.glass-toaster[data-side="top"] .glass-toast {
+  top: 0;
+  --y: calc(var(--glass-toast-open) * (var(--glass-toast-offset, var(--toast-offset, 0px)) + var(--glass-toast-index-now) * var(--glass-toast-gap) + var(--glass-toast-head)) + (1 - var(--glass-toast-open)) * var(--glass-toast-index-now) * 10px);
+}
+/* Standing on the bottom: lifted by the toasts after it */
+.glass-toaster[data-side="bottom"] .glass-toast {
+  bottom: 0;
+  --glass-toast-after: max(0, var(--glass-toast-count, var(--toast-count, 1)) - 1 - var(--glass-toast-index-now));
+  --y: calc(-1 * (var(--glass-toast-open) * (var(--glass-toast-stack, var(--toast-stack-height, 0px)) - var(--glass-toast-offset, var(--toast-offset, 0px)) - var(--toast-height, 0px) + var(--glass-toast-after) * var(--glass-toast-gap)) + (1 - var(--glass-toast-open)) * var(--glass-toast-after) * 10px));
+}
+
+/* Arriving: it fades up and grows on a spring once its wait is over */
+.glass-toast[data-arriving] {
+  transition:
+    opacity 0.2s ease-out var(--glass-toast-wait, 0ms),
+    scale var(--glass-toast-time, 0.6s) var(--glass-toast-spring, var(--glass-easing-spring)) var(--glass-toast-wait, 0ms),
+    translate 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.glass-toast[data-starting] {
+  opacity: 0;
+  transition: none;
+}
+.glass-toast[data-starting][data-front] { scale: var(--glass-toast-from, 0.8); }
+
+/* Leaving where it stands: the glass fades as it grows a little, what it says blurs away */
+.glass-toast[data-ending] {
+  opacity: 0;
+  scale: calc((1 - (1 - var(--glass-toast-open)) * var(--glass-toast-index-now) * 0.05) * var(--glass-toast-leave-scale, 1.03));
+  transition:
+    opacity var(--glass-toast-leave, 0.15s) ease-out,
+    scale var(--glass-toast-leave, 0.15s) ease-out,
+    translate 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.glass-toast[data-ending][data-swipe-direction="left"] { translate: -110% var(--y); }
+.glass-toast[data-ending][data-swipe-direction="right"] { translate: 110% var(--y); }
+.glass-toast[data-ending][data-swipe-direction="up"] { translate: 0 calc(var(--y) - 100%); }
+.glass-toast[data-ending][data-swipe-direction="down"] { translate: 0 calc(var(--y) + 100%); }
+.glass-toast[data-swiping] { transition: none; }
+
+/* What it says, cut to its height; behind the newest it is quiet until the pile opens */
+.glass-toast__body {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: max-content;
-  max-width: min(420px, calc(100vw - 32px));
-  padding: 10px 12px 10px 10px;
-  border-radius: var(--glass-radius-md);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
-  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
-  box-shadow: var(--glass-shadow-rim), var(--glass-shadow-elevated);
-  outline: 1px solid transparent;
-  outline-offset: -1px;
-  color: var(--glass-text-primary);
-  text-shadow: var(--glass-text-shadow);
-  font-family: var(--glass-font-sans);
-  font-weight: var(--glass-font-weight-body);
-  translate: -50% 0;
-  transition: translate var(--glass-duration-spring) var(--glass-easing-spring), opacity var(--glass-duration-fast);
+  height: 100%;
+  padding: 12px 12px 12px 16px;
+  overflow: hidden;
+  border-radius: inherit;
+  box-sizing: border-box;
+  transition: opacity 0.2s;
+}
+.glass-toast:not([data-front]) .glass-toast__body {
+  opacity: var(--glass-toast-open);
+  transition-delay: calc((1 - var(--glass-toast-open)) * 300ms);
+}
+.glass-toast[data-ending] .glass-toast__body {
+  filter: blur(var(--glass-toast-leave-blur, 10px));
+  transition: filter var(--glass-toast-leave, 0.15s) linear(0.2, 0.55, 0.8, 0.93, 1);
 }
 
-.glass-toast[data-state="hidden"] {
-  translate: -50% calc(100% + var(--glass-toast-offset) + 24px);
-  opacity: 0;
-  pointer-events: none;
+.glass-toast__content {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
 
-.glass-toast--top { top: var(--glass-toast-offset); bottom: auto; }
-.glass-toast--top[data-state="hidden"] { translate: -50% calc(-100% - var(--glass-toast-offset) - 24px); }
+.glass-toast__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 2px 0;
+}
+.glass-toast__title { font-weight: var(--glass-font-weight-heading); line-height: 1.375; }
+.glass-toast__description { line-height: 1.375; opacity: 0.7; }
 
+/* The type's icon */
 .glass-toast__icon {
-  display: grid;
-  place-items: center;
   flex: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--glass-accent);
-  color: #ffffff;
-}
-.glass-toast__icon svg {
   width: 20px;
   height: 20px;
+  fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  fill: none;
 }
+.glass-toast__icon [data-glass-draw] {
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+  animation: glass-toast-draw 0.4s ease-out 0.25s forwards;
+}
+.glass-toast__icon[data-glass-spin] { animation: glass-toast-spin 0.8s linear infinite; }
+@keyframes glass-toast-draw { to { stroke-dashoffset: 0; } }
+@keyframes glass-toast-spin { to { rotate: 1turn; } }
 
-.glass-toast__content { display: flex; flex-direction: column; min-width: 0; }
-.glass-toast__title { font-size: 0.875rem; font-weight: var(--glass-font-weight-heading); }
-.glass-toast__message { color: var(--glass-text-secondary); font-size: 0.8125rem; }
+/* The action is a soft pill in the toast's own tone, the cancel plain text */
+.glass-toast__action,
+.glass-toast__cancel {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: rgb(255 255 255 / 0.1);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: var(--glass-font-weight-heading);
+  white-space: nowrap;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  transition: background-color 0.15s, scale 0.15s, opacity 0.15s;
+}
+.glass-toast__action:hover { background: rgb(255 255 255 / 0.15); }
+.glass-toast__cancel {
+  margin: 0 -6px;
+  padding: 0 10px;
+  background: none;
+  opacity: 0.7;
+}
+.glass-toast__cancel:hover { opacity: 1; }
+.glass-toast__action:active,
+.glass-toast__cancel:active { scale: 0.97; }
+.glass-toast__action:focus-visible,
+.glass-toast__cancel:focus-visible { box-shadow: var(--glass-focus-ring); }
+.glass-toast__action[data-pending] { opacity: 0.6; }
 
-.glass-toast__dismiss {
+/* The close button in its corner: under the pointer or focus, and always without a pointer */
+.glass-toast__close {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  z-index: 1;
   display: grid;
   place-items: center;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  margin-left: 4px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--glass-fill);
-  color: inherit;
-  font-size: 1rem;
-  line-height: 1;
+  background: #262626;
+  color: #d4d4d4;
+  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.2), 0 2px 6px rgb(0 0 0 / 0.3);
   cursor: pointer;
-  transition: background var(--glass-duration-fast);
+  opacity: 0;
+  outline: 2px solid transparent;
+  transition: opacity 0.15s, scale 0.15s;
 }
-.glass-toast__dismiss:hover { background: var(--glass-fill-hover); }
-.glass-toast__dismiss:focus-visible {
-  outline: 2px solid #000000;
-  outline-offset: 2px;
-  box-shadow: var(--glass-focus-ring);
+.glass-toast__close svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.75;
+  stroke-linecap: round;
+  pointer-events: none;
 }
+.glass-toast:hover .glass-toast__close,
+.glass-toast:focus-visible .glass-toast__close,
+.glass-toast:has(:focus-visible) .glass-toast__close { opacity: 1; }
+.glass-toast__close:hover { color: #ffffff; }
+.glass-toast__close:active { scale: 0.92; }
+.glass-toast__close:focus-visible { box-shadow: var(--glass-focus-ring); }
+.glass-toast:not([data-front]) .glass-toast__close { visibility: var(--glass-toast-behind); }
+.glass-toast[data-ending] .glass-toast__close { visibility: hidden !important; }
+@media (hover: none) {
+  .glass-toast__close { opacity: 1; }
+}
+
+/* ── The open list's header ── */
+
+/* A row over the list: the list's name, Show less and Clear; it frosts the page with no edge */
+/* It stands at the top of the region on either side: the list hangs under it, or stands under it */
+.glass-toaster__head {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 44px;
+  transition: translate 0.3s ease-out;
+}
+.glass-toaster__head:not([data-shown]) { translate: 0 8px; }
+.glass-toaster__head:not([data-shown]) { pointer-events: none; }
+
+.glass-toaster__haze {
+  position: absolute;
+  inset: -50px -40px -40px;
+  pointer-events: none;
+}
+.glass-toaster__haze > span {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.glass-toaster__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 6px 0 16px;
+}
+.glass-toaster__haze > span,
+.glass-toaster__row { opacity: 0; transition: opacity 0.3s ease-out; }
+.glass-toaster__head[data-shown] .glass-toaster__haze > span,
+.glass-toaster__head[data-shown] .glass-toaster__row { opacity: 1; }
+
+.glass-toaster__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: var(--glass-font-weight-heading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Small solid buttons, so they read over whatever the list covers */
+.glass-toaster__button {
+  --glass-tint-rgb: 38 38 38;
+  --glass-tint: 1;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 32px;
+  padding: 0 var(--glass-toast-pad, 14px);
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: var(--glass-font-weight-heading);
+  white-space: nowrap;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  transition: padding 320ms cubic-bezier(0.4, 0, 0.6, 1);
+}
+.glass-toaster__button:focus-visible { box-shadow: var(--glass-shadow-rim), var(--glass-focus-ring); }
+
+/* Its icon and its word lie one over the other and fade through each other */
+.glass-toaster__face {
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  width: var(--glass-face-w, auto);
+  interpolate-size: numeric-only;
+  transition: width 320ms cubic-bezier(0.4, 0, 0.6, 1);
+}
+.glass-toaster__face > * {
+  grid-area: 1 / 1;
+  justify-self: start;
+  width: max-content;
+  transition: opacity 320ms cubic-bezier(0.4, 0, 0.6, 1);
+}
+.glass-toaster__face svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.glass-toaster__face:not([data-word]) > .glass-toaster__word,
+.glass-toaster__face[data-word] > svg { opacity: 0; }
+
+/* ── Light pages: white glass and dark text ── */
+@media (prefers-color-scheme: light) {
+  :root:not([data-glass-scheme="dark"]) .glass-toast { --glass-tint-rgb: 255 255 255; color: #171717; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 10px 30px rgb(0 0 0 / 0.1); }
+  :root:not([data-glass-scheme="dark"]) .glass-toast__action { background: rgb(0 0 0 / 0.08); }
+  :root:not([data-glass-scheme="dark"]) .glass-toast__close { background: #ffffff; color: #525252; box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.12); }
+  :root:not([data-glass-scheme="dark"]) .glass-toaster__button { --glass-tint-rgb: 255 255 255; color: #171717; }
+  :root:not([data-glass-scheme="dark"]) .glass-toaster { color: #171717; }
+}
+[data-glass-scheme="light"] .glass-toast { --glass-tint-rgb: 255 255 255; color: #171717; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 10px 30px rgb(0 0 0 / 0.1); }
+[data-glass-scheme="light"] .glass-toast__action { background: rgb(0 0 0 / 0.08); }
+[data-glass-scheme="light"] .glass-toast__close { background: #ffffff; color: #525252; box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.12); }
+[data-glass-scheme="light"] .glass-toaster__button { --glass-tint-rgb: 255 255 255; color: #171717; }
+[data-glass-scheme="light"] .glass-toaster { color: #171717; }
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
-  .glass-toast {
+  .glass-toast,
+  .glass-toaster__button {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     outline-color: var(--glass-solid-border);
-    text-shadow: none;
   }
+  .glass-toaster__haze { display: none; }
 }
 
 @media (prefers-contrast: more) {
-  .glass-toast {
+  .glass-toast,
+  .glass-toaster__button {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);
     outline: 2px solid currentColor;
     box-shadow: none;
-    text-shadow: none;
   }
-  .glass-toast__message { color: inherit; }
+  .glass-toast__description { opacity: 1; }
+  .glass-toast__action { outline: 1px solid currentColor; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glass-toast { transition: none; }
+  .glass-toast,
+  .glass-toast[data-arriving],
+  .glass-toast[data-ending] {
+    transition-property: opacity !important;
+    transition-delay: 0s !important;
+  }
+  .glass-toast[data-ending] { scale: calc(1 - (1 - var(--glass-toast-open)) * var(--glass-toast-index-now) * 0.05); }
+  .glass-toast[data-ending] .glass-toast__body { filter: none; }
+  .glass-toast__icon [data-glass-draw] { animation: none; stroke-dashoffset: 0; }
+  .glass-toaster__button,
+  .glass-toaster__face,
+  .glass-toaster__face > * { transition: none; }
 }
 
 @media (forced-colors: active) {
-  .glass-toast {
+  .glass-toast,
+  .glass-toaster__button {
     background: Canvas;
     color: CanvasText;
     outline: 1px solid CanvasText;
@@ -141,4 +437,8 @@
     backdrop-filter: none !important;
     box-shadow: none;
   }
+  .glass-toaster__haze { display: none; }
+  .glass-toast:focus-visible,
+  .glass-toast__action:focus-visible,
+  .glass-toaster__button:focus-visible { outline: 3px solid Highlight; }
 }

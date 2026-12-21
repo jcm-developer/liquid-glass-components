@@ -1,7 +1,7 @@
 /**
  * Tab bar with stacked icon and label tabs and a sliding indicator.
  *
- * Liquid Glass Components v2.1.0. Requires tokens.css. Optional: liquid-glass.js (sliding indicator, arrow keys).
+ * Liquid Glass Components v2.1.0. Requires tokens.css. Optional: liquid-glass.js (sliding, draggable lens indicator, arrow keys).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:
@@ -125,8 +125,18 @@
 .glass-tabs > .glass-indicator.is-stretching { scale: 1.12 0.88; }
 .glass-tabs > .glass-indicator.is-instant { transition: none; }
 
+/* While held or travelling, liquid-glass.js turns the indicator into a clear lens */
+.glass-tabs > .glass-indicator.is-lens {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow:
+    inset 1.5px 1.5px 0 -0.5px rgb(255 255 255 / 0.95),
+    inset -1px -1px 0 -0.5px rgb(255 255 255 / 0.6),
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 6px 18px rgb(var(--glass-shadow-color) / 0.25);
+}
+
 .glass-tabs__tab:focus-visible {
-  outline: 2px solid #000000;
+  outline: 2px solid transparent;
   outline-offset: 1px;
   box-shadow: var(--glass-focus-ring);
 }

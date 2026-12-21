@@ -4,13 +4,15 @@
 
 `skills/liquid-glass/snippets/liquid-glass.js` gives glass elements real refraction and adds
 the behaviours CSS cannot do alone: sliding selection indicators, switch toggling, slider
-fill, dock magnification, the navigation bar's scroll edge and collapsing title, and the
-pointer sheen. It is optional; every snippet works without
-it.
+fill, dock magnification, the navigation bar's scroll edge and collapsing title, the reveal
+button's word, the popups, the sweep, the toasts, the search, the pointer sheen, and the spring
+physics that make controls feel liquid. It is optional; every snippet works without it.
 
 ## Key files
 
-- `liquid-glass.js`: the whole engine, a classic script exposing `window.LiquidGlass`.
+- `js/*.js`: the source. `core.js` plus one module per behaviour, each a classic script.
+- `liquid-glass.js`: the modules joined in load order, a classic script exposing
+  `window.LiquidGlass`. Never edited by hand; `scripts/check-engine.mjs --write` rewrites it.
 - `tokens.css`: `--glass-refraction`, `--glass-bezel`, `--glass-blur`, `--glass-chroma`,
   `--glass-saturation`, read by the engine.
 - `site/index.html`: the biggest consumer (hero toggle and strength slider, playground).
@@ -32,8 +34,11 @@ it.
    channel, recombined with `screen`, then saturated. The channel split is the chromatic
    fringe.
 5. **Map.** Inside the bezel, each pixel samples the backdrop further inward along the edge
-   normal with magnitude `t * t` (`t` is 1 at the edge, 0 at the inner bezel edge). Outside
-   the bezel the map is neutral, so the centre of the surface is undistorted.
+   normal with magnitude `1 - sqrt(1 - t * t)` (`t` is 1 at the edge, 0 at the inner bezel
+   edge): a quarter-circle bezel, so the bend peaks at the rim and fades smoothly into the
+   centre. The normal comes from a copy of the shape whose corner radius is at least the
+   bezel, so tight corners do not crease along the diagonal. Outside the bezel the map is
+   neutral, so the centre of the surface is undistorted.
 6. **Live changes.** `update` rewrites filter attributes for strength, blur and chroma, and
    rebuilds the map only for a bezel change. `refresh` re-reads CSS tokens after a custom
    property change. A preference change calls `reevaluate`, which applies or removes every
@@ -45,14 +50,184 @@ by the same `init`, are idempotent, and announce changes with a bubbling `glass:
 `initNavBar` marks the bar `is-enhanced`, then on each scroll frame sets `is-scrolled` (any
 scroll) and `is-collapsed` (the large title has passed under the bar) on it; it fires no event.
 
+**Springs.** Motion that CSS cannot express runs on damped springs (`spring`, `aim`,
+`stepSpring`, `animate`). `stepSpring` uses the exact solution of the damped oscillator, so it
+looks the same at any frame rate; `animate` runs a set of springs on animation frames until
+they rest. The `SPRING_*` constants give each motion its character (slide, press, follow, and
+two jelly springs with different X and Y so a release wobbles).
+
+- `initIndicator` springs the indicator's position and size, stretches it along its travel in
+  proportion to its speed, and sets `is-lens` while it is held or fast. On a horizontal bar a
+  press and drag scrubs the lens across (`touch-action: pan-y`); releasing selects the item
+  under it, and the click that follows is ignored.
+- `bindPress` is one delegated `pointerdown` listener for `.glass-btn` and `[data-glass-press]`:
+  the control swells to `--glass-press-scale` (at most `--glass-grow-max` px each way when it
+  sets one, `growCap`), follows a drag through `rubberBand` while stretching along it, and
+  wobbles back on release.
+
+Both stand down under reduced motion and with `<html data-glass-liquid="off">` (`liquidMotion`);
+the CSS transitions then do the work.
+
+**Reveal buttons.** `initReveal` opens a `.glass-btn--reveal` into its `__word` under the
+pointer, a press or keyboard focus. It measures the word (`--glass-word`) each time it opens and
+springs `--glass-reveal` from 0 to 1 (`SPRING_REVEAL_OPEN` overshoots a little, closing does
+not), with `--glass-reveal-o` held to 0..1 for the gap and opacity; `is-liquid` hands the
+widths to those values. A touch keeps the word for `REVEAL_TOUCH_HOLD` after the finger lifts.
+Without spring physics it only toggles `is-revealed` and the CSS transition shows the word.
+
+**Button groups.** The body of a button group (port of Liquid Glass UI's GlassButtonGroup)
+stays still: it does not swell under the pointer or a press (D21). `initButtonGroup` runs on the
+outermost group only: it becomes the toolbar with one tab stop (roving `tabindex`, arrows, Home
+and End, RTL aware) and inner groups become `role="group"`. A `[data-reveal]` item gets a
+`__word` span and an `aria-label`; its measured width (`--glass-word`) and `--glass-shown` open it
+under the pointer, under keyboard focus, and for `REVEAL_TOUCH_HOLD` after a touch.
+
+**Popups.** `createPopup` is a port of Liquid Glass UI's GlassPopup (MIT, credited in the
+code) and drives the select, dropdown, menu and popover. Each picks one of its three openings:
+
+| Opening | Used by | Motion |
+|---|---|---|
+| `stretch` | `initSelect`, `initMenu` for `.glass-dropdown` | The list stretches out of the trigger on a neck, steps below |
+| `grow` | `initMenu` for `.glass-menu` | The trigger's glass grows into the menu, each axis on its own spring (`GROW`) |
+| `morph` | `initPopover` | The trigger's glass is thrown past the panel and settles; the label comes back letter by letter (`MORPH`, `spellOut`) |
+
+`grow` and `morph` draw one rounded `__goo` element between the trigger's box and the panel's;
+the trigger fades its label (`--glass-label`) and the panel rides inside the shape. Menus fire
+`glass:select` ({ value, item, checked }); checkbox rows toggle and stay open, radio rows check
+themselves in their group. A popover closes on `[data-glass-close]`, Escape and outside presses;
+`data-from="top"` opens it downward from the trigger's top edge. While a popup closes it lets
+presses through (`is-leaving`), so the trigger reopens it mid-way.
+
+The `stretch` opening draws the trigger and the list as one body while they move:
+
+1. `stretchGeometry` computes the trigger's glass and the panel's from the springs `open`,
+   `bridge` (the neck) and `recoil` (the jolts), with the `GOOEY` constants of the original.
+2. `gooField` is the original shader's distance field: two rounded boxes joined by `melt`
+   (a smooth minimum) whose softness peaks at the neck and fades as the bridge lets go.
+3. `traceOutline` traces its zero line with marching squares into a path; `__goo`, a glass
+   element masked to that path (an SVG `mask-image`, not `clip-path`: Chromium does not clip
+   `backdrop-filter` by `clip-path` inside a rounded `overflow: hidden` ancestor), draws the
+   body over the real page, with an SVG rim and an outside-only shadow. The trigger and the list hand it their glass
+   (`is-melting`) and keep their content above it.
+4. Closing replays the recorded opening backwards at `closeSpeed / openSpeed`. Opened or
+   closed from the keyboard, it jumps to the end (`snap`), as the original does.
+
+It stands down under reduced motion, the blocking preferences and `data-glass-liquid="off"`;
+the list then fades in and out in CSS.
+
+**Sweep.** `LiquidGlass.sweep({ change, work, from, control, colors })` is a port of Liquid Glass
+UI's glass-sweep and of the wave's timeline from Distortion Waves (both MIT, notices in the
+code). Once `work` resolves, `change` runs inside `document.startViewTransition`:
+
+1. `waveFront` (the original timeline, line for line) places the front each frame: it gathers
+   for `anticipation`, then travels on its own curve; a ring (`from: 'center'`) opens from under
+   `control`, a front from a side is the bottom or left wave mirrored (`flipX`, `flipY`).
+2. The old page is the transition's picture, held in front of the new one; `cut` masks it with
+   a soft hole that follows the front's shape (`frontMask`: two rounded ends and a middle, or one
+   circle), written each frame into a rule the engine owns.
+3. `createWaveCanvas` paints the colour on the front and on the screen's edges per pixel, as the
+   original shader's colour pass does, on a coarse grid drawn smoothed, then the edge line and
+   the particles crisp. The canvas is a layer of the transition (`glass-sweep-band`).
+4. `blur` stands in for the original lens: one backdrop blur on its own transition layer
+   (`glass-sweep-blur`), as strong as the wave's energy and masked to fade ahead of and behind
+   the front. The lens's bend is not drawn.
+
+A press, a scroll or a key skips the transition; the wave goes on over the new page. It returns
+false, and does nothing, under reduced motion, forced colours, `data-glass-liquid="off"`, a
+hidden page, or a browser without view transitions.
+
+**Search.** `LiquidGlass.search(el, { layers, onAction })` is a port of Liquid Glass UI's
+GlassSearch and of the budding in its glass layer (`BUD`, the `budBody`, `budOut` and `budIn`
+springs), all MIT and credited in the code.
+
+1. It wraps the `.glass-search__row` in `__clip` and adds the drawn placeholder (it flows as a
+   marquee when it does not fit), the completion, the results (`__line`, `__chips`, a
+   `listbox`) and one `__drop` button per layer that fits (`SEARCH.bodyMin`, four at most). The
+   input becomes a `combobox`.
+2. Typing ranks every layer's `items` (`fold`, `rankItem`); a layer's `search` is called with
+   an `AbortSignal` and joins when it settles. The best match completes the text.
+3. The field's height rides a spring (`SEARCH.opening`, `SEARCH.closing`, mass and stiffness
+   turned into `w` and `z` by `massSpring`); `__clip` follows a frame behind, so the results are
+   cut by the glass, never faded.
+4. Left empty `layersAfter` ms under focus or the pointer, the body pulls back and the droplets
+   bud off one after another (`drawBuds`): the body and each droplet are melted into one
+   distance field and traced by `paintGoo`, as the stretching popups are, while the field hands
+   its glass to `__goo` (`is-melting`). Each button rides with its droplet
+   (`--glass-drop-x`, `--glass-drop-size`, `--glass-drop-out`).
+
+Typing while the droplets are out melts them back in first (`SEARCH.meltMs`). Under the
+blocking preferences no body is drawn and the droplets are plain round buttons; under reduced
+motion everything lands at once.
+
+**Toasts.** `LiquidGlass.toast(title, options)` is a port of Liquid Glass UI's GlassToast with
+its numbers (`TOAST_ARRIVE`, `TOAST_LEAVE`, `TOAST_HAZE`); the gather of the page towards a
+new toast needs WebGL and is left out, as the original does without it.
+
+1. `getToaster` builds one `.glass-toaster` region on first use (a manual popover, so it sits in
+   the top layer) with its list and the open list's header; `configureToaster`
+   (`LiquidGlass.toaster`) places it.
+2. `t.layout` writes the measures the CSS mixes from pile to list (`--toast-index`,
+   `--toast-offset`, `--toast-height`, `--toast-front-height`, `--toast-count`,
+   `--toast-stack-height`, `--glass-toast-open`): the stack opens and closes as one transition.
+3. A toast arrives by dropping `data-starting` for `data-arriving`: CSS runs the spring as a
+   `linear()` easing from `springEasing`. It leaves with `data-ending`, keeping its place
+   (`--glass-toast-index` and friends) while the others close up.
+4. Timers pause while the stack is pointed at, focused or hidden. `toast.promise` shows a
+   loading toast and turns it into its success or error in place (same `id`).
+
+`maxVisible` toasts show at once; the rest wait in a queue. F6 brings the keyboard to the
+stack, Escape closes the focused toast, a press on the pile opens it, a swipe sends a toast away.
+
+## Modules
+
+`core.js` holds the prelude (version, preference queries, `canRefract`), the refraction engine,
+the springs, the shared maths (`clamp01`, `lerp`, `smoothstep`), the pointer sheen and the press,
+and a registry. It creates `LiquidGlass` and puts what the modules share on
+`LiquidGlass._core`, which is not a public API.
+
+Each module is an IIFE that reads `_core`, keeps its own state, and then either registers a
+selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlass`
+(`C.expose(name, fn)`):
+
+| Module | Registers or exposes | Needs |
+|---|---|---|
+| `indicator.js` | `data-glass-indicator` containers, `select()` | core |
+| `toggle.js` | `.glass-toggle` | core |
+| `slider.js` | `input.glass-slider` | core |
+| `dock.js` | `.glass-dock` | core |
+| `nav-bar.js` | `.glass-nav-bar` | core |
+| `reveal.js` | `.glass-btn--reveal` | core |
+| `button-group.js` | `.glass-btn-group` | core |
+| `popup.js` | Adds the liquid popup (`createPopup`, `createGoo`, `paintGoo`, `placePanel`, `dismissOutside`, `typeahead`...) to `_core` | core |
+| `select.js` | `.glass-select` | popup |
+| `menu.js` | `.glass-dropdown`, `.glass-menu` | popup |
+| `popover.js` | `.glass-popover` | popup |
+| `sweep.js` | `sweep()` | core |
+| `toast.js` | `toast()`, `toaster()` | core |
+| `search.js` | `search()` | popup |
+
+`init(root)` runs every registered selector, then `[data-refract]`, the sheen and the press.
+Auto-init waits for `DOMContentLoaded`, or one microtask when the document is already parsed,
+so every module of the single file has registered first. A module that registers after
+`init()` has run applies itself to the document straight away, so late `<script>` tags work.
+
+The order in `MODULES` (`scripts/check-engine.mjs`) is the load order and the order of
+`liquid-glass.js`.
+
 ## Public API
 
 `LiquidGlass.init(root?)`, `select(container, itemOrIndex)`, `refract(el, overrides?)`,
 `update(el, overrides)`, `refresh(el?)`, `enable(el, on)`, `detach(el)`, `reevaluate()`,
-`supported` (getter) and `version`. Each is documented by its docblock in `liquid-glass.js`.
+`sweep(options)`, `toast(title, options)` (with `.success`, `.info`, `.warning`, `.error`,
+`.loading`, `.promise`, `.dismiss`), `toaster(options)`, `search(el, options)`,
+`supported` (getter) and `version`. `select`, `sweep`, `toast`, `toaster` and `search` exist
+only when their module is loaded. Each is documented by its docblock in its module.
 
 ## Invariants
 
+- `liquid-glass.js` is exactly the modules joined; `check-engine.mjs` fails CI otherwise.
+- A module only reaches another through `_core` or `LiquidGlass`, never a shared variable, so
+  it runs the same alone and inside the single file.
 - The engine only ever adds an inline `backdrop-filter`; removing it (`clearStyle`) must
   always leave a correct CSS fallback behind.
 - Every blocking preference removes refraction, including changes after load.
@@ -73,6 +248,16 @@ scroll) and `is-collapsed` (the large title has passed under the bar) on it; it 
   [components.md](components.md#gotchas).
 - **Touch devices** skip refraction by default for battery; `data-glass-refract="always"`
   opts in.
+- **Inline motion styles.** While a spring runs the engine writes `scale`, `translate` and a
+  reduced `transition` inline, and removes them when it rests. The indicator keeps an inline
+  `transition` for paint properties only, so its CSS geometry transitions never fight the
+  frames. A pressed control that is already positioned with `translate` only scales.
+- **Sweep and view transition names.** For the length of a sweep every element of the page
+  with a `view-transition-name` is marked `data-glass-sweep-unnamed` and loses it, so the page
+  turns as one picture; `change` must have the new page there within 200ms
+  (`SWEEP_FREEZE`), or the wave plays over the new page with no old one ahead of it.
+- **The lens look** is never set while a blocking preference matches, so the solid fallbacks
+  keep their fills.
 
 ## Related
 

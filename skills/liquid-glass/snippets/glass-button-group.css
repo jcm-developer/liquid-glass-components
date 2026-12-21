@@ -1,0 +1,265 @@
+/**
+ * Button group: related actions in one body of glass, as flat items. Groups set side by side
+ * keep some actions together and some apart; an icon item can bring its word in beside it. A
+ * single action that opens into its word is a Reveal Button (glass-button.css), not a group.
+ *
+ * Liquid Glass Components v2.1.0. Requires tokens.css, liquid-glass.js (keys, words, motion).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Ported from Liquid Glass UI (GlassButtonGroup), MIT License, Copyright (c) 2026 Bilal Abdullah
+ * Gürşen. https://github.com/bilalgursen/liquid-glass
+ *
+ * Usage:
+ *   <div class="glass-btn-group" role="toolbar" aria-label="Message" data-refract>
+ *     <button class="glass-btn-group__item" type="button">Archive</button>
+ *     <button class="glass-btn-group__item" type="button">Report</button>
+ *     <span class="glass-btn-group__separator" role="separator" aria-orientation="vertical"></span>
+ *     <button class="glass-btn-group__item" type="button" aria-label="More"><svg>…</svg></button>
+ *   </div>
+ *
+ *   Several bodies, spaced, one toolbar (an icon that shows its word under the pointer or focus):
+ *   <div class="glass-btn-group glass-btn-group--spaced" role="toolbar" aria-label="Message">
+ *     <div class="glass-btn-group glass-btn-group--dark" role="group">
+ *       <button class="glass-btn-group__item" type="button" data-reveal="Back"><svg>…</svg></button>
+ *     </div>
+ *     <div class="glass-btn-group" role="group">…</div>
+ *   </div>
+ *
+ *   liquid-glass.js gives the toolbar one tab stop and the arrow keys (Home and End too), and
+ *   opens a [data-reveal] item into its word under the pointer or keyboard focus (a finger keeps
+ *   it a moment). The body itself stays still: no swell under the pointer or a press. --glass-open: 1 on an
+ *   item, or anything around it, keeps the word shown. Sizes: --sm (32px), default (40px), --lg
+ *   (48px); --vertical stacks the items. Looks: white by default, --clear (the page shows
+ *   through), --dark, --prominent (accent). The items are flat: never put a .glass-btn inside.
+ */
+
+/* ── Base ── */
+
+.glass-btn-group {
+  --glass-tint-rgb: 255 255 255;
+  --glass-tint: 0.94;
+  --glass-text-primary: #171717;
+  --glass-item-h: 32px;
+  --glass-item-pad: 14px;
+  --glass-item-gap: 8px;
+  --glass-item-icon: 16px;
+  --glass-group-pad: 4px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: var(--glass-group-pad);
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: var(--glass-text-primary);
+  font-family: var(--glass-font-sans);
+  font-weight: var(--glass-font-weight-heading);
+  font-size: 0.875rem;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A group of groups only spaces them: each inner group is its own body of glass */
+.glass-btn-group--spaced {
+  --glass-tint-rgb: inherit;
+  --glass-tint: inherit;
+  --glass-text-primary: inherit;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* A plain button that lies in the group's glass: no fill of its own, under the pointer either */
+.glass-btn-group__item {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--glass-item-gap);
+  min-width: var(--glass-item-h);
+  height: var(--glass-item-h);
+  padding: 0 var(--glass-item-pad);
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  outline: 2px solid transparent;
+}
+
+.glass-btn-group__item:focus-visible { box-shadow: var(--glass-focus-ring); }
+
+.glass-btn-group__item:disabled,
+.glass-btn-group__item[aria-disabled="true"] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.glass-btn-group__item svg {
+  width: var(--glass-item-icon);
+  height: var(--glass-item-icon);
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+/* An icon that opens into its word: square at rest, padded once open */
+.glass-btn-group__item[data-reveal] {
+  gap: 0;
+  padding-inline: calc(var(--glass-item-pad) * max(var(--glass-open, 0), var(--glass-shown, 0)));
+  transition: padding-inline 320ms cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+/* The word comes in beside the icon, out of nothing; the space before it is its own */
+.glass-btn-group__word {
+  display: block;
+  overflow: hidden;
+  max-width: calc(20em * max(var(--glass-open, 0), var(--glass-shown, 0)));
+  opacity: max(var(--glass-open, 0), var(--glass-shown, 0));
+  interpolate-size: numeric-only;
+  transition:
+    width 320ms cubic-bezier(0.4, 0, 0.6, 1),
+    max-width 320ms cubic-bezier(0.4, 0, 0.6, 1),
+    opacity 320ms cubic-bezier(0.4, 0, 0.6, 1);
+}
+/* Measured by liquid-glass.js: the exact width, so the body grows at an even pace */
+.glass-btn-group__word[style*="--glass-word"] {
+  width: calc(var(--glass-word) * max(var(--glass-open, 0), var(--glass-shown, 0)));
+  max-width: none;
+}
+.glass-btn-group__word > span {
+  display: block;
+  width: max-content;
+  padding-inline-start: var(--glass-item-gap);
+}
+
+/* A hairline between two items: half an item tall in a row */
+.glass-btn-group__separator {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: calc(var(--glass-item-h) / 2);
+  margin: 0 2px;
+  background: currentColor;
+  opacity: 0.2;
+}
+
+/* Text that is not a button: a unit, a count, a label for the items next to it */
+.glass-btn-group__text {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--glass-item-gap);
+  height: var(--glass-item-h);
+  padding: 0 var(--glass-item-pad);
+  font-weight: var(--glass-font-weight-body);
+  opacity: 0.7;
+}
+
+/* ── Variants ── */
+
+.glass-btn-group--sm {
+  --glass-item-h: 28px;
+  --glass-item-pad: 12px;
+  --glass-item-gap: 6px;
+  --glass-item-icon: 14px;
+  --glass-group-pad: 2px;
+  font-size: 0.8125rem;
+}
+
+.glass-btn-group--lg {
+  --glass-item-h: 40px;
+  --glass-item-pad: 18px;
+  --glass-item-icon: 18px;
+  font-size: 0.9375rem;
+}
+
+/* Stacked: corners an item's half height plus the padding, so the items sit concentric */
+.glass-btn-group--vertical {
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: calc(var(--glass-item-h) / 2 + var(--glass-group-pad));
+}
+.glass-btn-group--vertical .glass-btn-group__separator {
+  width: auto;
+  height: 1px;
+  margin: 2px 10px;
+}
+
+/* The scheme's own glass: the page shows through */
+.glass-btn-group--clear {
+  --glass-tint-rgb: inherit;
+  --glass-tint: inherit;
+  --glass-text-primary: inherit;
+  text-shadow: var(--glass-text-shadow);
+}
+
+.glass-btn-group--dark {
+  --glass-tint-rgb: 23 23 23;
+  --glass-tint: 0.92;
+  --glass-text-primary: #ffffff;
+}
+
+.glass-btn-group--prominent {
+  --glass-tint-rgb: var(--glass-accent-rgb);
+  --glass-tint: 0.92;
+  --glass-text-primary: #ffffff;
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-btn-group:not(.glass-btn-group--spaced) {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline-color: var(--glass-solid-border);
+    text-shadow: none;
+  }
+  .glass-btn-group--prominent:not(.glass-btn-group--spaced) { background: var(--glass-accent); color: #ffffff; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-btn-group:not(.glass-btn-group--spaced) {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    outline: 2px solid currentColor;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  .glass-btn-group__separator { opacity: 0.6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-btn-group__item[data-reveal],
+  .glass-btn-group__word { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-btn-group:not(.glass-btn-group--spaced) {
+    background: ButtonFace;
+    color: ButtonText;
+    outline: 1px solid ButtonText;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+  }
+  .glass-btn-group__item:focus-visible { outline: 3px solid Highlight; }
+  .glass-btn-group__separator { background: ButtonText; }
+}

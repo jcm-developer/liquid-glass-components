@@ -28,7 +28,7 @@ file and a skill that teaches coding agents the rules.
 | Layer | Technology |
 |---|---|
 | Components | Plain CSS, one file per component, BEM, `--glass-*` custom properties |
-| Behaviour | `liquid-glass.js`: vanilla JavaScript, zero dependencies |
+| Behaviour | `liquid-glass.js`: vanilla JavaScript, zero dependencies; the files in `snippets/js/` joined |
 | Refraction | SVG `feDisplacementMap` through `backdrop-filter: url()` (Chromium), blur fallback elsewhere |
 | Skill | `SKILL.md` plus adapters for Cursor, Copilot, Codex, Windsurf and Gemini CLI |
 | Landing | `site/index.html`, a single static page that loads the snippets directly |
@@ -45,7 +45,7 @@ liquid-glass-components/
 ├── skills/liquid-glass/       # The skill: SKILL.md, references/, snippets/
 ├── agents/                    # Adapters end users copy into their own projects
 ├── site/                      # Landing page (GitHub Pages)
-├── scripts/                   # Repo scripts (check-docs.mjs)
+├── scripts/                   # Repo scripts (check-docs.mjs, check-engine.mjs)
 └── .github/                   # Workflows, issue and PR templates, README images, Copilot instructions
 ```
 
@@ -75,9 +75,10 @@ same commit:
 
 | When you... | Update |
 |---|---|
-| Add, rename or delete a snippet | `SKILL.md` snippet table, `docs/domains/components.md`, the `<link>` list in `site/index.html`, the `:where()` list in `tokens.css` |
+| Add, rename or delete a snippet | `SKILL.md` snippet table, `docs/domains/components.md`, the `<link>` list in `site/index.html`, the `:where()` list in `tokens.css`, `catalog.json` |
+| Add, split or rename a component | `catalog.json`, its `usage/<id>.html` (and scripts), its landing card (`data-component`), the README table and the counts (README badge, landing) |
 | Change a token name or default | `tokens.css`, `SKILL.md` token table, `README.md` tokens block |
-| Change engine behaviour or its public API | `docs/domains/refraction-engine.md` and the header of `liquid-glass.js` |
+| Change engine behaviour or its public API | The module in `snippets/js/` (never `liquid-glass.js` by hand), then `node scripts/check-engine.mjs --write`; `docs/domains/refraction-engine.md` and the header of `js/core.js` |
 | Change a rule end users must follow | `SKILL.md`, `references/design-principles.md` and every adapter in `agents/` |
 | Change the universal prompt | `README.md` and `PROMPT` in `site/index.html` (check-docs compares them) |
 | Change install commands | `README.md`, `AGENTS` in `site/index.html`, `docs/domains/skill-distribution.md` |
@@ -117,7 +118,8 @@ that differs between the README and the landing.
 
 ## 6. Workflow
 
-- **Gate before calling a task done:** `node scripts/check-docs.mjs`, then the visual checks
+- **Gate before calling a task done:** `node scripts/check-docs.mjs` and
+  `node scripts/check-engine.mjs`, then the visual checks
   in [docs/operations.md](docs/operations.md) for anything that changes how a component looks.
 - **Commits:** one line, a Conventional Commits subject (`feat:`, `fix:`, `docs:`, `chore:`),
   English, no body.

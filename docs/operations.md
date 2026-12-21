@@ -15,7 +15,7 @@ npx serve .            # or: python -m http.server 8000
 
 Opening `site/index.html` straight from the file system also works. The only difference is
 the "Code" drawer: browsers block `fetch` on `file://`, so it falls back to the copy on
-GitHub (`loadSnippet` in `site/index.html`), which shows the last pushed version.
+GitHub (the second base given to `site/copy.js`), which shows the last pushed version.
 
 ## Deploy
 
@@ -35,7 +35,8 @@ Actions**. Until that is set the workflow fails at the deploy step.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every push and pull request; every step blocks.
+`.github/workflows/ci.yml` runs on every push and pull request; every step blocks. The Pages
+workflow runs the same two checks before it publishes.
 
 - `docs`: `node scripts/check-docs.mjs`. It fails on:
   - an em dash (U+2014) in any tracked text file;
@@ -43,10 +44,15 @@ Actions**. Until that is set the workflow fails at the deploy step.
   - a snippet missing from the `SKILL.md` table, `docs/domains/components.md` or the
     `<link>` list in `site/index.html`, or a listed snippet that does not exist;
   - a component missing from the derived-token `:where()` list in `tokens.css`;
-  - a snippet, `liquid-glass.js` or `SKILL.md` version that differs from the others;
+  - a snippet, engine module, `liquid-glass.js` or `SKILL.md` version that differs from the
+    others;
   - a universal prompt that differs between `README.md` and `site/index.html`.
 
-It needs Node 18 or later and no dependencies.
+- `engine`: `node scripts/check-engine.mjs`. It fails when `liquid-glass.js` is not exactly
+  the modules in `snippets/js/` joined in load order, or when a module is missing from that
+  order. After editing a module, `node scripts/check-engine.mjs --write` rewrites the bundle.
+
+Both need Node 18 or later and no dependencies.
 
 ## Versioning
 
@@ -84,3 +90,7 @@ looks or behaves, check by hand:
 - Emulated `prefers-reduced-transparency`, `prefers-contrast: more`, `forced-colors` and
   `prefers-reduced-motion` (Chrome DevTools, Rendering panel).
 - The landing at 390px wide: no horizontal scroll.
+- `site/test.html` (served, see Local preview): every component's static and animated copy,
+  each in an empty page with only `tokens.css`. The summary must read "All copies render
+  without errors"; `?only=<id>` shows one component. Open the menus, select, popover, dialogs
+  and toast in both copies.

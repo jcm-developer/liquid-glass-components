@@ -19,8 +19,11 @@ Liquid Glass material on the web. Full rules: `.agents/skills/liquid-glass/SKILL
    - `prefers-contrast: more`: solid background, 2px outline, no shadows
    - `prefers-reduced-motion: reduce`: no transitions or animations
    - `forced-colors: active`: system colours (Canvas, CanvasText, ButtonFace)
+   - Focus rings only on `:focus-visible`, set on each focusable part; a text field shows
+     focus by widening or brightening, not with a ring
 6. **Interaction:** pressed controls grow (`--glass-press-scale`); selections slide; springs
-   use `--glass-easing-spring` over 600ms.
+   use `--glass-easing-spring` over 600ms; exits are quicker (`--glass-duration-exit`, no
+   bounce).
 7. **Performance:** at most 3 glass surfaces visible at once on mobile. Never
    `will-change: backdrop-filter`; never animate `backdrop-filter`.
 8. **Typography:** weight 500 or more on glass; 16px body, 14px metadata; no

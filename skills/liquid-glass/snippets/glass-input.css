@@ -1,0 +1,159 @@
+/**
+ * Text field: a label, a glass input or textarea, and a hint or an error under it.
+ *
+ * Liquid Glass Components v2.1.0. Requires tokens.css. Optional: liquid-glass.js (refraction).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-field">
+ *     <label class="glass-field__label" for="email">Email</label>
+ *     <input class="glass-input" id="email" type="email" placeholder="you@example.com" aria-describedby="email-hint" data-refract>
+ *     <p class="glass-field__hint" id="email-hint">We only use it to sign you in.</p>
+ *   </div>
+ *
+ *   <!-- Invalid: aria-invalid on the input, the error named by aria-describedby -->
+ *   <div class="glass-field">
+ *     <label class="glass-field__label" for="name">Name</label>
+ *     <input class="glass-input" id="name" type="text" aria-invalid="true" aria-describedby="name-error" data-refract>
+ *     <p class="glass-field__error" id="name-error">Enter your name.</p>
+ *   </div>
+ *
+ *   <textarea class="glass-input" rows="3" aria-label="Message" data-refract></textarea>
+ *
+ *   Sizes: .glass-input--sm (36px) and --lg (52px); the default is 44px, the minimum touch
+ *   target. No JavaScript: focus brightens the glass, as a text field shows focus even when
+ *   clicked. For a search with results, use glass-search.
+ */
+
+/* ── Field ── */
+
+.glass-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: var(--glass-text-primary);
+  font-family: var(--glass-font-sans);
+}
+
+.glass-field__label {
+  padding-inline: 4px;
+  font-size: 0.8125rem;
+  font-weight: var(--glass-font-weight-heading);
+  text-shadow: var(--glass-text-shadow);
+}
+
+.glass-field__hint,
+.glass-field__error {
+  margin: 0;
+  padding-inline: 4px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.glass-field__hint { color: var(--glass-text-secondary); }
+.glass-field__error { color: var(--glass-danger); font-weight: var(--glass-font-weight-body); }
+
+/* ── Input ── */
+
+.glass-input {
+  --glass-input-h: 44px;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--glass-input-h);
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--glass-radius-sm);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: var(--glass-text-primary);
+  text-shadow: var(--glass-text-shadow);
+  font: var(--glass-font-weight-body) 0.9375rem/1.4 var(--glass-font-sans);
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color var(--glass-duration-fast), box-shadow var(--glass-duration-fast);
+}
+textarea.glass-input {
+  height: auto;
+  min-height: calc(var(--glass-input-h) * 2);
+  padding-block: 12px;
+  resize: vertical;
+}
+.glass-input::placeholder { color: var(--glass-text-secondary); opacity: 1; }
+
+.glass-input:hover { background: var(--glass-bg-hover); }
+
+/* A text field is :focus-visible even when clicked: focus brightens the glass and its rim, with
+   no ring. The outline stays transparent so forced colours can paint it. */
+.glass-input:focus,
+.glass-input:focus-visible {
+  outline: 1px solid transparent;
+  background: var(--glass-bg-hover);
+  box-shadow: var(--glass-shadow-rim), inset 0 0 0 1.5px rgb(255 255 255 / 0.45), var(--glass-shadow);
+}
+
+.glass-input[aria-invalid="true"] {
+  box-shadow: var(--glass-shadow-rim), inset 0 0 0 1.5px var(--glass-danger), var(--glass-shadow);
+}
+
+.glass-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* ── Sizes ── */
+
+.glass-input--sm { --glass-input-h: 36px; padding-inline: 12px; font-size: 0.875rem; border-radius: var(--glass-radius-xs); }
+.glass-input--lg { --glass-input-h: 52px; padding-inline: 20px; font-size: 1rem; border-radius: var(--glass-radius-md); }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-input {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline-color: var(--glass-solid-border);
+    text-shadow: none;
+  }
+  .glass-field__label { text-shadow: none; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-input {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    outline: 2px solid currentColor;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  .glass-input:focus,
+  .glass-input:focus-visible { outline-width: 3px; box-shadow: none; }
+  .glass-input[aria-invalid="true"] { outline-color: var(--glass-danger); }
+  .glass-field__hint { color: var(--glass-text-primary); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-input { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-input {
+    background: Field;
+    color: FieldText;
+    outline: 1px solid FieldText;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+  }
+  .glass-input:focus,
+  .glass-input:focus-visible { outline: 3px solid Highlight; }
+  .glass-input[aria-invalid="true"] { outline-style: dashed; }
+  .glass-field__error { color: CanvasText; }
+}

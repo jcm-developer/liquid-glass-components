@@ -1,6 +1,10 @@
 /**
  * Refraction engine and interaction behaviours for Liquid Glass Components.
  *
+ * This is core.js: the engine, springs, press and pointer, and the registry the behaviour
+ * modules in js/ add themselves to. liquid-glass.js is core.js followed by every module, so
+ * one file still does everything; load the modules on their own to ship only what you use.
+ *
  * Liquid Glass Components v2.1.0. Zero dependencies. MIT.
  * https://github.com/jcm-developer/liquid-glass-components
  *
@@ -18,20 +22,47 @@
  *
  * Behaviours, initialised automatically:
  *   .glass-tabs, .glass-segmented, .glass-sidebar__nav, [data-glass-indicator]
- *       sliding and stretching selection indicator, roving focus, arrow keys
+ *       spring-driven selection indicator that stretches with its speed and turns into a
+ *       clear lens (is-lens) while held or travelling; horizontal bars can be scrubbed by
+ *       dragging it; roving focus, arrow keys
+ *   .glass-btn, [data-glass-press]
+ *       liquid press: swells, follows a drag like a rubber band, wobbles back like gel
+ *   .glass-btn--reveal icon button that opens into its word on a spring; a finger keeps it a moment
+ *   .glass-btn-group   toolbar of flat actions in one body of glass: one tab stop, arrow keys,
+ *       [data-reveal] icons open into their word (from Liquid Glass UI)
+ *   .glass-select
+ *       listbox whose list stretches out of its button as one body of liquid glass, on a
+ *       neck that thins and snaps (ported from Liquid Glass UI, MIT); keyboard and typeahead
+ *   .glass-dropdown    menu that stretches out of its button the same way
+ *   .glass-menu        menu its button's glass grows into, thrown past its place and settled
+ *   .glass-popover     button that unfolds into its panel; the label comes back letter by letter
+ *       (menus: arrow keys, Home and End, typeahead, checkbox and radio rows)
  *   .glass-toggle      aria-checked switching
  *   .glass-slider      fill percentage and linked <output>
  *   .glass-dock        proximity magnification
  *   .glass-nav-bar     scroll edge and collapsing title (is-scrolled, is-collapsed)
  *   .glass-sheen       pointer-reactive highlight
+ *   LiquidGlass.sweep({ change, work, from, control, colors })
+ *       a page that turns behind a wave of colour, inside a view transition (glass-sweep.css;
+ *       ported from Liquid Glass UI and Distortion Waves, MIT); returns false when nothing plays
+ *   LiquidGlass.search(el, { layers, onAction })
+ *       a .glass-search that looks in several layers, buds them off its end as droplets and
+ *       grows into its results (glass-search.css; ported from Liquid Glass UI, MIT)
+ *   LiquidGlass.toast(title, options), .success/.info/.warning/.error/.loading/.promise/.dismiss
+ *       toasts that arrive on a spring, pile up and open into a list (glass-toast.css; ported
+ *       from Liquid Glass UI, MIT); LiquidGlass.toaster(options) sets where they stand
+ *
+ * Motion uses damped springs solved exactly, so it looks the same at any frame rate. It
+ * stands down under prefers-reduced-motion, where the CSS states take over.
  *
  * Options on <html>:
  *   data-glass-refract="off"     disables refraction
  *   data-glass-refract="always"  also refracts on touch devices (off there by default)
+ *   data-glass-liquid="off"      disables spring physics; the CSS transitions take over
  *   data-glass-auto="off"        skips auto-init; call LiquidGlass.init() yourself
  *
- * Events: 'glass:change' bubbles from indicators ({ item, value, index }) and toggles
- * ({ checked }).
+ * Events: 'glass:change' bubbles from indicators ({ item, value, index }), toggles
+ * ({ checked }) and selects ({ value, item }); 'glass:select' from menus ({ value, item, checked }).
  */
 (function (global) {
   'use strict';
@@ -100,7 +131,8 @@
    * Builds the displacement map of a rounded rectangle as a PNG data URL.
    *
    * Inside the bezel each pixel samples the backdrop further inward along the edge normal,
-   * which is how the rim of a convex lens bends light. Red encodes the x offset, green the
+   * which is how the rim of a convex lens bends light. The bezel is a quarter circle in
+   * section, so the bend is strongest at the very edge. Red encodes the x offset, green the
    * y offset; 128 means no displacement. Maps are cached by geometry (least recently used).
    *
    * @param {number} w - The width in CSS pixels.
@@ -125,29 +157,36 @@
     const d = img.data;
     const hw = w / 2;
     const hh = h / 2;
+    const field = Math.max(r, Math.min(bezel, hw, hh));
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const px = x + 0.5 - hw;
         const py = y + 0.5 - hh;
         const qx = Math.abs(px) - (hw - r);
         const qy = Math.abs(py) - (hh - r);
-        let dist;
+        const dist = qx > 0 && qy > 0 ? r - Math.hypot(qx, qy) : r - Math.max(qx, qy);
+        // The bend direction comes from a shape whose corners are at least as round as the
+        // bezel: with the real, tighter corner the normal would flip along the diagonal and
+        // crease the image there.
+        const fx = Math.abs(px) - (hw - field);
+        const fy = Math.abs(py) - (hh - field);
         let nx = 0;
         let ny = 0;
-        if (qx > 0 && qy > 0) {
-          const l = Math.hypot(qx, qy);
-          dist = r - l;
-          nx = (qx / l) * Math.sign(px);
-          ny = (qy / l) * Math.sign(py);
+        if (fx > 0 && fy > 0) {
+          const l = Math.hypot(fx, fy);
+          nx = (fx / l) * Math.sign(px);
+          ny = (fy / l) * Math.sign(py);
+        } else if (fx > fy) {
+          nx = Math.sign(px);
         } else {
-          dist = r - Math.max(qx, qy);
-          if (qx > qy) nx = Math.sign(px);
-          else ny = Math.sign(py);
+          ny = Math.sign(py);
         }
         let mag = 0;
         if (dist > 0 && dist < bezel) {
+          // Convex circular bezel: the slope, and so the bend, peaks at the rim and fades
+          // smoothly into the flat centre.
           const t = 1 - dist / bezel;
-          mag = t * t;
+          mag = 1 - Math.sqrt(1 - t * t);
         }
         const i = (y * w + x) * 4;
         d[i] = 128 - nx * mag * 127;
@@ -433,6 +472,387 @@
   }
   blockers.concat(coarse).forEach((m) => m.addEventListener('change', reevaluate));
 
+  /* ── Springs ── */
+
+  /** Indicator travel: quick, with a small overshoot. */
+  const SPRING_SLIDE = { w: 16, z: 0.7 };
+  /** A pressed control swelling in. */
+  const SPRING_PRESS = { w: 18, z: 0.62 };
+  /** Release, horizontal axis. Different from the vertical one so the shape wobbles like gel. */
+  const SPRING_JELLY_X = { w: 17, z: 0.42 };
+  /** Release, vertical axis. */
+  const SPRING_JELLY_Y = { w: 12, z: 0.34 };
+  /** Following the pointer while a control is pulled. */
+  const SPRING_FOLLOW = { w: 40, z: 1 };
+
+  /**
+   * Checks whether spring physics may run: not under reduced motion, and not turned off
+   * with data-glass-liquid="off" on <html>.
+   *
+   * @return {boolean} True when controls may move with springs.
+   */
+  function liquidMotion() {
+    return html.dataset.glassLiquid !== 'off' && !reducedMotion.matches;
+  }
+
+  /**
+   * Creates a damped spring at rest.
+   *
+   * @param {number} value - The starting value, which is also the target.
+   * @param {Object} params - The angular frequency (w, rad/s) and damping ratio (z).
+   * @return {Object} The spring: value x, velocity v, target to, and its parameters.
+   */
+  function spring(value, params) {
+    return { x: value, v: 0, to: value, w: params.w, z: params.z };
+  }
+
+  /**
+   * Changes a spring's target and, optionally, its character.
+   *
+   * @param {Object} s - The spring.
+   * @param {number} to - The new target.
+   * @param {Object} [params] - New angular frequency (w) and damping ratio (z).
+   */
+  function aim(s, to, params) {
+    s.to = to;
+    if (params) {
+      s.w = params.w;
+      s.z = params.z;
+    }
+  }
+
+  /**
+   * Advances a spring with the exact solution of the damped oscillator, so the motion is
+   * the same at any frame rate and never explodes after a long frame.
+   *
+   * @param {Object} s - The spring.
+   * @param {number} dt - The elapsed time in seconds.
+   */
+  function stepSpring(s, dt) {
+    const x0 = s.x - s.to;
+    const v0 = s.v;
+    const e = Math.exp(-s.z * s.w * dt);
+    if (s.z < 0.9995) {
+      const wd = s.w * Math.sqrt(1 - s.z * s.z);
+      const a = s.z * s.w;
+      const b = (v0 + a * x0) / wd;
+      const c = Math.cos(wd * dt);
+      const sn = Math.sin(wd * dt);
+      s.x = s.to + e * (x0 * c + b * sn);
+      s.v = e * (c * (b * wd - a * x0) - sn * (x0 * wd + a * b));
+    } else {
+      const b = v0 + s.w * x0;
+      s.x = s.to + (x0 + b * dt) * e;
+      s.v = (b - s.w * (x0 + b * dt)) * e;
+    }
+  }
+
+  /**
+   * Checks whether a spring has come to rest on its target.
+   *
+   * @param {Object} s - The spring.
+   * @return {boolean} True when it no longer moves visibly.
+   */
+  function settled(s) {
+    return Math.abs(s.x - s.to) < 0.002 && Math.abs(s.v) < 0.002;
+  }
+
+  /**
+   * Runs springs on animation frames until all of them rest. Calling it again while it
+   * runs only swaps the callbacks: changed targets are picked up on the next frame.
+   *
+   * @param {Object} owner - Holds the running frame between calls.
+   * @param {Object[]} springs - The springs to advance.
+   * @param {function(): void} render - Writes the current values to the page.
+   * @param {function(): void} [done] - Called once everything rests.
+   */
+  function animate(owner, springs, render, done) {
+    owner.render = render;
+    owner.done = done;
+    if (owner.frame) return;
+    let last = performance.now();
+    const tick = (now) => {
+      // Cap the step so a background tab does not jump to the end in one frame.
+      const dt = Math.min((now - last) / 1000, 1 / 30);
+      last = now;
+      springs.forEach((s) => stepSpring(s, dt));
+      if (springs.every(settled)) {
+        springs.forEach((s) => { s.x = s.to; s.v = 0; });
+        owner.frame = 0;
+        owner.render();
+        if (owner.done) owner.done();
+        return;
+      }
+      owner.render();
+      owner.frame = global.requestAnimationFrame(tick);
+    };
+    owner.frame = global.requestAnimationFrame(tick);
+  }
+
+  /**
+   * Resists a pull like a rubber band: free at first, then ever stiffer up to a limit.
+   *
+   * @param {number} d - The pointer travel in pixels.
+   * @param {number} max - The furthest the element may follow, in pixels.
+   * @return {number} How far the element follows, in pixels.
+   */
+  function rubberBand(d, max) {
+    return Math.sign(d) * max * (1 - 1 / ((Math.abs(d) * 0.55) / max + 1));
+  }
+
+  /* ── Shared maths ── */
+
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  /**
+   * Returns the smoothstep of a value between two edges.
+   *
+   * @param {number} a - The lower edge.
+   * @param {number} b - The upper edge.
+   * @param {number} v - The value.
+   * @return {number} 0 below a, 1 above b, eased in between.
+   */
+  function smoothstep(a, b, v) {
+    const t = clamp01((v - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  }
+
+  /* ── Pointer and press ── */
+
+  let pointerBound = false;
+
+  /**
+   * Feeds the pointer position to sheen highlights and button press glows. One delegated
+   * listener serves every element, including ones added later.
+   */
+  function bindPointer() {
+    if (pointerBound) return;
+    pointerBound = true;
+    document.addEventListener('pointermove', (e) => {
+      const target = e.target instanceof Element ? e.target.closest('.glass-sheen, .glass-btn') : null;
+      if (!target) return;
+      const r = target.getBoundingClientRect();
+      target.style.setProperty('--glass-mx', (e.clientX - r.left) + 'px');
+      target.style.setProperty('--glass-my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+  }
+
+  /** Controls that swell, stretch and wobble when pressed. */
+  const PRESS_SELECTOR = '.glass-btn, [data-glass-press]';
+  const presses = new WeakMap();
+  let pressBound = false;
+
+  /**
+   * Returns a control's press state, made on first use: its scale and drift springs.
+   *
+   * @param {HTMLElement} el - The control.
+   * @return {Object} The state: sx, sy, tx and ty springs, and whether it is held.
+   */
+  function pressState(el) {
+    let st = presses.get(el);
+    if (!st) {
+      st = {
+        sx: spring(1, SPRING_PRESS),
+        sy: spring(1, SPRING_PRESS),
+        tx: spring(0, SPRING_FOLLOW),
+        ty: spring(0, SPRING_FOLLOW),
+        frame: 0,
+        held: false,
+      };
+      presses.set(el, st);
+    }
+    return st;
+  }
+
+  /**
+   * Returns a scale a control may take, held to the most it may grow: --glass-grow-max px a
+   * side, when it sets one (large glass swells by a few pixels, not by a share of its size).
+   *
+   * @param {HTMLElement} el - The control.
+   * @param {number} scale - The scale asked for.
+   * @return {number} The scale it takes.
+   */
+  function growCap(el, scale) {
+    const most = num(getComputedStyle(el).getPropertyValue('--glass-grow-max'), 0);
+    if (!most) return scale;
+    return Math.min(scale, 1 + (2 * most) / Math.max(el.offsetWidth, el.offsetHeight, 1));
+  }
+
+  /**
+   * Moves a control's springs and writes them each frame until they rest; at rest, at its
+   * natural size, it hands its look back to the stylesheet.
+   *
+   * @param {HTMLElement} el - The control.
+   * @param {Object} st - Its press state.
+   */
+  function runPress(el, st) {
+    const springs = [st.sx, st.sy, st.tx, st.ty];
+    const render = () => {
+      el.style.scale = st.sx.x.toFixed(4) + ' ' + st.sy.x.toFixed(4);
+      if (st.movable) el.style.translate = st.tx.x.toFixed(2) + 'px ' + st.ty.x.toFixed(2) + 'px';
+    };
+    const rest = () => {
+      if (st.sx.to !== 1 || st.sy.to !== 1) return;
+      el.style.removeProperty('scale');
+      el.style.removeProperty('translate');
+      el.style.removeProperty('transition');
+    };
+    el.style.transition = 'background var(--glass-duration-fast) var(--glass-easing-smooth)';
+    animate(st, springs, render, rest);
+  }
+
+  /**
+   * Gives pressed controls their liquid feel: they swell on press, follow a drag like a
+   * rubber band while stretching along it, and wobble back like gel on release, its width and
+   * height bouncing out of phase like a drop. One delegated listener serves every control,
+   * including ones added later. Without it, or under reduced motion, the CSS :active scale stays in charge.
+   */
+  function bindPress() {
+    if (pressBound) return;
+    pressBound = true;
+    document.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || !liquidMotion()) return;
+      const el = e.target instanceof Element ? e.target.closest(PRESS_SELECTOR) : null;
+      if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+      const st = pressState(el);
+      const cs = getComputedStyle(el);
+      // Only drift controls that are not already positioned with translate.
+      if (!st.frame) st.movable = cs.translate === 'none' || cs.translate === '0px';
+      const press = growCap(el, num(cs.getPropertyValue('--glass-press-scale'), 1.08));
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      const x0 = e.clientX;
+      const y0 = e.clientY;
+      st.held = true;
+      aim(st.sx, press, SPRING_PRESS);
+      aim(st.sy, press, SPRING_PRESS);
+
+      const move = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        const ox = rubberBand(ev.clientX - x0, Math.min(4 + 0.15 * w, 14));
+        const oy = rubberBand(ev.clientY - y0, Math.min(4 + 0.15 * h, 14));
+        const ax = Math.abs(ox) / w;
+        const ay = Math.abs(oy) / h;
+        aim(st.tx, ox, SPRING_FOLLOW);
+        aim(st.ty, oy, SPRING_FOLLOW);
+        // Stretch along the pull and thin across it, roughly keeping the volume.
+        aim(st.sx, press * (1 + 0.9 * ax - 0.45 * ay));
+        aim(st.sy, press * (1 + 0.9 * ay - 0.45 * ax));
+        runPress(el, st);
+      };
+      const release = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', release);
+        document.removeEventListener('pointercancel', release);
+        st.held = false;
+        aim(st.sx, 1, SPRING_JELLY_X);
+        aim(st.sy, 1, SPRING_JELLY_Y);
+        aim(st.tx, 0, SPRING_JELLY_X);
+        aim(st.ty, 0, SPRING_JELLY_Y);
+        runPress(el, st);
+      };
+      document.addEventListener('pointermove', move, { passive: true });
+      document.addEventListener('pointerup', release);
+      document.addEventListener('pointercancel', release);
+      runPress(el, st);
+    });
+  }
+
+  /* ── Registry and public API ── */
+
+  /** Behaviours the modules registered: [selector, init] pairs, in the order they loaded. */
+  const registry = [];
+  /** Whether init() has run once, so a module that loads later applies itself at once. */
+  let started = false;
+
+  /**
+   * Adds a behaviour: init() runs it on every element that matches. Called by the modules in
+   * js/; a module that loads after the page was initialised applies itself straight away.
+   *
+   * @param {string} selector - The elements the behaviour takes.
+   * @param {function(HTMLElement): void} initElement - Sets one element up; must be idempotent.
+   */
+  function register(selector, initElement) {
+    registry.push([selector, initElement]);
+    if (started) document.querySelectorAll(selector).forEach(initElement);
+  }
+
+  /**
+   * Adds a function to the public LiquidGlass object (sweep, toast, search…).
+   *
+   * @param {string} name - Its name on LiquidGlass.
+   * @param {*} value - The function or value.
+   */
+  function expose(name, value) {
+    global.LiquidGlass[name] = value;
+  }
+
+  /**
+   * Initialises every registered behaviour and refraction inside a root. Safe to call again
+   * after adding markup; already initialised elements are skipped.
+   *
+   * @param {ParentNode} [root=document] - The subtree to scan.
+   */
+  function init(root) {
+    const scope = root || document;
+    registry.forEach(([selector, initElement]) => scope.querySelectorAll(selector).forEach(initElement));
+    scope.querySelectorAll('[data-refract]').forEach((el) => refract(el));
+    bindPointer();
+    bindPress();
+    started = true;
+  }
+
+  active = canRefract();
+  html.classList.toggle('glass-refraction', active);
+
+  global.LiquidGlass = {
+    version: VERSION,
+    init,
+    refract,
+    update,
+    refresh,
+    enable,
+    detach,
+    reevaluate,
+    /** Whether refraction is currently active. */
+    get supported() { return active; },
+    /**
+     * What the modules in js/ share: not a public API, and it may change in any release.
+     * The modules add select, sweep, toast, toaster and search to LiquidGlass.
+     */
+    _core: {
+      html, mq, blockers, coarse, reducedMotion, isChromium, SVG_NS, num, resizeObserver,
+      liquidMotion, spring, aim, stepSpring, settled, animate, rubberBand,
+      SPRING_SLIDE, SPRING_PRESS, SPRING_FOLLOW, SPRING_JELLY_X, SPRING_JELLY_Y,
+      clamp01, lerp, smoothstep, register, expose,
+    },
+  };
+
+  // After the current script: in liquid-glass.js every module has registered by then; loaded
+  // as separate files, the modules that come later apply themselves as they register.
+  if (html.dataset.glassAuto !== 'off') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => init());
+    else Promise.resolve().then(() => init());
+  }
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Selection indicator: tabs, segmented controls and sidebars whose
+ * selection slides, stretches and turns into a lens.
+ *
+ * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { html, blockers, resizeObserver, liquidMotion, spring, aim, animate, SPRING_SLIDE,
+    SPRING_PRESS, SPRING_JELLY_X } = C;
+
   /* ── Selection indicator ── */
 
   /** Items an indicator can move between. */
@@ -498,6 +918,71 @@
     el.prepend(indicator);
     el.classList.add('is-enhanced');
 
+    // Spring mode: the script moves the indicator frame by frame, so the CSS transitions on
+    // its geometry would only add lag. Paint properties keep their transitions.
+    const springy = html.dataset.glassLiquid !== 'off';
+    const geo = {
+      x: spring(0, SPRING_SLIDE),
+      y: spring(0, SPRING_SLIDE),
+      w: spring(0, SPRING_SLIDE),
+      h: spring(0, SPRING_SLIDE),
+    };
+    const swell = spring(1, SPRING_PRESS);
+    const springs = [geo.x, geo.y, geo.w, geo.h, swell];
+    const motion = { frame: 0 };
+    let held = false;
+    if (springy) {
+      indicator.style.transition = 'opacity var(--glass-duration-fast), background var(--glass-duration-fast), box-shadow var(--glass-duration-fast)';
+    }
+
+    /**
+     * Writes the spring values onto the indicator. It stretches along its travel in
+     * proportion to its speed, and turns into a clear lens while held or moving fast.
+     */
+    function render() {
+      indicator.style.setProperty('--glass-ind-x', geo.x.x + 'px');
+      indicator.style.setProperty('--glass-ind-y', geo.y.x + 'px');
+      indicator.style.setProperty('--glass-ind-w', Math.max(0, geo.w.x) + 'px');
+      indicator.style.setProperty('--glass-ind-h', Math.max(0, geo.h.x) + 'px');
+      const speed = Math.abs(vertical ? geo.y.v : geo.x.v);
+      const k = Math.min(speed / 2400, 0.16);
+      const along = ((1 + k) * swell.x).toFixed(4);
+      const across = ((1 - k * 0.6) * swell.x).toFixed(4);
+      indicator.style.scale = vertical ? across + ' ' + along : along + ' ' + across;
+      // The clear lens look stands down under the preferences that need solid fills.
+      const lens = (held || speed > 300) && !blockers.some((m) => m.matches);
+      indicator.classList.toggle('is-lens', lens);
+    }
+
+    /**
+     * Sends the indicator springing towards a box inside the container.
+     *
+     * @param {Object} box - The target x, y, w and h in pixels.
+     * @param {boolean} smooth - Whether to spring there or jump instantly.
+     */
+    function travel(box, smooth) {
+      const jump = !smooth || !liquidMotion();
+      Object.keys(geo).forEach((key) => {
+        aim(geo[key], box[key]);
+        if (jump) {
+          geo[key].x = box[key];
+          geo[key].v = 0;
+        }
+      });
+      if (jump) render();
+      else animate(motion, springs, render);
+    }
+
+    /**
+     * Returns an item's box relative to the container.
+     *
+     * @param {HTMLElement} item - The item.
+     * @return {Object} Its x, y, w and h in pixels.
+     */
+    function boxOf(item) {
+      return { x: item.offsetLeft, y: item.offsetTop, w: item.offsetWidth, h: item.offsetHeight };
+    }
+
     /**
      * Moves the indicator onto an item.
      *
@@ -510,6 +995,10 @@
         return;
       }
       indicator.style.opacity = '';
+      if (springy) {
+        travel(boxOf(item), animate);
+        return;
+      }
       if (!animate) indicator.classList.add('is-instant');
       indicator.style.setProperty('--glass-ind-x', item.offsetLeft + 'px');
       indicator.style.setProperty('--glass-ind-y', item.offsetTop + 'px');
@@ -549,10 +1038,92 @@
     }
 
     if (roving) items.forEach((item) => { item.tabIndex = isOn(item) ? 0 : -1; });
+    let dragged = false;
     el.addEventListener('click', (e) => {
+      // A drag already chose its item on release; the click that follows it must not.
+      if (dragged) return;
       const item = e.target.closest && e.target.closest(ITEM_SELECTOR);
       if (item && items.includes(item)) select(item);
     });
+
+    /**
+     * Returns the item whose centre is closest to a point along the container's axis.
+     *
+     * @param {number} at - The point in pixels from the container's left edge.
+     * @return {HTMLElement} The nearest item.
+     */
+    function nearest(at) {
+      let best = items[0];
+      let gap = Infinity;
+      items.forEach((item) => {
+        const d = Math.abs(item.offsetLeft + item.offsetWidth / 2 - at);
+        if (d < gap) {
+          gap = d;
+          best = item;
+        }
+      });
+      return best;
+    }
+
+    // Horizontal bars can be scrubbed: press, drag the lens across, release on an item.
+    if (springy && !vertical) {
+      el.style.touchAction = 'pan-y';
+      let drag = null;
+
+      /**
+       * Ends a press or drag, selecting the item under the lens when it was dragged.
+       *
+       * @param {boolean} commit - Whether to select the item under the lens.
+       */
+      const finish = (commit) => {
+        if (!drag) return;
+        const moved = drag.moved;
+        drag = null;
+        held = false;
+        aim(swell, 1, SPRING_JELLY_X);
+        if (moved) {
+          dragged = true;
+          setTimeout(() => { dragged = false; }, 0);
+          const target = commit ? nearest(geo.x.to + geo.w.to / 2) : current();
+          if (target && target !== current()) select(target, roving);
+          else place(current(), true);
+        }
+        animate(motion, springs, render);
+      };
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || !liquidMotion()) return;
+        const item = e.target.closest && e.target.closest(ITEM_SELECTOR);
+        if (!item || !items.includes(item)) return;
+        drag = { id: e.pointerId, x0: e.clientX, moved: false };
+        // Pressing the selected item lifts it into a lens straight away.
+        if (item === current()) {
+          held = true;
+          aim(swell, 1.12, SPRING_PRESS);
+          animate(motion, springs, render);
+        }
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!drag.moved) {
+          if (Math.abs(e.clientX - drag.x0) < 6) return;
+          drag.moved = true;
+          held = true;
+          aim(swell, 1.12, SPRING_PRESS);
+          el.setPointerCapture(e.pointerId);
+        }
+        const at = e.clientX - el.getBoundingClientRect().left - el.clientLeft;
+        const under = nearest(at);
+        const first = items[0];
+        const last = items[items.length - 1];
+        const w = under.offsetWidth;
+        const x = Math.max(first.offsetLeft, Math.min(last.offsetLeft + last.offsetWidth - w, at - w / 2));
+        travel({ x, y: under.offsetTop, w, h: under.offsetHeight }, true);
+      });
+      el.addEventListener('pointerup', (e) => { if (drag && e.pointerId === drag.id) finish(true); });
+      el.addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.id) finish(false); });
+      el.addEventListener('lostpointercapture', (e) => { if (drag && e.pointerId === drag.id) finish(true); });
+    }
     if (roving) {
       el.addEventListener('keydown', (e) => {
         const prev = vertical ? 'ArrowUp' : 'ArrowLeft';
@@ -577,7 +1148,35 @@
     el.__glassIndicator = { select, sync, items, current };
   }
 
-  /* ── Toggle, slider, dock, nav bar, sheen ── */
+  /**
+   * Selects an item of an initialised tab bar, segmented control or sidebar.
+   *
+   * @param {HTMLElement} container - The indicator container.
+   * @param {number|HTMLElement} target - The item or its index.
+   */
+  function select(container, target) {
+    const api = container && container.__glassIndicator;
+    if (!api) return;
+    api.select(typeof target === 'number' ? api.items[target] : target);
+  }
+
+  C.register(INDICATOR_SELECTOR, initIndicator);
+  C.expose('select', select);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Toggle: aria-checked switching for .glass-toggle.
+ *
+ * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+
+  /* ── Toggle ── */
 
   /**
    * Makes a button switch flip its aria-checked state on click.
@@ -594,6 +1193,24 @@
       el.dispatchEvent(new CustomEvent('glass:change', { bubbles: true, detail: { checked: on } }));
     });
   }
+
+  C.register('.glass-toggle', initToggle);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Slider: fill percentage and linked <output> for input.glass-slider.
+ *
+ * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { num } = C;
+
+  /* ── Slider ── */
 
   /**
    * Keeps a slider's filled track and its linked <output> in sync with its value.
@@ -616,6 +1233,24 @@
     sync();
   }
 
+  C.register('input.glass-slider', initSlider);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Dock: proximity magnification for .glass-dock.
+ *
+ * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { reducedMotion } = C;
+
+  /* ── Dock ── */
+
   /**
    * Magnifies dock items by their distance to the pointer, like the macOS dock.
    *
@@ -630,7 +1265,11 @@
       el.classList.add('is-magnifying');
       items.forEach((item) => {
         const r = item.getBoundingClientRect();
-        const k = Math.max(0, 1 - Math.abs(e.clientX - (r.left + r.width / 2)) / 130);
+        // Items scale from their bottom centre, so the centre is stable while magnified.
+        const d = Math.min(1, Math.abs(e.clientX - (r.left + r.width / 2)) / 140);
+        // Cosine falloff: flat at the pointer and at the edge of its reach, so neighbours
+        // grow in a smooth wave instead of a tent.
+        const k = (1 + Math.cos(Math.PI * d)) / 2;
         item.style.setProperty('--glass-dock-scale', (1 + k * 0.45).toFixed(3));
         item.style.setProperty('--glass-dock-lift', (-k * 8).toFixed(1) + 'px');
       });
@@ -643,6 +1282,24 @@
       });
     });
   }
+
+  C.register('.glass-dock', initDock);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Navigation bar: scroll edge and collapsing title for .glass-nav-bar.
+ *
+ * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { html } = C;
+
+  /* ── Navigation bar ── */
 
   /**
    * Finds the element that scrolls a navigation bar: its nearest ancestor with a scrollable
@@ -690,75 +1347,4228 @@
     sync();
   }
 
-  let pointerBound = false;
+  C.register('.glass-nav-bar', initNavBar);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Reveal button: an icon .glass-btn--reveal that opens into its word on a spring, and keeps it a
+ * moment after a finger lifts.
+ *
+ * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { liquidMotion, spring, aim, animate } = C;
+
+  /* ── Reveal button ── */
+
+  /** How long a word a finger brought stays after the finger has lifted (ms). */
+  const REVEAL_TOUCH_HOLD = 1200;
+  /** Opening: quick, the word overshoots a little and settles. */
+  const SPRING_REVEAL_OPEN = { w: 15, z: 0.62 };
+  /** Closing: no bounce, so the word never flashes back out. */
+  const SPRING_REVEAL_CLOSE = { w: 20, z: 1 };
 
   /**
-   * Feeds the pointer position to sheen highlights and button press glows. One delegated
-   * listener serves every element, including ones added later.
-   */
-  function bindPointer() {
-    if (pointerBound) return;
-    pointerBound = true;
-    document.addEventListener('pointermove', (e) => {
-      const target = e.target instanceof Element ? e.target.closest('.glass-sheen, .glass-btn') : null;
-      if (!target) return;
-      const r = target.getBoundingClientRect();
-      target.style.setProperty('--glass-mx', (e.clientX - r.left) + 'px');
-      target.style.setProperty('--glass-my', (e.clientY - r.top) + 'px');
-    }, { passive: true });
-  }
-
-  /* ── Public API ── */
-
-  /**
-   * Initialises every behaviour and refraction inside a root. Safe to call again after
-   * adding markup; already initialised elements are skipped.
+   * Opens a .glass-btn--reveal into its word under the pointer, a press or keyboard focus, on a
+   * spring that writes --glass-reveal (0 to 1, may overshoot) and --glass-reveal-o (the same,
+   * held to 0..1). Without spring physics (reduced motion, data-glass-liquid="off") it only
+   * toggles .is-revealed and the CSS shows the word.
    *
-   * @param {ParentNode} [root=document] - The subtree to scan.
+   * @param {HTMLElement} el - The .glass-btn--reveal.
    */
-  function init(root) {
-    const scope = root || document;
-    const all = (selector) => scope.querySelectorAll(selector);
-    all(INDICATOR_SELECTOR).forEach(initIndicator);
-    all('.glass-toggle').forEach(initToggle);
-    all('input.glass-slider').forEach(initSlider);
-    all('.glass-dock').forEach(initDock);
-    all('.glass-nav-bar').forEach(initNavBar);
-    all('[data-refract]').forEach((el) => refract(el));
-    bindPointer();
+  function initReveal(el) {
+    if (el.__glassReveal) return;
+    const word = el.querySelector('.glass-btn__word');
+    if (!word) return;
+    const st = { open: spring(0, SPRING_REVEAL_CLOSE), frame: 0 };
+    el.__glassReveal = st;
+    let pointer = false;
+    let focused = false;
+    let timer = 0;
+
+    const render = () => {
+      el.style.setProperty('--glass-reveal', st.open.x.toFixed(4));
+      el.style.setProperty('--glass-reveal-o', Math.min(1, Math.max(0, st.open.x)).toFixed(4));
+    };
+    const update = () => {
+      const on = pointer || focused;
+      el.classList.toggle('is-revealed', on);
+      if (!liquidMotion()) {
+        el.classList.remove('is-liquid');
+        if (st.frame) global.cancelAnimationFrame(st.frame);
+        st.frame = 0;
+        st.open.x = st.open.to = on ? 1 : 0;
+        st.open.v = 0;
+        return;
+      }
+      // The word's natural width, measured each time: fonts and text may have changed.
+      el.style.setProperty('--glass-word', word.scrollWidth + 'px');
+      el.classList.add('is-liquid');
+      aim(st.open, on ? 1 : 0, on ? SPRING_REVEAL_OPEN : SPRING_REVEAL_CLOSE);
+      animate(st, [st.open], render);
+    };
+    const setPointer = (on, after) => {
+      global.clearTimeout(timer);
+      if (after) {
+        timer = global.setTimeout(() => { pointer = on; update(); }, after);
+        return;
+      }
+      pointer = on;
+      update();
+    };
+
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') setPointer(true, 0); });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') setPointer(false, 0); });
+    el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') setPointer(true, 0); });
+    const lift = (e) => { if (e.pointerType === 'touch') setPointer(false, REVEAL_TOUCH_HOLD); };
+    el.addEventListener('pointerup', lift);
+    el.addEventListener('pointercancel', lift);
+    el.addEventListener('focus', () => {
+      if (!el.matches(':focus-visible')) return;
+      focused = true;
+      update();
+    });
+    el.addEventListener('blur', () => {
+      if (!focused) return;
+      focused = false;
+      update();
+    });
+  }
+
+  C.register('.glass-btn--reveal', initReveal);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Button group: keys and words that open for .glass-btn-group.
+ *
+ * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+
+  /* ── Button group ── */
+
+  /** How long a word a finger brought stays after the finger has lifted (ms). */
+  const REVEAL_TOUCH_HOLD = 1200;
+
+  /**
+   * Turns a .glass-btn-group into a toolbar: one tab stop, the arrow keys (Home and End too)
+   * between its items, nested groups as groups of it, and [data-reveal] items that open into
+   * their word under the pointer or keyboard focus. Only the outermost group is the toolbar.
+   *
+   * @param {HTMLElement} el - The .glass-btn-group.
+   */
+  function initButtonGroup(el) {
+    if (el.__glassGroup || (el.parentElement && el.parentElement.closest('.glass-btn-group'))) return;
+    el.__glassGroup = true;
+    if (!el.hasAttribute('role')) el.setAttribute('role', 'toolbar');
+    el.querySelectorAll('.glass-btn-group').forEach((inner) => {
+      if (!inner.hasAttribute('role')) inner.setAttribute('role', 'group');
+    });
+    const vertical = el.classList.contains('glass-btn-group--vertical');
+    if (vertical) el.setAttribute('aria-orientation', 'vertical');
+    const items = () => Array.from(el.querySelectorAll('.glass-btn-group__item'));
+    const all = items();
+    all.forEach((item, i) => { item.tabIndex = i === 0 ? 0 : -1; });
+
+    el.addEventListener('focusin', (e) => {
+      const item = e.target.closest('.glass-btn-group__item');
+      if (!item) return;
+      items().forEach((other) => { other.tabIndex = other === item ? 0 : -1; });
+    });
+    el.addEventListener('keydown', (e) => {
+      const list = items();
+      const at = list.indexOf(document.activeElement);
+      if (at < 0) return;
+      const back = vertical ? 'ArrowUp' : 'ArrowLeft';
+      const next = vertical ? 'ArrowDown' : 'ArrowRight';
+      const rtl = !vertical && getComputedStyle(el).direction === 'rtl';
+      let to = -1;
+      if (e.key === (rtl ? back : next)) to = (at + 1) % list.length;
+      else if (e.key === (rtl ? next : back)) to = (at - 1 + list.length) % list.length;
+      else if (e.key === 'Home') to = 0;
+      else if (e.key === 'End') to = list.length - 1;
+      if (to < 0) return;
+      e.preventDefault();
+      list[to].focus();
+    });
+
+    all.filter((item) => item.hasAttribute('data-reveal')).forEach((item) => {
+      const text = item.getAttribute('data-reveal');
+      if (!item.hasAttribute('aria-label')) item.setAttribute('aria-label', text);
+      let word = item.querySelector('.glass-btn-group__word');
+      if (!word) {
+        word = document.createElement('span');
+        word.className = 'glass-btn-group__word';
+        word.setAttribute('aria-hidden', 'true');
+        const inner = document.createElement('span');
+        inner.textContent = text;
+        word.append(inner);
+        item.append(word);
+      }
+      // The word's own width, so it opens at an even pace (the style's width: a pressed body is scaled).
+      const measure = () => {
+        const w = word.firstElementChild ? word.firstElementChild.offsetWidth : 0;
+        if (w > 0) word.style.setProperty('--glass-word', w + 'px');
+      };
+      measure();
+      if (global.ResizeObserver && word.firstElementChild) new ResizeObserver(measure).observe(word.firstElementChild);
+      let timer = 0;
+      const turn = (on, after) => {
+        global.clearTimeout(timer);
+        const go = () => item.style.setProperty('--glass-shown', on ? '1' : '0');
+        if (after) timer = global.setTimeout(go, after);
+        else go();
+      };
+      item.addEventListener('pointerenter', () => turn(true, 0));
+      item.addEventListener('pointerleave', (e) => turn(false, e.pointerType === 'touch' ? REVEAL_TOUCH_HOLD : 0));
+      item.addEventListener('focus', () => { if (item.matches(':focus-visible')) turn(true, 0); });
+      item.addEventListener('blur', () => turn(false, 0));
+    });
+  }
+
+  C.register('.glass-btn-group', initButtonGroup);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Liquid popups: the melting, growing and morphing openings shared by the
+ * select, the menus, the popover and the search.
+ *
+ * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { blockers, SVG_NS, liquidMotion, spring, aim, stepSpring, settled, clamp01, lerp,
+    smoothstep } = C;
+
+  /* ── Liquid popup: shape ── */
+
+  // Ported from Liquid Glass UI: the stretching GlassPopup (glass-popup.tsx) and the shape of
+  // its shader (engine.ts: roundRect, melt, blobSoft). MIT License, Copyright (c) 2026 Bilal
+  // Abdullah Gürşen. https://github.com/bilalgursen/liquid-glass
+  // The shader draws the melted outline per pixel in WebGL; here the same distance field is
+  // traced into a path, and a glass element clipped to it bends the real page behind.
+
+  /** Tuning of the stretching popup, as in Liquid Glass UI's GOOEY. */
+  const GOOEY = {
+    weight: 6,
+    openSpeed: 11,
+    openDamping: 1,
+    closeSpeed: 26,
+    detachAt: 0.1,
+    snapSpeed: 5.6,
+    neckSoftness: 50,
+    neckPull: 11,
+    kick: 6,
+    recoilSpeed: 4,
+    recoilDamping: 1,
+    triggerSag: 6,
+    itemsAt: 0.85,
+    itemsGap: 0.06,
+    itemsFade: 0.22,
+    smallNeckSoftness: 14,
+    smallEdgeFade: 1,
+    smallEdgeReach: 0.5,
+    smallNeck: 0.6,
+    smallNeckWide: 1.2,
+  };
+  /** The bridge forming while the two halves are attached. */
+  const GOO_ATTACH = { w: 28, z: 1 };
+  /** The bridge giving way once it has snapped. */
+  const GOO_LET_GO = { w: 16, z: 1 };
+  /** Share of the opening by which the panel's near edge has crossed the gap. */
+  const GOO_NEAR_EDGE = 0.3;
+  /** Seconds the list takes to fade when the popup starts to close. */
+  const GOO_LIST_OUT = 0.07;
+  /** Grid step, in px, of the traced outline. */
+  const GOO_CELL = 3;
+  /** Options after this place in the queue rise together. */
+  const GOO_LAST_PLACE = 7;
+
+  /**
+   * Returns the signed distance from a point to a rounded box centred on the origin.
+   *
+   * @param {number} px - The point's x relative to the box centre.
+   * @param {number} py - The point's y relative to the box centre.
+   * @param {number} bx - The half width.
+   * @param {number} by - The half height.
+   * @param {number} r - The corner radius.
+   * @return {number} Negative inside, positive outside, in px.
+   */
+  function roundRect(px, py, bx, by, r) {
+    const qx = Math.abs(px) - bx + r;
+    const qy = Math.abs(py) - by + r;
+    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
   }
 
   /**
-   * Selects an item of an initialised tab bar, segmented control or sidebar.
+   * Joins two distance fields with a smooth minimum, which is what melts two drops into one.
    *
-   * @param {HTMLElement} container - The indicator container.
-   * @param {number|HTMLElement} target - The item or its index.
+   * @param {number} a - The first distance.
+   * @param {number} b - The second distance.
+   * @param {number} k - The softness in px: how far apart the two still bridge.
+   * @return {number} The joined distance.
    */
-  function select(container, target) {
-    const api = container && container.__glassIndicator;
-    if (!api) return;
-    api.select(typeof target === 'number' ? api.items[target] : target);
+  function melt(a, b, k) {
+    const h = clamp01(0.5 + (0.5 * (a - b)) / k);
+    return lerp(a, b, h) - k * h * (1 - h);
   }
 
-  active = canRefract();
-  html.classList.toggle('glass-refraction', active);
+  /**
+   * Returns the distance from a point to the melted body: the trigger, and the panel joined
+   * to it by a bridge that gathers into a neck.
+   *
+   * @param {number} x - The point's x.
+   * @param {number} y - The point's y.
+   * @param {Object} g - The geometry from stretchGeometry().
+   * @return {number} Negative inside the glass.
+   */
+  function gooField(x, y, g) {
+    const b = g.body;
+    const s = roundRect(x - b.cx, y - b.cy, b.hx, b.hy, b.r);
+    const p = g.blob;
+    let k = p.k;
+    // A peaked falloff: as the softness drops, the bridge thins into a thread before it breaks.
+    const n = (x - b.cx - p.neck.x) / p.neck.w;
+    k *= Math.exp(0.2 - Math.sqrt(n * n + 0.04));
+    // On a small control the bridge belongs to the side facing the panel, or it raises a ridge.
+    if (p.fade.amount > 0) {
+      const back = smoothstep(-b.hy, -b.hy + 2 * b.hy * Math.max(p.fade.reach, 0.01), (y - b.cy) * Math.sign(p.cy - b.cy));
+      k *= lerp(1, back, p.fade.amount);
+    }
+    return melt(roundRect(x - p.cx, y - p.cy, p.hx, p.hy, p.r), s, Math.max(k, 1e-3));
+  }
 
-  global.LiquidGlass = {
-    version: VERSION,
-    init,
-    select,
-    refract,
-    update,
-    refresh,
-    enable,
-    detach,
-    reevaluate,
-    /** Whether refraction is currently active. */
-    get supported() { return active; },
+  /**
+   * Traces the zero line of a distance field into an SVG path with marching squares.
+   *
+   * @param {function(number, number): number} field - The distance field.
+   * @param {number} x0 - The left of the area to trace.
+   * @param {number} y0 - The top of the area to trace.
+   * @param {number} w - The width of the area.
+   * @param {number} h - The height of the area.
+   * @return {string} Path data relative to (x0, y0), one closed loop per piece of glass.
+   */
+  function traceOutline(field, x0, y0, w, h) {
+    const nx = Math.ceil(w / GOO_CELL);
+    const ny = Math.ceil(h / GOO_CELL);
+    const row = nx + 1;
+    const vals = new Float32Array(row * (ny + 1));
+    for (let j = 0; j <= ny; j++) {
+      for (let i = 0; i <= nx; i++) vals[j * row + i] = field(x0 + i * GOO_CELL, y0 + j * GOO_CELL);
+    }
+    const points = new Map();
+    const links = new Map();
+    // A point where the zero line crosses a grid edge, interpolated between its two samples.
+    const point = (id) => {
+      if (points.has(id)) return id;
+      const v = id >> 1;
+      const i = v % row;
+      const j = (v - i) / row;
+      const a = vals[v];
+      const horizontal = (id & 1) === 0;
+      const b = horizontal ? vals[v + 1] : vals[v + row];
+      const t = a / (a - b);
+      points.set(id, horizontal ? [i + t, j] : [i, j + t]);
+      return id;
+    };
+    const link = (p, q) => {
+      if (!links.has(p)) links.set(p, []);
+      if (!links.has(q)) links.set(q, []);
+      links.get(p).push(q);
+      links.get(q).push(p);
+    };
+    for (let j = 0; j < ny; j++) {
+      for (let i = 0; i < nx; i++) {
+        const v = j * row + i;
+        const tl = vals[v];
+        const tr = vals[v + 1];
+        const br = vals[v + row + 1];
+        const bl = vals[v + row];
+        const c = (tl < 0 ? 8 : 0) | (tr < 0 ? 4 : 0) | (br < 0 ? 2 : 0) | (bl < 0 ? 1 : 0);
+        if (c === 0 || c === 15) continue;
+        const top = () => point(v * 2);
+        const bottom = () => point((v + row) * 2);
+        const left = () => point(v * 2 + 1);
+        const right = () => point((v + 1) * 2 + 1);
+        const centreIn = tl + tr + br + bl < 0;
+        switch (c) {
+          case 1: case 14: link(left(), bottom()); break;
+          case 2: case 13: link(bottom(), right()); break;
+          case 3: case 12: link(left(), right()); break;
+          case 4: case 11: link(top(), right()); break;
+          case 6: case 9: link(top(), bottom()); break;
+          case 7: case 8: link(left(), top()); break;
+          case 5:
+            if (centreIn) { link(left(), top()); link(bottom(), right()); }
+            else { link(top(), right()); link(left(), bottom()); }
+            break;
+          case 10:
+            if (centreIn) { link(top(), right()); link(left(), bottom()); }
+            else { link(left(), top()); link(bottom(), right()); }
+            break;
+          default: break;
+        }
+      }
+    }
+    let d = '';
+    const seen = new Set();
+    links.forEach((_, start) => {
+      if (seen.has(start)) return;
+      let prev = -1;
+      let at = start;
+      let loop = '';
+      while (at !== undefined && !seen.has(at)) {
+        seen.add(at);
+        const [px, py] = points.get(at);
+        loop += (loop ? 'L' : 'M') + (px * GOO_CELL).toFixed(1) + ' ' + (py * GOO_CELL).toFixed(1);
+        const next = links.get(at).find((q) => q !== prev && !seen.has(q));
+        prev = at;
+        at = next;
+      }
+      d += loop + 'Z';
+    });
+    return d;
+  }
+
+  /* ── Liquid popups ── */
+
+  // Ported from Liquid Glass UI's GlassPopup (glass-popup.tsx) and its tuning (engine.ts: MORPH,
+  // MENU). MIT License, Copyright (c) 2026 Bilal Abdullah Gürşen.
+  // https://github.com/bilalgursen/liquid-glass
+  // Three ways out of a control: 'stretch' (Select, Dropdown Menu: the list swells out on a neck),
+  // 'morph' (Popover: the control becomes the surface) and 'grow' (Menu: the control's outline
+  // grows into the menu). The original draws them in WebGL; here a glass element takes the shape.
+
+  /** Tuning of the morphing popup, as in Liquid Glass UI's MORPH (closeSoft on). */
+  const MORPH = {
+    openSpeed: 30,
+    crossSpeed: 16,
+    crossDamping: 0.58,
+    calmSpeed: 12,
+    labelOut: 0.02,
+    contentFade: 0.75,
+    contentBlur: 5.5,
+    cornersFrom: 0.3,
+    weight: 8,
+    kick: 8,
+    swingSpeed: 17.5,
+    swingDamping: 0.6,
+    throw: 80,
+    openDelay: 0.1,
+    drop: 60,
+    dropDelay: 0.2,
+    dropSpeed: 9,
+    closeSpeed: 14,
+    closeFade: 0.12,
+  };
+  /** A morphing surface's content follows each side of the glass, at most this much off its even size. */
+  const MORPH_STRETCH = 1.06;
+  /**
+   * Tuning of the growing popup, as in Liquid Glass UI's MENU: spring periods in seconds and
+   * their bounce, and the points of the way (0 to 1) where the label, content and corners change.
+   */
+  const GROW = {
+    open: 0.94,
+    openBounce: 0.18,
+    close: 0.56,
+    closeBounce: 0.1,
+    reach: 0.43,
+    reachBounce: 0.47,
+    size: 0.33,
+    sizeBounce: 0,
+    reachAcross: 0.54,
+    reachAcrossBounce: 0.28,
+    sizeAcross: 0.58,
+    sizeAcrossBounce: 0.2,
+    roundFrom: 0.55,
+    roundUntil: 0.85,
+    labelFrom: 0.01,
+    labelTo: 0.12,
+    labelBlur: 3,
+    contentFrom: 0.3,
+    contentTo: 0.7,
+    closeFade: 0.12,
+    contentBlur: 8,
+    contentZoom: 0.22,
+    contentZoomFrom: 0.45,
+  };
+  /** A label that comes back letter by letter: each letter's fade, and the gap between letters (s). */
+  const LETTER = { duration: 0.4, gap: 0.01 };
+  /** The content's blur stops here (CSS px) instead of thinning to nothing. */
+  const SOFT_MIN = 0.75;
+
+  /**
+   * Returns spring parameters from a period and a bounce, as Liquid Glass UI writes them.
+   *
+   * @param {number} period - Seconds per oscillation.
+   * @param {number} bounce - 0 for none, up to 0.95.
+   * @return {Object} The angular frequency (w) and damping ratio (z).
+   */
+  function periodic(period, bounce) {
+    return { w: (2 * Math.PI) / Math.max(period, 0.05), z: 1 - Math.min(Math.max(bounce, 0), 0.95) };
+  }
+
+  /**
+   * Returns how much (0 to 1) a box must shrink to lie inside a rounded glass.
+   *
+   * @param {Object} g - The glass: half sizes hx, hy and corner radius r.
+   * @param {number} ox - The box's x offset from the glass's middle.
+   * @param {number} oy - The box's y offset from the glass's middle.
+   * @param {number} w - The box's half width.
+   * @param {number} h - The box's half height.
+   * @return {number} The scale that fits it.
+   */
+  function fitIn(g, ox, oy, w, h) {
+    const r = Math.min(g.r, g.hx, g.hy);
+    const inside = (k) => {
+      const dx = Math.abs(ox * k) + w * k;
+      const dy = Math.abs(oy * k) + h * k;
+      if (dx > g.hx + 0.5 || dy > g.hy + 0.5) return false;
+      const qx = dx - (g.hx - r);
+      const qy = dy - (g.hy - r);
+      return qx <= 0 || qy <= 0 || qx * qx + qy * qy <= (r + 0.5) * (r + 0.5);
+    };
+    if (inside(1)) return 1;
+    let lo = 0.2;
+    let hi = 1;
+    for (let i = 0; i < 12; i++) {
+      const mid = (lo + hi) / 2;
+      if (inside(mid)) lo = mid;
+      else hi = mid;
+    }
+    return lo;
+  }
+
+  let gooUid = 0;
+
+  /**
+   * Builds the elements that draw a melting body: a glass layer masked to the outline, with a
+   * rim along it, and a shadow outside it.
+   *
+   * @param {HTMLElement} host - The element they go into.
+   * @param {string} block - The component's BEM block, which names them.
+   * @return {Object} The goo element, its rim path, and the shadow svg and path.
+   */
+  function createGoo(host, block) {
+    const id = 'glass-goo-' + (++gooUid);
+    const goo = document.createElement('div');
+    goo.className = block + '__goo';
+    goo.setAttribute('aria-hidden', 'true');
+    // The rim: top-left strong and bottom-right softer, like --glass-shadow-rim. The path is
+    // stroked 2px and masked by the glass, so 1px shows inside the edge.
+    goo.innerHTML =
+      '<svg><defs><linearGradient id="' + id + '-rim" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" style="stop-color: rgb(255 255 255 / var(--glass-rim))"/>' +
+        '<stop offset="0.5" style="stop-color: rgb(255 255 255 / calc(var(--glass-rim) * 0.16))"/>' +
+        '<stop offset="1" style="stop-color: rgb(255 255 255 / calc(var(--glass-rim) * 0.65))"/>' +
+      '</linearGradient></defs><path fill="none" stroke="url(#' + id + '-rim)" stroke-width="2"/></svg>';
+    const shadow = document.createElementNS(SVG_NS, 'svg');
+    shadow.setAttribute('class', block + '__goo-shadow');
+    shadow.setAttribute('aria-hidden', 'true');
+    // Only the part of the shadow outside the glass, so it never darkens what shows through.
+    shadow.innerHTML =
+      '<defs><filter id="' + id + '-shadow" x="-50%" y="-50%" width="200%" height="200%">' +
+        '<feGaussianBlur in="SourceAlpha" stdDeviation="16"/><feOffset dy="12" result="blur"/>' +
+        '<feFlood style="flood-color: rgb(var(--glass-shadow-color) / 0.45)"/>' +
+        '<feComposite in2="blur" operator="in"/><feComposite in2="SourceAlpha" operator="out"/>' +
+      '</filter></defs><path filter="url(#' + id + '-shadow)"/>';
+    host.prepend(goo);
+    host.prepend(shadow);
+    return { goo, rim: goo.querySelector('path'), shadow, shade: shadow.querySelector('path') };
+  }
+
+  /**
+   * Traces a distance field and gives its outline to the elements from createGoo(): the glass's
+   * mask, its rim and its shadow.
+   *
+   * @param {Object} goo - The elements from createGoo().
+   * @param {function(number, number): number} field - The distance field, negative inside.
+   * @param {number} x0 - The left of the area to trace.
+   * @param {number} y0 - The top of the area to trace.
+   * @param {number} x1 - The right of the area.
+   * @param {number} y1 - The bottom of the area.
+   */
+  function paintGoo(goo, field, x0, y0, x1, y1) {
+    const d = traceOutline(field, x0, y0, x1 - x0, y1 - y0);
+    const s = goo.goo.style;
+    s.left = x0 + 'px';
+    s.top = y0 + 'px';
+    s.width = x1 - x0 + 'px';
+    s.height = y1 - y0 + 'px';
+    // A mask, not clip-path: Chromium leaves backdrop-filter unclipped by clip-path inside
+    // an ancestor with overflow hidden and rounded corners, which drew the glass's whole box.
+    const mask = 'url("data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (x1 - x0) + ' ' + (y1 - y0) +
+      '" preserveAspectRatio="none"><path d="' + d + '"/></svg>') + '")';
+    s.webkitMaskImage = mask;
+    s.maskImage = mask;
+    goo.rim.setAttribute('d', d);
+    goo.shade.setAttribute('d', d);
+    goo.shadow.style.left = x0 + 'px';
+    goo.shadow.style.top = y0 + 'px';
+    goo.shadow.setAttribute('width', x1 - x0);
+    goo.shadow.setAttribute('height', y1 - y0);
+  }
+
+  /**
+   * Splits a label into letters that can come back one after another, keeping its text for
+   * assistive technology on the control.
+   *
+   * @param {?HTMLElement} label - The label element.
+   * @param {HTMLElement} control - The control it names.
+   * @param {string} block - The component's BEM block.
+   * @return {number} How many letters it has.
+   */
+  function spellOut(label, control, block) {
+    if (!label || label.dataset.glassSpelled) return label ? label.childElementCount : 0;
+    const text = label.textContent;
+    if (!control.hasAttribute('aria-label') && !control.hasAttribute('aria-labelledby')) {
+      control.setAttribute('aria-label', text.trim());
+    }
+    label.setAttribute('aria-hidden', 'true');
+    label.textContent = '';
+    Array.from(text).forEach((char, i) => {
+      const span = document.createElement('span');
+      span.className = block + '__char';
+      span.style.setProperty('--glass-c', i);
+      span.textContent = char;
+      label.append(span);
+    });
+    label.dataset.glassSpelled = '';
+    return text.length;
+  }
+
+  /**
+   * Drives one liquid popup: its springs, the glass that takes its shape, and what lies on it.
+   * The component around it owns the behaviour (keys, focus, ARIA) and calls show and hide.
+   *
+   * @param {Object} cfg - The popup.
+   * @param {HTMLElement} cfg.root - Gets is-open and is-melting.
+   * @param {HTMLElement} cfg.field - The positioned box the trigger and the panel lie in.
+   * @param {HTMLElement} cfg.trigger - The control.
+   * @param {HTMLElement} cfg.panel - The surface.
+   * @param {string} cfg.block - The component's BEM block.
+   * @param {string} cfg.opening - 'stretch', 'morph' or 'grow'.
+   * @param {HTMLElement[]} [cfg.queue] - Stretch: what rises into the list one after another.
+   * @param {string} [cfg.from] - Morph: 'bottom' (default) comes up from below, 'top' down from above.
+   * @param {HTMLElement} [cfg.label] - Morph: the label that comes back letter by letter.
+   * @return {Object} show(byKey), hide(byKey), isOpen() and goal().
+   */
+  function createPopup(cfg) {
+    const { root, field, trigger, panel, block, opening } = cfg;
+    const stretches = opening === 'stretch';
+    const morphs = opening === 'morph';
+    const grows = opening === 'grow';
+    // Which way a morphing surface comes into place: 1 from above, -1 from below.
+    const way = cfg.from === 'top' ? 1 : -1;
+    const queue = cfg.queue || [];
+    queue.forEach((item, i) => item.style.setProperty('--glass-i', i));
+    const letters = morphs ? spellOut(cfg.label, trigger, block) : 0;
+
+    const open = spring(0, { w: 1, z: 1 });
+    const bridge = spring(0, GOO_ATTACH);
+    const recoil = spring(0, { w: 1, z: 1 });
+    const cross = spring(0, { w: 1, z: 1 });
+    const calm = spring(0, { w: 1, z: 1 });
+    const drop = spring(0, { w: 1, z: 1 });
+    const edgeA = spring(0, { w: 1, z: 1 });
+    const sizeA = spring(0, { w: 1, z: 1 });
+    const edgeX = spring(0, { w: 1, z: 1 });
+    const sizeX = spring(0, { w: 1, z: 1 });
+    const shapeSprings = [edgeA, sizeA, edgeX, sizeX];
+    const state = { goal: 0, reveal: 0, out: 0, pushed: false, snapped: false, joined: false, wasJoined: false, waited: 0 };
+    let rec = [];
+    let recT = 0;
+    let rewind = null;
+    let frame = 0;
+    let goo = null;
+    let panelBox = null;
+    let spellTimer = 0;
+
+    const lastPlace = Math.max(0, queue.length - 1);
+    const revealEnd = Math.min(lastPlace, GOO_LAST_PLACE) * GOOEY.itemsGap + Math.max(GOOEY.itemsFade, 0.01);
+    const isOpen = () => root.classList.contains('is-open');
+    const melting = () => liquidMotion() && !blockers.some((m) => m.matches);
+
+    /** Writes the list's reveal and fade. */
+    function writeItems() {
+      panel.style.setProperty('--glass-items', state.reveal.toFixed(3));
+      panel.style.setProperty('--glass-out', state.out.toFixed(3));
+    }
+
+    /**
+     * Advances what lies on the surface. Stretching, the items rise one after another once the
+     * panel is far enough open; morphing or growing, the whole content comes into focus with the
+     * glass. Closing, it fades ahead of the glass.
+     *
+     * @param {number} dt - The elapsed time in seconds.
+     * @param {number} [fixed] - Stretch, while rewinding: the reveal of the recorded frame.
+     * @return {boolean} Whether the items are still changing.
+     */
+    function stepItems(dt, fixed) {
+      if (grows || morphs) {
+        const follows = grows
+          ? smoothstep(GROW.contentFrom, GROW.contentTo, clamp01(open.x))
+          : smoothstep(0, MORPH.contentFade, clamp01(calm.x));
+        const fade = grows ? GROW.closeFade : MORPH.closeFade;
+        state.out = state.goal ? follows : Math.min(follows, Math.max(0, state.out - dt / fade));
+        state.reveal = state.out > 0 ? 99 : 0;
+        writeItems();
+        return false;
+      }
+      if (fixed !== undefined) {
+        state.reveal = fixed;
+        state.out = Math.max(0, state.out - dt / GOO_LIST_OUT);
+      } else if (state.goal) {
+        state.out = 1;
+        if (open.x > GOOEY.itemsAt) state.reveal = Math.min(state.reveal + dt, 99);
+      } else {
+        state.out = Math.max(0, state.out - dt / GOO_LIST_OUT);
+        if (!state.out) state.reveal = 0;
+      }
+      writeItems();
+      return state.goal ? state.reveal < revealEnd : state.out > 0;
+    }
+
+    /**
+     * Stretch: measures the trigger and the list and returns the melted body.
+     *
+     * @return {Object} The body (trigger glass) and blob (panel glass) in field coordinates.
+     */
+    function stretchGeometry() {
+      const a = { x: trigger.offsetLeft, y: trigger.offsetTop, w: trigger.offsetWidth, h: trigger.offsetHeight };
+      // The panel by its box (a centred panel is placed with translate, which offsets ignore);
+      // while melting it carries no scale or transition, so the box is its resting one.
+      const f = field.getBoundingClientRect();
+      const p = panel.getBoundingClientRect();
+      const c = { x: p.left - f.left, y: p.top - f.top, w: p.width, h: p.height };
+      const dir = c.y < a.y ? -1 : 1;
+      const b = Math.min(Math.max(bridge.x, 0), 1.1);
+      // The jolt in steps of 1/128: its long, slow tail would otherwise redraw every frame.
+      const rc = Math.round(recoil.x * 128) / 128;
+      const hold = b * smoothstep(0, 0.6, clamp01(open.x));
+      const triggerRadius = parseFloat(getComputedStyle(trigger).borderTopLeftRadius) || 0;
+      const panelRadius = parseFloat(getComputedStyle(panel).borderTopLeftRadius) || 0;
+      // The trigger sags towards the panel while they hold on.
+      const body = {
+        cx: a.x + a.w / 2,
+        cy: a.y + a.h / 2 + dir * GOOEY.triggerSag * hold,
+        hx: a.w / 2 - 1.5 * hold + 3.2 * rc,
+        hy: a.h / 2 + hold - 2 * rc,
+      };
+      body.r = Math.min(triggerRadius, body.hx, body.hy);
+      const y = Math.min(Math.max(open.x, -0.04), 1.08);
+      const t = clamp01(y);
+      const edge = dir < 0 ? a.y : a.y + a.h;
+      const panelNear = dir < 0 ? c.y + c.h : c.y;
+      const panelFar = dir < 0 ? c.y : c.y + c.h;
+      // The panel starts inside the trigger. Its near edge crosses the gap first and leans
+      // back towards the trigger while the bridge holds.
+      const near = lerp(edge - dir * 6, panelNear - dir * GOOEY.neckPull * b, smoothstep(0, GOO_NEAR_EDGE, t));
+      const far = lerp(edge - dir, panelFar, y);
+      const hx = lerp(a.w * 0.3, c.w / 2, y) * (1 - 0.012 * rc);
+      const hy = Math.max(Math.abs(far - near) / 2, 0.5);
+      // 1 for an icon or a short label (up to twice as wide as tall), 0 from 2.4 times.
+      const small = 1 - smoothstep(2, 2.4, a.w / a.h);
+      const k = Math.max(lerp(GOOEY.neckSoftness, GOOEY.smallNeckSoftness, small) * b * smoothstep(0, 90, dir * (far - edge)), 0.05);
+      // Two facing edges stay bridged while the softness is over twice the gap between them.
+      state.joined = k > 2 * Math.max(dir * (near - (body.cy + dir * body.hy)), 0);
+      return {
+        body,
+        blob: {
+          cx: lerp(body.cx, c.x + c.w / 2, t),
+          cy: (near + far) / 2,
+          hx,
+          hy,
+          // Still attached, the panel is rounder: surface tension lets go as the neck does.
+          r: Math.min(lerp(panelRadius, panelRadius * 1.8, b), hx, hy),
+          k,
+          // The bridge spans the whole trigger at first and gathers into a neck at its middle.
+          neck: { x: 0, w: Math.max(a.w * lerp(0.2, 0.6, clamp01(b)), small * a.h * lerp(GOOEY.smallNeck, GOOEY.smallNeckWide, clamp01(b))) },
+          fade: { amount: clamp01(GOOEY.smallEdgeFade) * small, reach: GOOEY.smallEdgeReach },
+        },
+      };
+    }
+
+    /**
+     * Morph and grow: the trigger's box now, and the panel's resting box (measured once per
+     * opening, with nothing of the motion on it), in field coordinates.
+     *
+     * @return {Object} The boxes a (trigger) and c (panel), and the panel's corner radius.
+     */
+    function boxes() {
+      const f = field.getBoundingClientRect();
+      if (!panelBox) {
+        panel.style.removeProperty('transform');
+        panel.style.removeProperty('clip-path');
+        const c = panel.getBoundingClientRect();
+        panelBox = {
+          x: c.left - f.left,
+          y: c.top - f.top,
+          w: c.width,
+          h: c.height,
+          r: parseFloat(getComputedStyle(panel).borderTopLeftRadius) || 0,
+        };
+      }
+      const t = trigger.getBoundingClientRect();
+      return { a: { x: t.left - f.left, y: t.top - f.top, w: t.width, h: t.height }, c: panelBox };
+    }
+
+    /**
+     * Morph: the control becomes the surface. The side with further to go leads on `open`, the
+     * other follows on `cross`; corners, frost and focus follow on `calm`; the surface rises
+     * into place on `drop`, and the control is thrown by `recoil`.
+     *
+     * @return {Object} The glass (cx, cy, hx, hy, r), the boxes, and the control's sway.
+     */
+    function morphGeometry() {
+      const { a, c } = boxes();
+      const thrown = Math.round(recoil.x * 128) / 128;
+      const body = { cx: a.x + a.w / 2, cy: a.y + a.h / 2 + way * MORPH.throw * thrown, hx: a.w / 2, hy: a.h / 2 };
+      const tall = Math.abs(c.h - a.h) >= Math.abs(c.w - a.w);
+      const lead = open.x;
+      const follow = cross.x;
+      const hx = Math.max(lerp(body.hx, c.w / 2, tall ? follow : lead), 1);
+      const hy = Math.max(lerp(body.hy, c.h / 2, tall ? lead : follow), 1);
+      const cx = lerp(body.cx, c.x + c.w / 2, tall ? follow : lead);
+      // As it grows it is carried MORPH.drop px off its place, and comes into it on its own spring.
+      const cy = lerp(body.cy, c.y + c.h / 2, tall ? lead : follow) - way * MORPH.drop * (clamp01(lead) - Math.min(drop.x, clamp01(lead)));
+      // Round all the way while it grows; the surface's own corners as it settles.
+      const r = Math.min(lerp(Math.min(hx, hy), c.r, smoothstep(MORPH.cornersFrom, 1, clamp01(calm.x))), hx, hy);
+      return { cx, cy, hx, hy, r, a, c, sway: body.cy - (a.y + a.h / 2), label: 1 - smoothstep(0, MORPH.labelOut, clamp01(open.x)) };
+    }
+
+    /**
+     * Grow: one shape. The control's outline grows into the panel's box, thrown towards the
+     * side the panel lies on: along the way the edge that leads and the size run on springs of
+     * their own, and the same across it.
+     *
+     * @return {Object} The glass (cx, cy, hx, hy, r), the boxes, the axis and its direction.
+     */
+    function growGeometry() {
+      const { a, c } = boxes();
+      const body = { cx: a.x + a.w / 2, cy: a.y + a.h / 2, hx: a.w / 2, hy: a.h / 2 };
+      const ccx = c.x + c.w / 2;
+      const ccy = c.y + c.h / 2;
+      const apartY = c.y >= a.y + a.h - 0.5 || c.y + c.h <= a.y + 0.5;
+      const apartX = c.x >= a.x + a.w - 0.5 || c.x + c.w <= a.x + 0.5;
+      const offX = Math.abs(ccx - body.cx) / Math.max(c.w, 1);
+      const offY = Math.abs(ccy - body.cy) / Math.max(c.h, 1);
+      const alongY = apartY === apartX ? offY >= offX : apartY;
+      // One axis: the edge on the panel's side goes by `e` and the size by `s`, so the edge on
+      // the control's side is carried along, then comes back.
+      const axis = (c0, h0, c1, h1, e, s) => {
+        const dh = h1 - h0;
+        const w = clamp01(Math.abs(c1 - c0) / Math.max(Math.abs(dh), 1));
+        const q = lerp(e, s, w);
+        return { half: Math.max(h0 + dh * q, 0.5), mid: c0 + (c1 - c0) * e + w * Math.sign(c1 - c0) * dh * (e - q) };
+      };
+      const X = axis(body.cx, body.hx, ccx, c.w / 2, alongY ? edgeX.x : edgeA.x, alongY ? sizeX.x : sizeA.x);
+      const Y = axis(body.cy, body.hy, ccy, c.h / 2, alongY ? edgeA.x : edgeX.x, alongY ? sizeA.x : sizeX.x);
+      const hx = X.half;
+      const hy = Y.half;
+      // Corners: a pill on the way, the panel's own once it is there.
+      const half = Math.min(hx, hy);
+      const far = clamp01(open.x);
+      const own = lerp(Math.min(body.hx, body.hy), Math.min(c.r, half), far);
+      const r = Math.min(half, lerp(own, half, 1 - smoothstep(GROW.roundFrom, GROW.roundUntil, far)));
+      const dir = Math.sign(alongY ? ccy - body.cy : ccx - body.cx) || 1;
+      const away = smoothstep(GROW.labelFrom, GROW.labelTo, far);
+      return { cx: X.mid, cy: Y.mid, hx, hy, r, a, c, alongY, dir, label: 1 - away, blur: GROW.labelBlur * away };
+    }
+
+    /**
+     * Writes the content's ride on the glass: moved, scaled, cut to the glass and softened.
+     *
+     * @param {number} x - Horizontal offset in px.
+     * @param {number} y - Vertical offset in px.
+     * @param {number} kx - Horizontal scale.
+     * @param {number} ky - Vertical scale.
+     * @param {?string} clip - The clip-path, or null for none.
+     * @param {number} soft - The blur in px.
+     */
+    function ride(x, y, kx, ky, clip, soft) {
+      const s = panel.style;
+      s.transform = 'translate(' + x.toFixed(2) + 'px, ' + y.toFixed(2) + 'px) scale(' + kx.toFixed(4) + ', ' + ky.toFixed(4) + ')';
+      if (clip) s.clipPath = clip;
+      else s.removeProperty('clip-path');
+      if (soft >= SOFT_MIN) s.filter = 'blur(' + soft.toFixed(2) + 'px)';
+      else s.removeProperty('filter');
+    }
+
+    /** Clears everything the motion wrote on the panel and the trigger. */
+    function unride() {
+      ['transform', 'clip-path', 'filter', '--glass-items', '--glass-out'].forEach((p) => panel.style.removeProperty(p));
+      ['--glass-label', '--glass-label-blur', '--glass-sway-y'].forEach((p) => trigger.style.removeProperty(p));
+    }
+
+    /** Draws the current frame: the glass's shape and what lies on it. */
+    function draw() {
+      if (stretches) {
+        const geo = stretchGeometry();
+        if (!goo) goo = createGoo(field, block);
+        const { body, blob } = geo;
+        const pad = blob.k / 4 + GOO_CELL * 2;
+        const x0 = Math.floor(Math.min(body.cx - body.hx, blob.cx - blob.hx) - pad);
+        const y0 = Math.floor(Math.min(body.cy - body.hy, blob.cy - blob.hy) - pad);
+        const x1 = Math.ceil(Math.max(body.cx + body.hx, blob.cx + blob.hx) + pad);
+        const y1 = Math.ceil(Math.max(body.cy + body.hy, blob.cy + blob.hy) + pad);
+        paintGoo(goo, (x, y) => gooField(x, y, geo), x0, y0, x1, y1);
+        return;
+      }
+      // Morph and grow: one rounded shape, so a rounded glass element draws it whole.
+      const g = morphs ? morphGeometry() : growGeometry();
+      if (!goo) {
+        goo = { goo: document.createElement('div') };
+        goo.goo.className = block + '__goo';
+        goo.goo.setAttribute('aria-hidden', 'true');
+        field.prepend(goo.goo);
+      }
+      const s = goo.goo.style;
+      s.left = (g.cx - g.hx).toFixed(2) + 'px';
+      s.top = (g.cy - g.hy).toFixed(2) + 'px';
+      s.width = (2 * g.hx).toFixed(2) + 'px';
+      s.height = (2 * g.hy).toFixed(2) + 'px';
+      s.borderRadius = g.r.toFixed(2) + 'px';
+      trigger.style.setProperty('--glass-label', g.label.toFixed(3));
+      const c = g.c;
+      if (morphs) {
+        trigger.style.setProperty('--glass-sway-y', g.sway.toFixed(2) + 'px');
+        // The content is as large as the glass is far along, side by side within MORPH_STRETCH,
+        // shrunk a little more while the glass is still round, and cut to it.
+        const fx = g.hx / (c.w / 2);
+        const fy = g.hy / (c.h / 2);
+        const even = Math.sqrt(fx * fy);
+        const zx = Math.min(Math.max(even * Math.min(Math.max(fx / even, 1 / MORPH_STRETCH), MORPH_STRETCH), 0.1), 1.5);
+        const zy = Math.min(Math.max(even * Math.min(Math.max(fy / even, 1 / MORPH_STRETCH), MORPH_STRETCH), 0.1), 1.5);
+        const fit = fitIn(g, 0, 0, (c.w / 2) * zx, (c.h / 2) * zy);
+        const kx = zx * fit;
+        const ky = zy * fit;
+        const ix = c.w / 2 - g.hx / kx;
+        const iy = c.h / 2 - g.hy / ky;
+        const clip = 'inset(' + iy.toFixed(1) + 'px ' + ix.toFixed(1) + 'px round ' + (g.r / kx).toFixed(1) + 'px / ' + (g.r / ky).toFixed(1) + 'px)';
+        ride(g.cx - (c.x + c.w / 2), g.cy - (c.y + c.h / 2), kx, ky, clip, MORPH.contentBlur * (1 - smoothstep(0, 1, clamp01(calm.x))));
+      } else {
+        trigger.style.setProperty('--glass-label-blur', g.blur.toFixed(2) + 'px');
+        // The content lies under the glass a little larger than it is, from the edge by the
+        // control, and settles to its size; it is cut to the glass while the glass is smaller.
+        const far = clamp01((clamp01(open.x) - GROW.contentZoomFrom) / (1 - GROW.contentZoomFrom));
+        const z = state.out > 0 ? 1 + GROW.contentZoom * Math.pow(1 - far, 1.5) : 1;
+        const rx = g.alongY ? 0 : (g.dir * (z - 1) * c.w) / 2;
+        const ry = g.alongY ? (g.dir * (z - 1) * c.h) / 2 : 0;
+        const lx = c.x + c.w / 2;
+        const ly = c.y + c.h / 2;
+        const inset = [
+          c.h / 2 + (g.cy - g.hy - ry - ly) / z,
+          c.w / 2 - (g.cx + g.hx - rx - lx) / z,
+          c.h / 2 - (g.cy + g.hy - ry - ly) / z,
+          c.w / 2 + (g.cx - g.hx - rx - lx) / z,
+        ];
+        const cut = state.out > 0 && inset.some((v) => v > 0.5);
+        const clip = cut ? 'inset(' + inset.map((v) => v.toFixed(1) + 'px').join(' ') + ' round ' + (g.r / z).toFixed(1) + 'px)' : null;
+        const soft = state.out > 0 && state.out < 1 ? GROW.contentBlur * (1 - state.out) : 0;
+        ride(rx, ry, z, z, clip, soft);
+      }
+    }
+
+    /**
+     * Advances the popup by one frame.
+     *
+     * @param {number} dt - The elapsed time in seconds.
+     * @return {boolean} Whether anything still moves.
+     */
+    function advance(dt) {
+      const goal = state.goal;
+      if (grows) {
+        // One spring, both ways: turned round half way, it carries on from where it is.
+        const pace = goal ? periodic(GROW.open, GROW.openBounce) : periodic(GROW.close, GROW.closeBounce);
+        const own = (period, bounce) => (goal ? periodic(period, bounce) : pace);
+        aim(open, goal, pace);
+        aim(edgeA, goal, own(GROW.reach, GROW.reachBounce));
+        aim(sizeA, goal, own(GROW.size, GROW.sizeBounce));
+        aim(edgeX, goal, own(GROW.reachAcross, GROW.reachAcrossBounce));
+        aim(sizeX, goal, own(GROW.sizeAcross, GROW.sizeAcrossBounce));
+        [open].concat(shapeSprings).forEach((s) => stepSpring(s, dt));
+        stepItems(dt);
+        if (!goal && open.x <= 0.012 && Math.abs(open.v) <= 0.15) {
+          [open].concat(shapeSprings).forEach((s) => { s.x = s.v = 0; });
+          return false;
+        }
+        return !(goal && [open].concat(shapeSprings).every(settled));
+      }
+      if (morphs) {
+        // The control becomes the surface; closing, it goes back in on one spring, slowing as it lands.
+        const back = { w: MORPH.closeSpeed, z: 1 };
+        const heavy = Math.max(MORPH.weight, 0.1);
+        if (goal && !state.pushed) {
+          state.pushed = true;
+          // Reopened on its way back in: it carries on from where it is, with no throw or wait.
+          if (open.x > 0.02) state.waited = Math.max(MORPH.openDelay, MORPH.dropDelay);
+          else {
+            state.waited = 0;
+            recoil.v += MORPH.kick / heavy;
+          }
+        }
+        if (!goal) state.pushed = false;
+        // The surface waits for the throw, then opens out of the control.
+        const held = goal === 1 && state.waited < MORPH.openDelay;
+        if (goal) state.waited += dt;
+        if (!held) {
+          aim(open, goal, goal ? { w: MORPH.openSpeed, z: 1 } : back);
+          aim(cross, goal, goal ? { w: MORPH.crossSpeed, z: MORPH.crossDamping } : back);
+          aim(calm, goal, goal ? { w: MORPH.calmSpeed, z: 1 } : back);
+          [open, cross, calm].forEach((s) => stepSpring(s, dt));
+        }
+        const falls = goal === 1 && state.waited >= MORPH.dropDelay;
+        if (!(goal === 1 && !falls)) {
+          aim(drop, falls ? 1 : goal, goal ? { w: MORPH.dropSpeed, z: 1 } : back);
+          stepSpring(drop, dt);
+        }
+        aim(recoil, 0, goal ? { w: MORPH.swingSpeed / Math.sqrt(heavy), z: MORPH.swingDamping } : back);
+        stepSpring(recoil, dt);
+        if (Math.abs(recoil.x) < 0.006 && Math.abs(recoil.v) < 0.02) recoil.x = recoil.v = 0;
+        stepItems(dt);
+        if (!goal && Math.max(open.x, cross.x, calm.x) < 0.004) {
+          [open, cross, calm, drop, recoil].forEach((s) => { s.x = s.v = 0; });
+          return false;
+        }
+        return !(goal && !held && [open, cross, calm, drop].every(settled) && recoil.x === 0);
+      }
+      // Stretch.
+      if (goal && rewind !== null) {
+        // Reopened on the way back: the opening carries on from this very frame.
+        const at = rewind;
+        rec = rec.filter((f) => f.t <= at);
+        recT = at;
+        rewind = null;
+        open.v = bridge.v = recoil.v = 0;
+        state.pushed = open.x > 0.02;
+      }
+      if (!goal && rewind === null && rec.length > 1 && open.x > 0.004) {
+        // Closing is the opening played backwards; skip the settled tail, where nothing
+        // visible is left to undo.
+        let i = rec.length - 1;
+        const rested = (f) => f.open >= 0.995 && f.bridge <= 0.02 && f.reveal >= revealEnd;
+        while (i > 0 && rested(rec[i])) i--;
+        rewind = rec[Math.min(i + 1, rec.length - 1)].t;
+      }
+      if (rewind !== null) {
+        rewind -= dt * (GOOEY.closeSpeed / GOOEY.openSpeed);
+        if (rewind <= 0) {
+          rewind = null;
+          rec = [];
+          open.x = open.v = bridge.x = bridge.v = recoil.x = recoil.v = 0;
+          state.pushed = state.snapped = state.wasJoined = false;
+          return false;
+        }
+        let j = rec.length - 2;
+        while (j > 0 && rec[j].t > rewind) j--;
+        const f0 = rec[j];
+        const f1 = rec[j + 1];
+        const u = clamp01((rewind - f0.t) / Math.max(f1.t - f0.t, 1e-4));
+        open.x = lerp(f0.open, f1.open, u);
+        bridge.x = lerp(f0.bridge, f1.bridge, u);
+        recoil.x = lerp(f0.rc, f1.rc, u);
+        open.v = bridge.v = recoil.v = 0;
+        state.snapped = f0.snapped;
+        state.wasJoined = state.joined;
+        stepItems(dt, lerp(f0.reveal, f1.reveal, u));
+        return true;
+      }
+      const weight = Math.max(GOOEY.weight, 0.1);
+      const kick = GOOEY.kick / weight;
+      aim(open, goal, goal ? { w: GOOEY.openSpeed, z: GOOEY.openDamping } : { w: GOOEY.closeSpeed, z: 0.7 });
+      stepSpring(open, dt);
+      const attached = goal ? open.x < GOOEY.detachAt : true;
+      aim(bridge, attached ? 1 : 0, attached || !goal ? GOO_ATTACH : state.snapped ? GOO_LET_GO : { w: GOOEY.snapSpeed, z: 1 });
+      stepSpring(bridge, dt);
+      // Jolts: the panel pushing out, the neck snapping, the panel bumping back in.
+      if (goal && !state.pushed && open.x > 0.02) {
+        state.pushed = true;
+        recoil.v += kick * 0.5;
+      }
+      if (!goal) state.pushed = state.snapped = false;
+      if (state.wasJoined && !state.joined && goal && !state.snapped) {
+        state.snapped = true;
+        recoil.v += kick;
+      }
+      if (!state.wasJoined && state.joined && !goal) recoil.v += kick * 0.5;
+      state.wasJoined = state.joined;
+      aim(recoil, 0, { w: GOOEY.recoilSpeed / Math.sqrt(weight), z: Math.min(GOOEY.recoilDamping, 0.999) });
+      stepSpring(recoil, dt);
+      const items = stepItems(dt);
+      if (goal) {
+        recT += dt;
+        if (rec.length < 1500) rec.push({ t: recT, open: open.x, bridge: bridge.x, rc: recoil.x, reveal: state.reveal, snapped: state.snapped });
+        // At rest once the panel is open, the neck gone, the list in, and the jolt moving the
+        // glass by under a third of a pixel; its long tail is not worth drawing.
+        return !(Math.abs(open.x - 1) < 0.005 && Math.abs(open.v) < 0.02 && bridge.x < 0.01 && Math.abs(recoil.x) < 0.1 && !items);
+      }
+      return open.x >= 0.004;
+    }
+
+    /** Runs the popup on animation frames until it rests open or has closed. */
+    function run() {
+      if (frame) return;
+      let last = performance.now();
+      const tick = (now) => {
+        const dt = Math.min((now - last) / 1000, 1 / 30);
+        last = now;
+        if (advance(dt)) {
+          draw();
+          frame = global.requestAnimationFrame(tick);
+          return;
+        }
+        frame = 0;
+        if (state.goal) {
+          // Open and still: the trigger and the panel take their own glass back.
+          recoil.x = recoil.v = 0;
+          root.classList.remove('is-melting');
+          unride();
+          writeItems();
+        } else {
+          finish(true);
+        }
+      };
+      frame = global.requestAnimationFrame(tick);
+    }
+
+    /**
+     * Leaves the closed state behind once the panel is back inside the trigger.
+     *
+     * @param {boolean} moved - Closed by the motion: a morphing label comes back letter by letter.
+     */
+    function finish(moved) {
+      root.classList.remove('is-open', 'is-melting', 'is-leaving');
+      state.reveal = 0;
+      state.out = 0;
+      panelBox = null;
+      unride();
+      if (morphs && moved && letters) {
+        root.classList.add('is-spelling');
+        global.clearTimeout(spellTimer);
+        spellTimer = global.setTimeout(() => root.classList.remove('is-spelling'), (LETTER.duration + letters * LETTER.gap) * 1000 + 50);
+      }
+    }
+
+    /**
+     * Puts the popup where a motion would end, at once: what a key does, as in GlassPopup.
+     *
+     * @param {number} goal - 1 for open, 0 for closed.
+     */
+    function snap(goal) {
+      if (frame) global.cancelAnimationFrame(frame);
+      frame = 0;
+      [open, cross, calm, drop].forEach((s) => { s.x = goal; s.v = 0; });
+      shapeSprings.forEach((s) => { s.x = goal; s.v = 0; });
+      bridge.x = bridge.v = recoil.x = recoil.v = 0;
+      rec = [];
+      rewind = null;
+      state.pushed = state.snapped = state.wasJoined = false;
+      if (goal) {
+        state.reveal = 99;
+        state.out = 1;
+        root.classList.add('is-open');
+        root.classList.remove('is-melting');
+        unride();
+        writeItems();
+      } else {
+        finish(false);
+      }
+    }
+
+    /**
+     * Opens the popup.
+     *
+     * @param {boolean} [byKey] - Opened from the keyboard: no motion, as in GlassPopup.
+     */
+    function show(byKey) {
+      if (isOpen() && state.goal) return;
+      state.goal = 1;
+      global.clearTimeout(spellTimer);
+      root.classList.remove('is-spelling', 'is-leaving');
+      if (melting() && !byKey) {
+        if (!isOpen()) {
+          // From closed: the panel starts hidden inside the trigger.
+          rec = [];
+          recT = 0;
+          state.reveal = 0;
+          state.out = stretches ? 1 : 0;
+          writeItems();
+        }
+        root.classList.add('is-open', 'is-melting');
+        panelBox = null;
+        draw();
+        run();
+      } else {
+        snap(1);
+      }
+    }
+
+    /**
+     * Closes the popup.
+     *
+     * @param {boolean} [byKey] - Closed from the keyboard: no motion, as in GlassPopup.
+     */
+    function hide(byKey) {
+      if (!isOpen()) return;
+      state.goal = 0;
+      const out = stretches ? open.x > 0.004 : Math.max(open.x, cross.x, calm.x, edgeA.x) > 0.004;
+      if (melting() && !byKey && out) {
+        // On its way back in, the panel lets presses through to the trigger, which reopens it.
+        root.classList.add('is-melting', 'is-leaving');
+        draw();
+        run();
+      } else {
+        snap(0);
+      }
+    }
+
+    return { show, hide, isOpen, goal: () => state.goal };
+  }
+
+  /**
+   * Places a panel on the side of its trigger with room for it, with the block's --up modifier.
+   *
+   * @param {HTMLElement} root - The component.
+   * @param {HTMLElement} field - The box the trigger and the panel lie in.
+   * @param {HTMLElement} panel - The panel.
+   * @param {string} block - The component's BEM block.
+   */
+  function placePanel(root, field, panel, block) {
+    const r = field.getBoundingClientRect();
+    const below = global.innerHeight - r.bottom;
+    root.classList.toggle(block + '--up', below < panel.offsetHeight + 24 && r.top > below);
+  }
+
+  /**
+   * Closes a popup when a press lands outside it or focus leaves it.
+   *
+   * @param {HTMLElement} root - The component.
+   * @param {Object} popup - The popup from createPopup().
+   * @param {function(): void} close - Closes it.
+   */
+  function dismissOutside(root, popup, close) {
+    document.addEventListener('pointerdown', (e) => {
+      if (popup.isOpen() && popup.goal() && !root.contains(e.target)) close();
+    });
+    root.addEventListener('focusout', (e) => {
+      if (popup.isOpen() && popup.goal() && e.relatedTarget && !root.contains(e.relatedTarget)) close();
+    });
+  }
+
+  /**
+   * Builds typeahead over a list of items: letters typed within half a second build one search.
+   *
+   * @return {function(string, HTMLElement[]): ?HTMLElement} Takes a key and the items, returns the match.
+   */
+  function typeahead() {
+    let typed = '';
+    let at = 0;
+    return (key, pool) => {
+      const now = performance.now();
+      typed = (now - at < 500 ? typed : '') + key.toLowerCase();
+      at = now;
+      return pool.find((o) => o.textContent.trim().toLowerCase().startsWith(typed)) || null;
+    };
+  }
+
+  Object.assign(C, { GOO_CELL, roundRect, melt, traceOutline, createGoo, paintGoo, spellOut, createPopup, placePanel, dismissOutside, typeahead });
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Select: a listbox whose list stretches out of its button.
+ *
+ * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, popup.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { createPopup, placePanel, dismissOutside, typeahead } = C;
+
+  /* ── Select ── */
+
+  /**
+   * Turns a .glass-select into a listbox whose list stretches out of its button as one body
+   * of liquid glass and closes by the same motion played backwards.
+   *
+   * @param {HTMLElement} el - The .glass-select.
+   */
+  function initSelect(el) {
+    if (el.__glassPopup) return;
+    const field = el.querySelector('.glass-select__field');
+    const trigger = el.querySelector('.glass-select__trigger');
+    const list = el.querySelector('.glass-select__list');
+    if (!field || !trigger || !list) return;
+    const valueEl = el.querySelector('.glass-select__value');
+    const input = el.querySelector('input[type="hidden"]');
+    const options = [...list.querySelectorAll('[role="option"]')];
+    options.forEach((o) => { o.tabIndex = -1; });
+    const enabled = () => options.filter((o) => o.getAttribute('aria-disabled') !== 'true');
+    const popup = createPopup({ root: el, field, trigger, panel: list, block: 'glass-select', opening: 'stretch', queue: options });
+    el.__glassPopup = popup;
+    const isOpen = () => popup.isOpen() && popup.goal();
+
+    /**
+     * Moves the active option, and focus, to an option.
+     *
+     * @param {?HTMLElement} option - The option to activate.
+     */
+    function activate(option) {
+      if (!option) return;
+      options.forEach((o) => o.classList.toggle('is-active', o === option));
+      option.focus({ preventScroll: true });
+      option.scrollIntoView({ block: 'nearest' });
+    }
+
+    /**
+     * Opens the list towards the side with room for it.
+     *
+     * @param {boolean} [focusSelected] - Whether to move focus into the list.
+     * @param {boolean} [byKey] - Opened from the keyboard: no motion.
+     */
+    function openList(focusSelected, byKey) {
+      if (!isOpen()) {
+        placePanel(el, field, list, 'glass-select');
+        trigger.setAttribute('aria-expanded', 'true');
+        popup.show(byKey);
+      }
+      if (focusSelected) {
+        const chosen = options.find((o) => o.getAttribute('aria-selected') === 'true' && o.getAttribute('aria-disabled') !== 'true');
+        activate(options.find((o) => o.classList.contains('is-active')) || chosen || enabled()[0]);
+      }
+    }
+
+    /**
+     * Closes the list.
+     *
+     * @param {boolean} [refocus] - Whether to give focus back to the trigger.
+     * @param {boolean} [byKey] - Closed from the keyboard: no motion.
+     */
+    function closeList(refocus, byKey) {
+      if (!popup.isOpen()) return;
+      trigger.setAttribute('aria-expanded', 'false');
+      options.forEach((o) => o.classList.remove('is-active'));
+      if (refocus) trigger.focus();
+      popup.hide(byKey);
+    }
+
+    /**
+     * Chooses an option: marks it selected, shows its text, fills the hidden input, closes.
+     *
+     * @param {HTMLElement} option - The option to choose.
+     * @param {boolean} [byKey] - Chosen from the keyboard.
+     */
+    function choose(option, byKey) {
+      if (!option || option.getAttribute('aria-disabled') === 'true') return;
+      options.forEach((o) => o.setAttribute('aria-selected', String(o === option)));
+      if (valueEl) {
+        valueEl.textContent = option.textContent.trim();
+        valueEl.removeAttribute('data-placeholder');
+      }
+      const value = option.dataset.value != null ? option.dataset.value : option.textContent.trim();
+      if (input) input.value = value;
+      closeList(true, byKey);
+      el.dispatchEvent(new CustomEvent('glass:change', { bubbles: true, detail: { value, item: option } }));
+    }
+
+    const initial = options.find((o) => o.getAttribute('aria-selected') === 'true');
+    if (initial && valueEl) {
+      valueEl.textContent = initial.textContent.trim();
+      valueEl.removeAttribute('data-placeholder');
+    }
+
+    trigger.addEventListener('click', (e) => {
+      // A click with no pointer behind it (detail 0) came from Enter or Space.
+      const byKey = e.detail === 0;
+      if (isOpen()) closeList(false, byKey);
+      else openList(byKey, byKey);
+    });
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        openList(true, true);
+      } else if (e.key === 'Escape' && isOpen()) {
+        e.preventDefault();
+        closeList(false, true);
+      }
+    });
+    list.addEventListener('click', (e) => {
+      const option = e.target.closest && e.target.closest('[role="option"]');
+      if (option && options.includes(option)) choose(option);
+    });
+    list.addEventListener('pointermove', (e) => {
+      const option = e.target.closest && e.target.closest('[role="option"]');
+      if (option && option.getAttribute('aria-disabled') !== 'true' && !option.classList.contains('is-active')) activate(option);
+    });
+    const find = typeahead();
+    list.addEventListener('keydown', (e) => {
+      const pool = enabled();
+      const index = pool.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') activate(pool[Math.min(index + 1, pool.length - 1)]);
+      else if (e.key === 'ArrowUp') activate(pool[Math.max(index - 1, 0)]);
+      else if (e.key === 'Home') activate(pool[0]);
+      else if (e.key === 'End') activate(pool[pool.length - 1]);
+      else if (e.key === 'Enter' || e.key === ' ') choose(document.activeElement, true);
+      else if (e.key === 'Escape') closeList(true, true);
+      else if (e.key === 'Tab') {
+        closeList(false);
+        return;
+      } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) activate(find(e.key, pool));
+      else return;
+      e.preventDefault();
+    });
+    dismissOutside(el, popup, () => closeList(false));
+  }
+
+  C.register('.glass-select', initSelect);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Menus: the dropdown that stretches out and the menu that grows.
+ *
+ * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, popup.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { createPopup, placePanel, dismissOutside, typeahead } = C;
+
+  /* ── Menus ── */
+
+  /** The rows of a menu. */
+  const MENU_ITEMS = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
+
+  /**
+   * Turns a .glass-dropdown (the list stretches out of its button on a neck) or a .glass-menu
+   * (the button's glass grows into the menu) into a menu button: keyboard, typeahead,
+   * checkbox and radio rows, and 'glass:select' when a row is chosen.
+   *
+   * @param {HTMLElement} el - The .glass-dropdown or .glass-menu.
+   * @param {string} block - 'glass-dropdown' or 'glass-menu'.
+   * @param {string} opening - 'stretch' or 'grow'.
+   */
+  function initMenu(el, block, opening) {
+    if (el.__glassPopup) return;
+    const trigger = el.querySelector('.' + block + '__trigger');
+    const list = el.querySelector('.' + block + '__list');
+    if (!trigger || !list) return;
+    const rows = [...list.querySelectorAll(MENU_ITEMS)];
+    rows.forEach((r) => { r.tabIndex = -1; });
+    if (!list.hasAttribute('tabindex')) list.tabIndex = -1;
+    const enabled = () => rows.filter((r) => r.getAttribute('aria-disabled') !== 'true');
+    const popup = createPopup({ root: el, field: el, trigger, panel: list, block, opening, queue: [...list.children] });
+    el.__glassPopup = popup;
+    const isOpen = () => popup.isOpen() && popup.goal();
+
+    /**
+     * Moves the highlight, and focus, to a row.
+     *
+     * @param {?HTMLElement} row - The row.
+     */
+    function activate(row) {
+      if (!row) return;
+      rows.forEach((r) => r.classList.toggle('is-active', r === row));
+      row.focus({ preventScroll: true });
+    }
+
+    /**
+     * Opens the menu.
+     *
+     * @param {boolean} [byKey] - From the keyboard: no motion, and focus on a row.
+     * @param {boolean} [last] - Focus the last row instead of the first.
+     */
+    function openMenu(byKey, last) {
+      if (!isOpen()) {
+        placePanel(el, el, list, block);
+        trigger.setAttribute('aria-expanded', 'true');
+        popup.show(byKey);
+      }
+      const pool = enabled();
+      if (byKey) activate(last ? pool[pool.length - 1] : pool[0]);
+      else list.focus({ preventScroll: true });
+    }
+
+    /**
+     * Closes the menu.
+     *
+     * @param {boolean} [refocus] - Whether to give focus back to the trigger.
+     * @param {boolean} [byKey] - From the keyboard: no motion.
+     */
+    function closeMenu(refocus, byKey) {
+      if (!popup.isOpen()) return;
+      trigger.setAttribute('aria-expanded', 'false');
+      rows.forEach((r) => r.classList.remove('is-active'));
+      if (refocus) trigger.focus();
+      popup.hide(byKey);
+    }
+
+    /**
+     * Chooses a row: a checkbox toggles and stays open, a radio takes its group's choice, an
+     * action closes the menu. Fires 'glass:select' ({ value, item, checked }).
+     *
+     * @param {HTMLElement} row - The row.
+     * @param {boolean} [byKey] - Chosen from the keyboard.
+     */
+    function choose(row, byKey) {
+      if (!row || row.getAttribute('aria-disabled') === 'true') return;
+      const role = row.getAttribute('role');
+      let checked;
+      if (role === 'menuitemcheckbox') {
+        checked = row.getAttribute('aria-checked') !== 'true';
+        row.setAttribute('aria-checked', String(checked));
+      } else if (role === 'menuitemradio') {
+        const group = row.closest('[role="group"]') || list;
+        group.querySelectorAll('[role="menuitemradio"]').forEach((r) => r.setAttribute('aria-checked', String(r === row)));
+        checked = true;
+      }
+      const value = row.dataset.value != null ? row.dataset.value : row.textContent.trim();
+      el.dispatchEvent(new CustomEvent('glass:select', { bubbles: true, detail: { value, item: row, checked } }));
+      if (role !== 'menuitemcheckbox') closeMenu(true, byKey);
+    }
+
+    trigger.addEventListener('click', (e) => {
+      const byKey = e.detail === 0;
+      if (isOpen()) closeMenu(false, byKey);
+      else openMenu(byKey);
+    });
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        openMenu(true, e.key === 'ArrowUp');
+      } else if (e.key === 'Escape' && isOpen()) {
+        e.preventDefault();
+        closeMenu(false, true);
+      }
+    });
+    list.addEventListener('click', (e) => {
+      const row = e.target.closest && e.target.closest(MENU_ITEMS);
+      if (row && rows.includes(row)) choose(row, e.detail === 0);
+    });
+    list.addEventListener('pointermove', (e) => {
+      const row = e.target.closest && e.target.closest(MENU_ITEMS);
+      if (row && row.getAttribute('aria-disabled') !== 'true' && !row.classList.contains('is-active')) activate(row);
+    });
+    const find = typeahead();
+    list.addEventListener('keydown', (e) => {
+      const pool = enabled();
+      const index = pool.indexOf(document.activeElement);
+      // Arrows wrap round, as in a native menu.
+      if (e.key === 'ArrowDown') activate(pool[(index + 1) % pool.length]);
+      else if (e.key === 'ArrowUp') activate(pool[(index - 1 + pool.length) % pool.length]);
+      else if (e.key === 'Home') activate(pool[0]);
+      else if (e.key === 'End') activate(pool[pool.length - 1]);
+      else if (e.key === 'Enter' || e.key === ' ') choose(document.activeElement, true);
+      else if (e.key === 'Escape') closeMenu(true, true);
+      else if (e.key === 'Tab') {
+        closeMenu(false);
+        return;
+      } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) activate(find(e.key, pool));
+      else return;
+      e.preventDefault();
+    });
+    dismissOutside(el, popup, () => closeMenu(false));
+  }
+
+  C.register('.glass-dropdown', (el) => initMenu(el, 'glass-dropdown', 'stretch'));
+  C.register('.glass-menu', (el) => initMenu(el, 'glass-menu', 'grow'));
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Popover: a button that unfolds into its panel.
+ *
+ * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, popup.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { createPopup, dismissOutside } = C;
+
+  /* ── Popover ── */
+
+  /** What can take focus inside a popover. */
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  /**
+   * Turns a .glass-popover into a button that unfolds into its panel: thrown by its own
+   * weight, the panel grows out of it into place, the label goes, and comes back letter by
+   * letter when the panel slides back in. [data-glass-close] inside closes it.
+   *
+   * @param {HTMLElement} el - The .glass-popover.
+   */
+  function initPopover(el) {
+    if (el.__glassPopup) return;
+    const trigger = el.querySelector('.glass-popover__trigger');
+    const panel = el.querySelector('.glass-popover__panel');
+    if (!trigger || !panel) return;
+    const label = trigger.querySelector('.glass-popover__label');
+    const popup = createPopup({
+      root: el,
+      field: el,
+      trigger,
+      panel,
+      block: 'glass-popover',
+      opening: 'morph',
+      from: el.dataset.from === 'top' ? 'top' : 'bottom',
+      label,
+    });
+    el.__glassPopup = popup;
+    const isOpen = () => popup.isOpen() && popup.goal();
+
+    /**
+     * Opens the panel.
+     *
+     * @param {boolean} [byKey] - From the keyboard: no motion, and focus moves inside.
+     */
+    function openPanel(byKey) {
+      if (isOpen()) return;
+      trigger.setAttribute('aria-expanded', 'true');
+      popup.show(byKey);
+      const first = panel.querySelector(FOCUSABLE);
+      if (byKey && first) first.focus({ preventScroll: true });
+      else panel.focus({ preventScroll: true });
+    }
+
+    /**
+     * Closes the panel.
+     *
+     * @param {boolean} [refocus] - Whether to give focus back to the trigger.
+     * @param {boolean} [byKey] - From the keyboard: no motion.
+     */
+    function closePanel(refocus, byKey) {
+      if (!popup.isOpen()) return;
+      trigger.setAttribute('aria-expanded', 'false');
+      if (refocus) trigger.focus({ preventScroll: true });
+      popup.hide(byKey);
+    }
+
+    if (!panel.hasAttribute('tabindex')) panel.tabIndex = -1;
+    trigger.addEventListener('click', (e) => {
+      if (isOpen()) closePanel(false, e.detail === 0);
+      else openPanel(e.detail === 0);
+    });
+    panel.addEventListener('click', (e) => {
+      const close = e.target.closest && e.target.closest('[data-glass-close]');
+      if (close && panel.contains(close)) closePanel(true, e.detail === 0);
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) {
+        e.preventDefault();
+        closePanel(true, true);
+      }
+    });
+    dismissOutside(el, popup, () => closePanel(false));
+  }
+
+  C.register('.glass-popover', initPopover);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Sweep: a page that turns behind a wave of colour.
+ *
+ * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { html, liquidMotion, clamp01, lerp, smoothstep } = C;
+
+  /* ── Sweep: a page that turns behind a wave of colour ──
+   *
+   * A port of Liquid Glass UI's glass-sweep (MIT, Copyright (c) 2026 Bilal Abdullah Gürşen) and
+   * of the wave it draws, the timeline of Distortion Waves 0.1.0 (libraries.dev/waves), whose
+   * notice follows. The timeline (WAVE_*, waveStyle, waveFront, rimLumps, makeParticles,
+   * particleAt, oklab) is his, ported line for line. The original draws the wave with a WebGL2
+   * shader that also bends and blurs a picture of the page along the front; here the same
+   * colour, edges, edge line and particles are drawn per pixel into a 2D canvas, and the bend and
+   * the blur are left to a soft cut of the old page (COVER_ZONE either side of the front).
+   *
+   * MIT License. Copyright (c) 2026 Jakub Antalik.
+   * Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+   * and associated documentation files (the "Software"), to deal in the Software without
+   * restriction, including without limitation the rights to use, copy, modify, merge, publish,
+   * distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+   * Software is furnished to do so, subject to the following conditions: The above copyright
+   * notice and this permission notice shall be included in all copies or substantial portions of
+   * the Software.
+   * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+   * BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+   * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+   * DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+   * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+   */
+
+  /** Sweep's defaults: where the wave leaves from, and the palette used without colours of your own. */
+  const SWEEP = {
+    from: 'top',
+    palette: {
+      a: [0.3868, 0.4775, 0.9051],
+      b: [0.3987, 0.2431, 0.0931],
+      c: [0.5, 0.5, 0.5],
+      d: [0.4333, 0.0268, 0.7671],
+    },
+  };
+  const SWEEP_FROM = ['top', 'bottom', 'left', 'right', 'center'];
+  /** The screen the wave was tuned on: a point is as many CSS px as this screen is larger. */
+  const SWEEP_PHONE = 393 * 852;
+  /** How long the new page may take to be there inside the transition (ms). */
+  const SWEEP_FREEZE = 200;
+  /** What ends the transition at once: the page under it is wanted. */
+  const SWEEP_INPUT = ['pointerdown', 'wheel', 'keydown'];
+  /** Buffer pixels the colour is worked out at, at most, per frame. */
+  const SWEEP_PIXELS = 110000;
+
+  const COVER_ZONE = 60;
+  const WAVE_ARC_SQUASH = 1.4;
+  const WAVE_RELEASE = 0.22;
+  const WAVE_GATHERED_GLOW = 0.5;
+  const WAVE_OVERSHOOT = 100;
+  const WAVE_MAX_TILT = 0.45;
+  const WAVE_SETTLE_START = 0.2;
+  const WAVE_SETTLE_END = 0.55;
+  const WAVE_LUMPS = 7;
+  const WAVE_FAN = 0.22;
+  const WAVE_BOW = 0.3;
+  /** The light surface's look (LIGHT in the original): fainter colour, a shorter trail. */
+  const WAVE_LIGHT = { colour: 0.6, blur: 0.35, trail: 0.5 };
+
+  /**
+   * Returns the tuned wave style for a type (defaultStyle in the original).
+   *
+   * @param {string} type - 'vertical', 'horizontal' or 'center'.
+   * @return {Object} The style: timing, gravity, swell, colour, edges and particles.
+   */
+  function waveStyle(type) {
+    const base = {
+      type, anticipation: 0.5, travel: 2.28, launchGap: 0, linger: -0.35, rimFade: 3.03,
+      returnSpeed: 1.45, pull: 24, inhale: 56, gatherGlow: 0.33, gatherDots: 1, amplitude: 34,
+      lensWidth: 150, aberration: 0.78, swell: 22, blur: 18, blurAhead: 90, blurBehind: 240,
+      lead: 130, tail: 300, strength: 0.92, rimWidth: 14, rimUnevenness: 1, rimStrength: 0.82,
+      rimSoftness: 343, cornerRadius: 62, rimPulse: 0.6, hairlineWidth: 1.5, hairlineOpacity: 0.9,
+      hairlineWhite: 0.95, hairlineLinger: 0.47, hairlineFade: 3, orientation: 0.5,
+      particleCount: 64, particleSize: 1.8, particleReach: 150, particleFlight: 30, particleGap: 24,
+      particleLife: 2.19, particleSpread: 1, palette: null,
+    };
+    if (type !== 'center') return base;
+    return Object.assign(base, {
+      anticipation: 0.25, travel: 3.43, rimFade: 2.51, hairlineLinger: 0.96, strength: 0.6,
+      rimStrength: 0.6, aberration: 0, gatherGlow: 0, gatherDots: 0, particleCount: 89,
+      particleLife: 3.93, particleSpread: 0.64, cornerRadius: 48, pull: 14.4, inhale: 33.6,
+      amplitude: 20.4, lensWidth: 90, swell: 13.2, blur: 10.8, blurAhead: 54, blurBehind: 144,
+      lead: 78, tail: 180, rimSoftness: 205.8, particleReach: 90, particleFlight: 18, particleGap: 11,
+    });
+  }
+
+  /**
+   * Returns how long the whole wave lasts, by when the edges have cleared and the last dot faded.
+   *
+   * @param {Object} s - The wave style.
+   * @return {number} Seconds.
+   */
+  function waveDuration(s) {
+    return s.anticipation + Math.max(s.travel * 0.6, s.linger + s.rimFade, s.linger + s.hairlineLinger + s.hairlineFade, s.particleLife);
+  }
+
+  /**
+   * Returns a CSS cubic-bezier() as a function, solved by halving as the original does.
+   *
+   * @param {number} x1 - First control point x.
+   * @param {number} y1 - First control point y.
+   * @param {number} x2 - Second control point x.
+   * @param {number} y2 - Second control point y.
+   * @return {function(number): number} The easing.
+   */
+  function bezierEase(x1, y1, x2, y2) {
+    const b = (s, a, c) => {
+      const r = 1 - s;
+      return 3 * r * r * s * a + 3 * r * s * s * c + s * s * s;
+    };
+    return (x) => {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let lo = 0;
+      let hi = 1;
+      for (let i = 0; i < 24; i++) {
+        const s = (lo + hi) / 2;
+        if (b(s, x1, x2) < x) lo = s;
+        else hi = s;
+      }
+      return b((lo + hi) / 2, y1, y2);
+    };
+  }
+
+  const WAVE_EASING = bezierEase(0.22, 1, 0.36, 1);
+  const WAVE_RIM_EASING = bezierEase(0.42, 0, 0.58, 1);
+
+  /**
+   * Fills in where the wave is at a point of its duration (WaveFront.init in the original).
+   *
+   * @param {number} progress - 0 to 1 of the wave's duration.
+   * @param {Object} source - Where it leaves from: x, y, w, h in points.
+   * @param {number} width - The screen's width in points.
+   * @param {number} height - The screen's height in points.
+   * @param {Object} style - The wave style.
+   * @param {Object} f - The front to fill in, kept from frame to frame.
+   * @return {Object} The front.
+   */
+  function waveFront(progress, source, width, height, style, f) {
+    const dur = waveDuration(style);
+    const t = clamp01(progress) * dur;
+    const sinceLaunch = t - style.anticipation;
+    const gathered = smoothstep(0, Math.max(style.anticipation, 0.001), t);
+    const x = clamp01(sinceLaunch / style.travel);
+    const moved = WAVE_EASING(x);
+    const ring = style.type === 'center';
+    const sideways = style.type === 'horizontal';
+    const fullSquash = ring ? 1 : WAVE_ARC_SQUASH;
+    const midX = source.x + source.w / 2;
+    const midY = source.y + source.h / 2;
+    const startRadius = Math.min(source.w, source.h) / 2;
+    const length = sideways ? source.h : source.w;
+    const startSpine = ring ? 0 : Math.max(0, length / 2 - startRadius);
+    const turned = sideways ? Math.PI / 2 : 0;
+    const opening = smoothstep(0, 0.45, moved);
+    const cs = Math.cos(turned);
+    const sn = Math.sin(turned);
+    let reach = 0;
+    for (let i = 0; i < 4; i++) {
+      const dx = (i & 1 ? width : 0) - midX;
+      const dy = (i & 2 ? height : 0) - midY;
+      reach = Math.max(reach, Math.hypot((cs * dx + sn * dy) * fullSquash, -sn * dx + cs * dy));
+    }
+    const crossed = reach + (style.swell + COVER_ZONE) * fullSquash;
+    const settling = 1 - smoothstep(WAVE_SETTLE_START, WAVE_SETTLE_END, x);
+    const launchRadius = startRadius + Math.max(style.launchGap, 0);
+    const radius = sinceLaunch < 0
+      ? launchRadius + style.inhale * (1 - gathered)
+      : launchRadius + (crossed + WAVE_OVERSHOOT - launchRadius) * moved;
+    const gatheredGlow = Math.min(WAVE_GATHERED_GLOW * Math.max(style.gatherGlow, 0), 1);
+    const clearStart = startRadius - style.rimSoftness;
+    const clearEnd = reach + (style.rimSoftness + style.swell) * fullSquash;
+    f.ox = midX;
+    f.oy = midY;
+    f.tilt = turned;
+    f.spine = startSpine * (1 - opening);
+    f.radius = radius;
+    f.moved = moved;
+    f.squash = 1 + (fullSquash - 1) * smoothstep(0, 0.5, moved);
+    f.time = t;
+    f.energy = smoothstep(0, 0.05, x) * settling;
+    f.swell = style.swell * smoothstep(0, 0.3, moved);
+    f.gravity = style.pull * gathered * (1 - smoothstep(0, WAVE_RELEASE, sinceLaunch));
+    f.glow = sinceLaunch < 0
+      ? gatheredGlow * gathered
+      : (gatheredGlow + (1 - gatheredGlow) * smoothstep(0, 0.07, x)) * settling;
+    f.clearRadius = clearStart + (clearEnd - clearStart) * WAVE_RIM_EASING((sinceLaunch - style.linger) / Math.max(style.rimFade, 0.01));
+    f.hairClearRadius = clearStart + (clearEnd - clearStart) * WAVE_RIM_EASING((sinceLaunch - style.linger - style.hairlineLinger) / Math.max(style.hairlineFade, 0.01));
+    f.rim = style.rimStrength * smoothstep(0, 0.1, x) * (1 - smoothstep(0.9, 1, t / dur));
+    f.sparkle = smoothstep(0, Math.max(style.anticipation, 0.001) * 0.35, t);
+    f.flying = Math.max(sinceLaunch, 0);
+    f.launched = sinceLaunch > 0;
+    f.hasCleared = radius > crossed;
+    f.ring = ring;
+    f.sideways = sideways;
+    f.hold = ring ? startRadius : 0;
+    return f;
+  }
+
+  const LUMP_BUFFER = new Float32Array(WAVE_LUMPS * 3);
+
+  /**
+   * Returns a repeatable pseudo-random number for a lump (lumpHash in the original).
+   *
+   * @param {number} i - The lump.
+   * @param {number} a - First salt.
+   * @param {number} b - Second salt.
+   * @return {number} 0 to 1.
+   */
+  function lumpHash(i, a, b) {
+    const v = Math.sin(i * a + b) * 43758.5453;
+    return v - Math.floor(v);
+  }
+
+  /**
+   * Works out the lumps on the edges for a frame: centre, length and depth of each (WaveRim.lumps).
+   *
+   * @param {number} time - Seconds into the wave.
+   * @param {number} width - The screen's width in points.
+   * @param {number} height - The screen's height in points.
+   * @param {number} pulse - The style's rimPulse.
+   * @return {Float32Array} A shared buffer, read before the next call.
+   */
+  function rimLumps(time, width, height, pulse) {
+    const perimeter = 2 * (width + height);
+    for (let i = 0; i < WAVE_LUMPS; i++) {
+      const a = lumpHash(i, 12.9898, 1.3);
+      const b = lumpHash(i, 78.233, 4.1);
+      const c = lumpHash(i, 39.425, 2.7);
+      const breath = (0.25 + 0.3 * pulse) * Math.sin(time * (1.1 + 1.2 * a) * (1 + pulse) + i * 2.4);
+      LUMP_BUFFER[i * 3] = (perimeter * (i + 0.35 * a)) / WAVE_LUMPS + time * (-22 + 44 * b) * (1 + 2 * pulse);
+      LUMP_BUFFER[i * 3 + 1] = (perimeter / WAVE_LUMPS) * (0.2 + 0.25 * c);
+      LUMP_BUFFER[i * 3 + 2] = (0.2 + 2.6 * b) * (1 + breath);
+    }
+    return LUMP_BUFFER;
+  }
+
+  /**
+   * Returns a repeatable pseudo-random number for a particle (pHash in the original).
+   *
+   * @param {number} i - The particle.
+   * @param {number} n - Which hop.
+   * @param {number} salt - Which number of it.
+   * @return {number} 0 to 1.
+   */
+  function particleHash(i, n, salt) {
+    const v = Math.sin(i * 12.9898 + n * 78.233 + salt * 37.719) * 43758.5453;
+    return v - Math.floor(v);
+  }
+
+  /**
+   * Makes the wave's particles (WaveParticle in the original).
+   *
+   * @param {Object} style - The wave style.
+   * @return {Array<Object>} The particles.
+   */
+  function makeParticles(style) {
+    const out = [];
+    for (let k = 0; k < Math.round(style.particleCount); k++) {
+      const i = k + 1;
+      const scatter = (step) => (i * step) % 1;
+      const small = scatter(0.5497004779);
+      out.push({
+        index: i,
+        column: (scatter(0.7548776662) * 2 - 1) * 0.92,
+        heading: scatter(0.7548776662) * 2 * Math.PI,
+        pace: 0.35 + 0.72 * Math.sqrt(scatter(0.8191725134)),
+        drift: 15 + 50 * scatter(0.6710436067),
+        sway: 3 + 11 * scatter(0.4142135624),
+        swayRate: 2.5 + 3.5 * scatter(0.7320508076),
+        twinkleRate: 8 + 12 * scatter(0.2360679775),
+        phase: scatter(0.6180339887) * 2 * Math.PI,
+        life: style.particleLife * (0.4 + 0.6 * scatter(0.6457513111)),
+        size: style.particleSize * (0.55 + 0.45 * small * small),
+        brightness: 0.3 + 0.7 * scatter(0.6055512755),
+        hop: 0.16 + 0.14 * scatter(0.1231056256),
+        hopOffset: scatter(0.472135955),
+      });
+    }
+    return out;
+  }
+
+  /**
+   * Fills in a particle's place and opacity at this point of the wave (particleAt).
+   *
+   * @param {Object} p - The particle.
+   * @param {Object} front - The front.
+   * @param {Object} source - Where the wave leaves from, in points.
+   * @param {Object} style - The wave style.
+   * @param {Object} out - The spot to fill in: x, y and a.
+   * @return {Object} The spot.
+   */
+  function particleAt(p, front, source, style, out) {
+    const twinkle = 0.5 + 0.5 * Math.sin(front.time * p.twinkleRate + p.phase);
+    const glint = p.brightness * (0.7 + 0.3 * twinkle);
+    const spread = clamp01(style.particleSpread);
+    const midX = source.x + source.w / 2;
+    const midY = source.y + source.h / 2;
+    if (!front.launched) {
+      const hops = front.time / p.hop + p.hopOffset;
+      const count = Math.floor(hops);
+      const along = hops - count;
+      const hopping = smoothstep(0, 0.25, along) * (1 - smoothstep(0.55, 1, along));
+      const ending = 1 - smoothstep(style.anticipation * 0.75, style.anticipation, front.time);
+      const a = front.sparkle * hopping * ending * glint * style.gatherDots;
+      if (front.ring) {
+        const angle = particleHash(p.index, count, 1) * 2 * Math.PI;
+        const nearest = Math.min(source.w, source.h) / 2 + style.particleGap + style.particleFlight;
+        const away = nearest + Math.max(style.particleReach - nearest, 0) * particleHash(p.index, count, 2);
+        const d = away - style.particleFlight * along * along;
+        out.x = midX + Math.cos(angle) * d;
+        out.y = midY + Math.sin(angle) * d;
+        out.a = a;
+        return out;
+      }
+      const half = (front.sideways ? source.h : source.w) / 2;
+      const face = (front.sideways ? source.w : source.h) / 2;
+      const x = (particleHash(p.index, count, 1) * 2 - 1) * (half + 24);
+      const nearest = style.particleGap + style.particleFlight;
+      const away = nearest + Math.max(style.particleReach - nearest, 0) * particleHash(p.index, count, 2);
+      const corner = Math.min(source.w, source.h) / 2;
+      const far = face + away;
+      const landing = Math.min(Math.max(x, -half + corner), half - corner);
+      const startX = front.sideways ? midX + far : midX + x;
+      const startY = front.sideways ? midY + x : midY - far;
+      const dx = (front.sideways ? midX + face : midX + landing) - startX;
+      const dy = (front.sideways ? midY + landing : midY - face) - startY;
+      const len = Math.max(Math.hypot(dx, dy), 1);
+      const travelled = style.particleFlight * along * along;
+      out.x = startX + (dx / len) * travelled;
+      out.y = startY + (dy / len) * travelled;
+      out.a = a;
+      return out;
+    }
+    const a = (1 - smoothstep(p.life * 0.55, p.life, front.flying)) * glint;
+    const swaying = p.sway * Math.sin(p.swayRate * front.flying + p.phase) * Math.min(front.flying / 0.25, 1);
+    if (front.ring) {
+      const edge = Math.min(source.w, source.h) / 2;
+      const d = edge + ((front.radius - edge) * p.pace + p.drift * front.flying) * spread;
+      const dx = Math.cos(p.heading);
+      const dy = Math.sin(p.heading);
+      out.x = front.ox + dx * d - dy * swaying;
+      out.y = front.oy + dy * d + dx * swaying;
+      out.a = a;
+      return out;
+    }
+    const start = Math.min(source.w, source.h) / 2;
+    const widening = 1 + WAVE_FAN * front.moved * p.pace * spread;
+    const xx = ((p.column * (front.sideways ? source.h : source.w)) / 2) * widening + swaying;
+    const h = (start + (front.radius - start) * p.pace * spread) * (1 - WAVE_BOW * p.column * p.column) + p.drift * front.flying * spread;
+    const cs = Math.cos(front.tilt);
+    const sn = Math.sin(front.tilt);
+    out.x = front.ox + cs * xx + sn * h;
+    out.y = front.oy + sn * xx - cs * h;
+    out.a = a;
+    return out;
+  }
+
+  /**
+   * Converts an sRGB colour to OKLab.
+   *
+   * @param {Array<number>} c - Red, green and blue, 0 to 255.
+   * @return {Array<number>} L, a and b.
+   */
+  function oklab(c) {
+    const lin = (v) => {
+      const x = v / 255;
+      return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+    };
+    const r = lin(c[0]);
+    const g = lin(c[1]);
+    const b = lin(c[2]);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+      0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ];
+  }
+
+  /** Linear light to an sRGB byte, in 4096 steps: the colour is worked out per pixel. */
+  const SRGB_TABLE = new Uint8ClampedArray(4097);
+  for (let i = 0; i <= 4096; i++) {
+    const v = i / 4096;
+    SRGB_TABLE[i] = Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055));
+  }
+
+  /**
+   * Converts OKLab to sRGB bytes, written into an array.
+   *
+   * @param {number} L - Lightness.
+   * @param {number} A - Green to red.
+   * @param {number} B - Blue to yellow.
+   * @param {Array<number>} out - Receives red, green and blue, 0 to 255.
+   */
+  function oklabToSrgb(L, A, B, out) {
+    let l = L + 0.3963377774 * A + 0.2158037573 * B;
+    let m = L - 0.1055613458 * A - 0.0638541728 * B;
+    let s = L - 0.0894841775 * A - 1.291485548 * B;
+    l = l * l * l;
+    m = m * m * m;
+    s = s * s * s;
+    const to = (v) => SRGB_TABLE[Math.round(clamp01(v) * 4096)];
+    out[0] = to(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s);
+    out[1] = to(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s);
+    out[2] = to(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s);
+  }
+
+  /**
+   * Reads a hex colour.
+   *
+   * @param {string} hex - '#rrggbb' or '#rgb'.
+   * @return {Array<number>} Red, green and blue, 0 to 255.
+   */
+  function hexRgb(hex) {
+    let h = String(hex).replace('#', '');
+    if (h.length === 3) h = h.replace(/./g, '$&$&');
+    const v = parseInt(h, 16) || 0;
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+
+  /**
+   * Mixes two colours.
+   *
+   * @param {Array<number>} a - The first colour.
+   * @param {Array<number>} b - The second colour.
+   * @param {number} t - 0 is a, 1 is b.
+   * @return {Array<number>} The mix.
+   */
+  function mixRgb(a, b, t) {
+    return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+  }
+
+  /**
+   * Returns the wave's palette: four colours of your own (deep, vivid, light, pale) read as the
+   * original reads them, or Sweep's cosine palette read at seven places (paletteOf).
+   *
+   * @param {Array<string>|null} colors - Four hex colours, or null.
+   * @return {Object} colors (seven), ahead and behind, each in OKLab.
+   */
+  function sweepPalette(colors) {
+    let list;
+    let ahead;
+    let behind;
+    if (colors && colors.length) {
+      const [deep, vivid, light, pale] = [0, 1, 2, 3].map((i) => hexRgb(colors[i % colors.length]));
+      list = [vivid, light, deep, pale, vivid, mixRgb(light, pale, 0.5), mixRgb(vivid, deep, 0.5)];
+      ahead = pale;
+      behind = deep;
+    } else {
+      const p = SWEEP.palette;
+      const at = (t) => [0, 1, 2].map((i) => clamp01(p.a[i] + p.b[i] * Math.cos(2 * Math.PI * (p.c[i] * t + p.d[i]))) * 255);
+      list = [0, 1, 2, 3, 4, 5, 6].map((i) => at(i / 7));
+      ahead = mixRgb(at(0.2), [255, 255, 255], 0.45);
+      behind = mixRgb(at(0.7), [0, 0, 0], 0.3);
+    }
+    return { colors: list.map(oklab), ahead: oklab(ahead), behind: oklab(behind) };
+  }
+
+  /**
+   * Reads the page's own colour, the body's or else the root's.
+   *
+   * @return {string} A CSS colour.
+   */
+  function pageColour() {
+    for (const el of [document.body, html]) {
+      const c = getComputedStyle(el).backgroundColor;
+      if (c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c)) return c;
+    }
+    return '#ffffff';
+  }
+
+  /**
+   * Tells whether a colour is a light surface: Distortion Waves' rule, by relative luminance.
+   *
+   * @param {string} css - A CSS colour.
+   * @return {boolean} True on a light surface.
+   */
+  function onLight(css) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 1;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return false;
+    ctx.fillStyle = css;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    const lin = (x) => ((x /= 255) <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4));
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) > 0.3;
+  }
+
+  /**
+   * Makes the wave's canvas and its painter: the colour on the front and on the edges per pixel
+   * (waveBand of the original's shader), the edge line, and the particles.
+   *
+   * @param {number} W - The window's width in CSS px.
+   * @param {number} H - The window's height in CSS px.
+   * @param {number} vw - The screen's width in points.
+   * @param {number} vh - The screen's height in points.
+   * @param {Object} style - The wave style.
+   * @param {Object} palette - The palette, in OKLab.
+   * @param {boolean} light - Whether the page is a light surface.
+   * @return {Object} canvas, and paint(front, lumps, dots).
+   */
+  function createWaveCanvas(W, H, vw, vh, style, palette, light) {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'glass-sweep__wave';
+    canvas.setAttribute('aria-hidden', 'true');
+    const ratio = Math.min(2, global.devicePixelRatio || 1);
+    canvas.width = Math.max(1, Math.round(W * ratio));
+    canvas.height = Math.max(1, Math.round(H * ratio));
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    const ctx = canvas.getContext('2d');
+    // The colour is soft: it is worked out on a coarser grid and drawn smoothed.
+    const cell = Math.max(2.5, Math.sqrt((W * H) / SWEEP_PIXELS));
+    const buf = document.createElement('canvas');
+    buf.width = Math.max(1, Math.round(W / cell));
+    buf.height = Math.max(1, Math.round(H / cell));
+    const bctx = buf.getContext('2d');
+    const image = bctx.createImageData(buf.width, buf.height);
+    const px = image.data;
+    const BW = buf.width;
+    const BH = buf.height;
+    const sx = vw / BW;
+    const sy = vh / BH;
+    const pal = palette.colors;
+    const count = pal.length;
+    const rgb = [0, 0, 0];
+    const lab = [0, 0, 0];
+    const rimLab = [0, 0, 0];
+    const halfW = vw / 2;
+    const halfH = vh / 2;
+    const P = 4 * (halfW + halfH);
+    const s = style;
+    const edgeReach = Math.max(s.rimWidth * 2.2 * (1 + 1.9 * s.rimUnevenness), s.hairlineWidth * 0.5 + 0.75);
+
+    /**
+     * Writes the palette's colour at a place along it, in OKLab.
+     *
+     * @param {number} u - Where along the palette, wrapping.
+     * @param {Array<number>} out - Receives L, a and b.
+     */
+    function paletteAt(u, out) {
+      const x = (u - Math.floor(u)) * count;
+      const i = Math.min(Math.floor(x), count - 1);
+      const j = i + 1 === count ? 0 : i + 1;
+      let m = x - Math.floor(x);
+      m = m * m * (3 - 2 * m);
+      for (let c = 0; c < 3; c++) out[c] = lerp(pal[i][c], pal[j][c], m);
+    }
+
+    /**
+     * Returns the thickness of the edge colour at a place along the edge (rimThickness).
+     *
+     * @param {number} at - Points along the edge.
+     * @param {Float32Array} lumps - The frame's lumps.
+     * @return {number} The thickness, about 1.
+     */
+    function thicknessAt(at, lumps) {
+      if (s.rimUnevenness <= 0) return 1;
+      let t = 0.08;
+      for (let i = 0; i < WAVE_LUMPS; i++) {
+        let ds = at - lumps[i * 3];
+        ds -= P * Math.floor(ds / P + 0.5);
+        const k = ds / lumps[i * 3 + 1];
+        t += lumps[i * 3 + 2] * Math.exp(-k * k);
+      }
+      return Math.max(1 + (t / 1.0498 - 1) * s.rimUnevenness, 0.04);
+    }
+
+    /**
+     * Returns how far along the screen's edge the nearest point to a place is (perimeterAt).
+     *
+     * @param {number} cx - x from the screen's middle, in points.
+     * @param {number} cy - y from the screen's middle, in points.
+     * @return {number} Points along the edge.
+     */
+    function perimeterAt(cx, cy) {
+      const ax = Math.abs(cx);
+      const ay = Math.abs(cy);
+      const sideHit = halfW - ax < halfH - ay;
+      if (sideHit) return cx >= 0 ? halfW + (cy + halfH) : 3 * halfW + 2 * halfH + (halfH - cy);
+      return cy < 0 ? (cx >= 0 ? cx : P + cx) : halfW + 2 * halfH + (halfW - cx);
+    }
+
+    const field = { d: 0, qx: 0, qy: 0, g: 1, r: 0 };
+
+    /**
+     * Works out the front's distance field at a place (fieldAt).
+     *
+     * @param {Object} f - The front.
+     * @param {number} x - x in points.
+     * @param {number} y - y in points.
+     * @param {number} cs - cos of the front's tilt.
+     * @param {number} sn - sin of the front's tilt.
+     */
+    function fieldAt(f, x, y, cs, sn) {
+      const rx = x - f.ox;
+      const ry = y - f.oy;
+      const qx = cs * rx + sn * ry;
+      const qy = -sn * rx + cs * ry;
+      const mx = qx * f.squash;
+      const vx = Math.max(Math.abs(mx) - f.spine, 0);
+      const l = Math.max(Math.hypot(vx, qy), 1e-3);
+      const gx = (vx * Math.sign(qx) * f.squash) / l;
+      const gy = qy / l;
+      const g = Math.max(Math.hypot(gx, gy), 1e-3);
+      let bend;
+      if (f.ring) {
+        const a = Math.atan2(qy, qx);
+        bend = 0.62 * Math.sin(2 * a + f.time * 1.1) + 0.38 * Math.sin(3 * a - f.time * 1.5 + 1.7);
+      } else {
+        const u = mx * 0.0058;
+        bend = 0.62 * Math.sin(u + f.time * 1.1) + 0.38 * Math.sin(u * 2.1 - f.time * 1.5 + 1.7);
+      }
+      field.d = (l - f.radius) / g + f.swell * bend;
+      field.qx = qx;
+      field.qy = qy;
+      field.g = g;
+      field.r = Math.hypot(rx, ry);
+    }
+
+    /**
+     * Writes the edge colour's OKLab at a place.
+     *
+     * @param {number} cx - x from the screen's middle.
+     * @param {number} cy - y from the screen's middle.
+     * @param {number} inset - Distance in from the edge.
+     * @param {number} time - Seconds into the wave.
+     */
+    function rimColour(cx, cy, inset, time) {
+      const around = Math.atan2(cy / vh, cx / vw);
+      paletteAt(around / (2 * Math.PI) + time * (0.12 + 0.25 * s.rimPulse) + inset * 0.0012, rimLab);
+      rimLab[1] *= 1.1;
+      rimLab[2] *= 1.1;
+    }
+
+    /**
+     * Paints one frame of the wave.
+     *
+     * @param {Object} f - The front.
+     * @param {Float32Array} lumps - The frame's lumps.
+     * @param {Array<Object>} dots - Particles to draw: x, y, a, size, in points.
+     * @param {number} dotCount - How many of them.
+     */
+    function paint(f, lumps, dots, dotCount) {
+      const cs = Math.cos(f.tilt);
+      const sn = Math.sin(f.tilt);
+      const time = f.time;
+      const glow = f.glow;
+      const rim = f.rim;
+      const reachAhead = s.lead + f.swell + 1;
+      const reachBehind = s.tail * 1.3 + f.swell + 1;
+      px.fill(0);
+      for (let j = 0; j < BH; j++) {
+        const y = (j + 0.5) * sy;
+        const cy = y - halfH;
+        for (let i = 0; i < BW; i++) {
+          const x = (i + 0.5) * sx;
+          const cx = x - halfW;
+          const inset = Math.max(Math.min(halfW - Math.abs(cx), halfH - Math.abs(cy)), 0);
+          const nearEdge = rim > 0 && inset < edgeReach;
+          if (glow <= 0 && !nearEdge) continue;
+          // A cheap bound first: far from the front and the edges, nothing is drawn.
+          if (!nearEdge && f.ring) {
+            const r = Math.hypot(x - f.ox, y - f.oy) - f.radius;
+            if (r > reachAhead || r < -reachBehind) continue;
+          }
+          fieldAt(f, x, y, cs, sn);
+          const d = field.d;
+          const held = f.hold <= 0 ? 1 : smoothstep(f.hold * 0.9, f.hold * 1.8, field.r);
+          const turn = Math.atan2(field.qy, field.qx);
+          const along = field.qx * 0.0068;
+          const lobes = f.ring
+            ? 0.5 + 0.5 * Math.sin(2 * turn + time * 1.4) * Math.cos(turn - time * 0.7 + 1.2)
+            : 0.5 + 0.5 * Math.sin(along * 1.3 + time * 1.4) * Math.cos(along * 0.6 - time * 0.7 + 1.2);
+          let bandA = 0;
+          if (glow > 0 && d < s.lead) {
+            if (d >= 0) {
+              const k = 1 - d / s.lead;
+              bandA = k * k * k * (k * (k * 6 - 15) + 10);
+            } else {
+              bandA = Math.pow(1 - clamp01(-d / (s.tail * lerp(0.6, 1.3, lobes))), 2.3);
+            }
+            bandA *= glow * s.strength * lerp(0.6, 1, Math.exp(-inset / 140)) * held;
+          }
+          let rimA = 0;
+          if (nearEdge) {
+            const at = perimeterAt(cx, cy);
+            const thickness = thicknessAt(at, lumps);
+            const hk = inset / (s.rimWidth * thickness);
+            const hug = Math.exp(-hk * hk);
+            const reached = 1 - smoothstep(-s.lead * 0.7, s.lead * 0.5, d);
+            const kept = smoothstep(-s.rimSoftness, s.rimSoftness, d + (f.radius - f.clearRadius) / field.g);
+            const shimmer = 0.5 + 0.5 * Math.sin(time * 3.4 - (at / P) * 4 * Math.PI);
+            rimA = hug * reached * kept * rim * lerp(1, 0.7 + 0.3 * shimmer, s.rimPulse);
+          }
+          const a = 1 - (1 - bandA) * (1 - rimA);
+          if (a <= 0.004) continue;
+          const flow = 0.62 + (f.ring ? turn / (2 * Math.PI) : along * 0.2) + time * 0.13 + d * 0.0015
+            + (f.ring ? 0 : 0.05 * Math.sin(field.qy * 0.009 + time));
+          paletteAt(flow, lab);
+          const toAhead = 0.5 * Math.exp(-Math.pow((d - 30) / 50, 2));
+          const toBehind = 0.5 * Math.exp(-Math.pow((d + 84) / 72, 2));
+          for (let c = 0; c < 3; c++) {
+            lab[c] = lerp(lab[c], palette.ahead[c], toAhead);
+            lab[c] = lerp(lab[c], palette.behind[c], toBehind);
+          }
+          lab[1] *= 1.22;
+          lab[2] *= 1.22;
+          // The near-white core just behind the front: a glow on a dark screen, none on a light one.
+          if (!light) {
+            const core = 0.7 * Math.exp(-Math.pow((d + 8) / 26, 2));
+            lab[0] = lerp(lab[0], 0.99, core);
+            lab[1] = lerp(lab[1], 0, core);
+            lab[2] = lerp(lab[2], 0, core);
+          }
+          if (rimA > 0) {
+            rimColour(cx, cy, inset, time);
+            const t = rimA / (rimA + bandA + 1e-4);
+            for (let c = 0; c < 3; c++) lab[c] = lerp(lab[c], rimLab[c], t);
+          }
+          oklabToSrgb(lab[0], lab[1], lab[2], rgb);
+          const o = (j * BW + i) * 4;
+          px[o] = rgb[0];
+          px[o + 1] = rgb[1];
+          px[o + 2] = rgb[2];
+          px[o + 3] = Math.round(clamp01(a) * 255);
+        }
+      }
+      bctx.putImageData(image, 0, 0);
+      const scale = canvas.width / vw;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(buf, 0, 0, canvas.width, canvas.height);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+      // The edge line, crisp: short pieces along each side, each in its own colour.
+      if (rim > 0 && s.hairlineWidth > 0 && s.hairlineOpacity > 0) {
+        const wide = s.hairlineWidth * 0.5 + 0.375;
+        const step = 6;
+        const sides = [[0, 0, vw, 0], [vw, 0, vw, vh], [vw, vh, 0, vh], [0, vh, 0, 0]];
+        for (const [x0, y0, x1, y1] of sides) {
+          const len = Math.hypot(x1 - x0, y1 - y0);
+          const n = Math.ceil(len / step);
+          const nx = (y1 - y0) / len;
+          const ny = -(x1 - x0) / len;
+          for (let k = 0; k < n; k++) {
+            const t0 = k / n;
+            const t1 = (k + 1) / n;
+            const mt = (t0 + t1) / 2;
+            const x = lerp(x0, x1, mt) - nx * wide * 0.5;
+            const y = lerp(y0, y1, mt) - ny * wide * 0.5;
+            fieldAt(f, x, y, cs, sn);
+            const d = field.d;
+            const reached = 1 - smoothstep(-s.lead * 0.7, s.lead * 0.5, d);
+            if (reached <= 0) continue;
+            const hairKept = smoothstep(-s.rimSoftness, s.rimSoftness, d + (f.radius - f.hairClearRadius) / field.g);
+            const cx = x - halfW;
+            const cy = y - halfH;
+            const at = perimeterAt(cx, cy);
+            const thickness = thicknessAt(at, lumps);
+            const shimmer = 0.5 + 0.5 * Math.sin(time * 3.4 - (at / P) * 4 * Math.PI);
+            const alpha = reached * hairKept * rim * s.hairlineOpacity
+              * lerp(0.5, 1, smoothstep(0.1, 1.5, thickness))
+              * lerp(1, 0.55 + 0.45 * shimmer, s.rimPulse);
+            if (alpha <= 0.004) continue;
+            rimColour(cx, cy, 0, time);
+            oklabToSrgb(rimLab[0], rimLab[1], rimLab[2], rgb);
+            const toward = s.hairlineWhite * (0.5 + 0.5 * shimmer);
+            const end = light ? 13 : 255;
+            ctx.fillStyle = `rgba(${Math.round(lerp(rgb[0], end, toward))},${Math.round(lerp(rgb[1], end, toward))},${Math.round(lerp(rgb[2], end, toward))},${clamp01(alpha).toFixed(3)})`;
+            const ax = lerp(x0, x1, t0);
+            const ay = lerp(y0, y1, t0);
+            const bx = lerp(x0, x1, t1);
+            const by = lerp(y0, y1, t1);
+            ctx.fillRect(Math.min(ax, bx - nx * wide), Math.min(ay, by - ny * wide), Math.abs(bx - ax) || wide, Math.abs(by - ay) || wide);
+          }
+        }
+      }
+
+      // The particles: white on a dark surface, near-black on a light one.
+      ctx.fillStyle = light ? 'rgb(13,13,13)' : '#ffffff';
+      for (let i = 0; i < dotCount; i++) {
+        const dot = dots[i];
+        ctx.globalAlpha = dot.a;
+        ctx.beginPath();
+        ctx.arc(dot.x, dot.y, dot.size / 2, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    return { canvas, paint };
+  }
+
+  let sweeping = false;
+  let sweepRules = null;
+
+  /**
+   * Returns the rules a sweep writes each frame, made on the first sweep: the old page's cut,
+   * and the blur layer's group while the transition holds the pages.
+   *
+   * @return {Object|null} cut and blur CSSStyleRules, or null where they cannot be made.
+   */
+  function sweepRulesOf() {
+    if (sweepRules) return sweepRules;
+    try {
+      const css = document.createElement('style');
+      css.setAttribute('data-glass-sweep-cut', '');
+      document.head.appendChild(css);
+      css.sheet.insertRule('html[data-glass-sweep]::view-transition-old(root) {}', 0);
+      css.sheet.insertRule('html[data-glass-sweep]::view-transition-group(glass-sweep-blur) {}', 1);
+      sweepRules = { cut: css.sheet.cssRules[0], blur: css.sheet.cssRules[1] };
+    } catch (e) {
+      sweepRules = null;
+    }
+    return sweepRules;
+  }
+
+  /**
+   * Tells whether a sweep can play: view transitions, a visible page, motion allowed and no
+   * forced colours.
+   *
+   * @return {boolean} True when a sweep can play.
+   */
+  function canSweep() {
+    return typeof document.startViewTransition === 'function' && !document.hidden && liquidMotion()
+      && !global.matchMedia('(forced-colors: active)').matches;
+  }
+
+  /**
+   * Gives up the page's own view transition names for the length of a sweep, so that the whole
+   * page turns as one picture.
+   *
+   * @return {function(): void} Puts them back.
+   */
+  function unnameViewTransitions() {
+    const named = [];
+    document.querySelectorAll('body *').forEach((el) => {
+      const name = getComputedStyle(el).viewTransitionName;
+      if (name && name !== 'none' && !el.hasAttribute('data-glass-sweep-band') && !el.hasAttribute('data-glass-sweep-blur') && !el.hasAttribute('data-glass-sweep-kept')) {
+        el.setAttribute('data-glass-sweep-unnamed', '');
+        named.push(el);
+      }
+    });
+    return () => named.forEach((el) => el.removeAttribute('data-glass-sweep-unnamed'));
+  }
+
+  /**
+   * Turns the page behind a wave of colour: once `work` is done, `change` runs inside a view
+   * transition and the wave crosses the screen from `from`, the new page behind it and the old one
+   * ahead. A ring (`from: 'center'`) opens from under `control`, which stays in front until the
+   * ring has left it behind. A press, a scroll or a key ends the turn at once.
+   *
+   * @param {Object} options - The turn.
+   * @param {function(): (void|Promise)} options.change - What turns the page; the new page must
+   *     be there when it returns or resolves (within 200ms).
+   * @param {Promise} [options.work] - What the page waits on first, a request for instance.
+   * @param {string} [options.from='top'] - 'top', 'bottom', 'left', 'right' or 'center'.
+   * @param {HTMLElement} [options.control] - What was pressed: where a ring opens from.
+   * @param {Array<string>} [options.colors] - Four hex colours: deep, vivid, light, pale.
+   * @return {boolean} False when nothing plays: then turn the page yourself.
+   */
+  function sweep(options) {
+    const opts = options || {};
+    if (sweeping || typeof opts.change !== 'function' || !canSweep()) return false;
+    sweeping = true;
+    const from = SWEEP_FROM.includes(opts.from) ? opts.from : SWEEP.from;
+    const control = opts.control instanceof HTMLElement ? opts.control : null;
+    const focused = control && control.contains(document.activeElement) ? document.activeElement : null;
+    if (control) control.inert = true;
+    const giveBack = () => {
+      if (!control || !control.inert) return;
+      control.inert = false;
+      if (focused && focused.isConnected && document.activeElement === document.body) focused.focus({ preventScroll: true });
+    };
+
+    const W = global.innerWidth;
+    const H = global.innerHeight;
+    const ring = from === 'center';
+    const type = ring ? 'center' : from === 'left' || from === 'right' ? 'horizontal' : 'vertical';
+    // The wave goes up from the bottom or across from the left; from the top or the right it is
+    // the same wave in a mirror.
+    const flipX = from === 'right';
+    const flipY = from === 'top';
+    const k = Math.min(Math.max(Math.sqrt((W * H) / SWEEP_PHONE), 0.6), 2.2);
+    const vw = W / k;
+    const vh = H / k;
+    const base = waveStyle(type);
+    base.hairlineWidth /= Math.sqrt(k);
+    base.particleSize /= Math.sqrt(k);
+    const light = onLight(pageColour());
+    const style = base;
+    if (light) {
+      style.strength *= WAVE_LIGHT.colour;
+      style.rimStrength *= WAVE_LIGHT.colour;
+      style.hairlineOpacity *= WAVE_LIGHT.colour;
+      style.gatherGlow *= WAVE_LIGHT.colour;
+    }
+    const total = waveDuration(style);
+    const particles = makeParticles(style);
+    const dots = particles.map(() => ({ x: 0, y: 0, a: 0, size: 0 }));
+    const front = {};
+    const spot = { x: 0, y: 0, a: 0 };
+
+    // Where it leaves from, in the wave's own (mirrored) screen.
+    const box = ring && control ? control.getBoundingClientRect() : null;
+    let css;
+    if (ring) {
+      css = box && box.width > 0
+        ? { x: box.left, y: box.top, w: box.width, h: box.height }
+        : { x: W / 2 - 29 * k, y: H / 2 - 29 * k, w: 58 * k, h: 58 * k };
+      if (flipX) css.x = W - css.x - css.w;
+      if (flipY) css.y = H - css.y - css.h;
+    } else if (type === 'horizontal') {
+      const long = H - 48 * k;
+      css = { x: -20 * k, y: (H - long) / 2, w: 40 * k, h: long };
+    } else {
+      const long = W - 48 * k;
+      css = { x: (W - long) / 2, y: H - 20 * k, w: long, h: 40 * k };
+    }
+    const src = { x: css.x / k, y: css.y / k, w: css.w / k, h: css.h / k };
+    const farthest = box ? Math.hypot(box.width, box.height) / 2 : 0;
+
+    const wave = createWaveCanvas(W, H, vw, vh, style, sweepPalette(opts.colors || null), light);
+    const canvas = wave.canvas;
+    canvas.setAttribute('data-glass-sweep-band', '');
+    if (flipX || flipY) canvas.style.transform = `scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1})`;
+    const rules = sweepRulesOf();
+    const rule = rules && rules.cut;
+    const blurRule = rules && rules.blur;
+    const blurLayer = document.createElement('div');
+    blurLayer.className = 'glass-sweep__blur';
+    blurLayer.setAttribute('aria-hidden', 'true');
+    blurLayer.setAttribute('data-glass-sweep-blur', '');
+    const root = html;
+    let transition = null;
+    let keptFade = null;
+    let renamed = null;
+    let frame = 0;
+    let started = 0;
+
+    /**
+     * Returns mask layers that follow the front's shape (its two rounded ends and its middle,
+     * or one circle for a ring) with an alpha that depends on the distance to the front.
+     *
+     * @param {function(number): number} alphaAt - Alpha at a distance from the front, in points
+     *     (negative behind it).
+     * @param {Array<number>} marks - Distances where the alpha is sampled.
+     * @return {Object} image, size and position lists, one entry per layer.
+     */
+    const frontMask = (alphaAt, marks) => {
+      const real = (x, y) => [(flipX ? vw - x : x) * k, (flipY ? vh - y : y) * k];
+      const r = front.radius;
+      const far = Math.max(...marks);
+      const R = Math.max(r + far, 1);
+      const ds = [-r].concat(marks).filter((dd) => r + dd >= 0).sort((m, n) => m - n);
+      const across = front.sideways;
+      const end = front.spine / front.squash;
+      const out = { image: [], size: [], position: [] };
+      const rx = (across ? R : R / front.squash) * k;
+      const ry = (across ? R / front.squash : R) * k;
+      const radial = ds.map((dd) => `rgba(0,0,0,${clamp01(alphaAt(dd)).toFixed(3)}) ${(((r + dd) / R) * 100).toFixed(2)}%`).join(', ');
+      for (const side of end > 0.5 ? [-1, 1] : [0]) {
+        const [x, y] = real(front.ox + (across ? 0 : side * end), front.oy + (across ? side * end : 0));
+        out.image.push(`radial-gradient(${rx.toFixed(1)}px ${ry.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px, ${radial}, rgba(0,0,0,0) 100%)`);
+        out.size.push('100% 100%');
+        out.position.push('0 0');
+      }
+      if (end > 0.5) {
+        // The middle: a band as long as the spine, the same alpha across the front.
+        const reach = R * k;
+        const [x, y] = real(front.ox, front.oy);
+        const stops = ds.map((dd) => [((R - r - dd) / (2 * R)) * 100, alphaAt(dd)])
+          .concat(ds.slice().reverse().map((dd) => [((R + r + dd) / (2 * R)) * 100, alphaAt(dd)]))
+          .map(([at, al]) => `rgba(0,0,0,${clamp01(al).toFixed(3)}) ${at.toFixed(2)}%`).join(', ');
+        const long = 2 * end * k;
+        out.image.push(`linear-gradient(${across ? 'to right' : 'to bottom'}, ${stops})`);
+        out.size.push(across ? `${(2 * reach).toFixed(1)}px ${long.toFixed(1)}px` : `${long.toFixed(1)}px ${(2 * reach).toFixed(1)}px`);
+        out.position.push(across ? `${(x - reach).toFixed(1)}px ${(y - long / 2).toFixed(1)}px` : `${(x - long / 2).toFixed(1)}px ${(y - reach).toFixed(1)}px`);
+      }
+      return out;
+    };
+    const MASK_PROPS = ['maskImage', 'maskSize', 'maskPosition', 'maskRepeat', 'maskComposite'];
+    /**
+     * Writes a mask into a style.
+     *
+     * @param {CSSStyleDeclaration} target - The style to write.
+     * @param {Object|null} m - image, size, position and composite lists, or null to clear it.
+     */
+    const writeMask = (target, m) => {
+      if (!m) {
+        for (const p of MASK_PROPS) target[p] = '';
+        return;
+      }
+      target.maskImage = m.image.join(', ');
+      target.maskSize = m.size.join(', ');
+      target.maskPosition = m.position.join(', ');
+      target.maskRepeat = 'no-repeat';
+      target.maskComposite = m.composite.join(', ');
+    };
+    const hole = (dd) => 1 - smoothstep(-COVER_ZONE, COVER_ZONE, dd);
+    const HOLE_MARKS = [-COVER_ZONE, -COVER_ZONE / 2, 0, COVER_ZONE / 2, COVER_ZONE];
+    const blurAt = (dd) => Math.exp(-Math.pow(dd / (dd > 0 ? style.blurAhead : style.blurBehind), 2));
+    const BLUR_MARKS = [-2.5, -2, -1.5, -1, -0.5, 0].map((m) => m * style.blurBehind).concat([0.5, 1, 1.5, 2, 2.5].map((m) => m * style.blurAhead));
+
+    /**
+     * Writes where the old page is cut: the screen, less a soft hole around the front (the
+     * original's cover), as layers of mask.
+     */
+    const cut = () => {
+      if (!rule) return;
+      if (!front.launched) {
+        writeMask(rule.style, null);
+        return;
+      }
+      const m = frontMask(hole, HOLE_MARKS);
+      m.image.unshift('linear-gradient(#000, #000)');
+      m.size.unshift('100% 100%');
+      m.position.unshift('0 0');
+      m.composite = ['subtract'].concat(m.image.slice(1).map(() => 'add'));
+      writeMask(rule.style, m);
+    };
+    const uncut = () => {
+      if (rule) writeMask(rule.style, null);
+      if (blurRule) {
+        writeMask(blurRule.style, null);
+        blurRule.style.backdropFilter = '';
+      }
+    };
+
+    /**
+     * Writes the blur along the front (the original's progressive blur): one backdrop blur, as
+     * strong as the wave's energy, masked to fade out ahead of and behind the front. While the
+     * transition holds the pages it is written on the blur layer's group, then on the element.
+     */
+    const blur = () => {
+      const radius = front.energy * style.blur * k;
+      const live = transition && blurRule ? blurRule.style : blurLayer.style;
+      const idle = live === blurLayer.style ? (blurRule ? blurRule.style : null) : blurLayer.style;
+      if (idle) {
+        writeMask(idle, null);
+        idle.backdropFilter = '';
+      }
+      if (radius < 0.3) {
+        writeMask(live, null);
+        live.backdropFilter = '';
+        live.webkitBackdropFilter = '';
+        return;
+      }
+      const m = frontMask(blurAt, BLUR_MARKS);
+      m.composite = m.image.map(() => 'add');
+      writeMask(live, m);
+      live.backdropFilter = `blur(${radius.toFixed(1)}px)`;
+      live.webkitBackdropFilter = live.backdropFilter;
+    };
+
+    /** The old page goes: from here on the wave crosses the new page alone. */
+    const leave = () => {
+      if (transition) transition.skipTransition();
+      giveBack();
+    };
+    const onInput = () => leave();
+    const settle = () => {
+      transition = null;
+      if (keptFade) keptFade.cancel();
+      keptFade = null;
+      uncut();
+      SWEEP_INPUT.forEach((t) => global.removeEventListener(t, onInput, true));
+      root.removeAttribute('data-glass-sweep');
+      if (control) control.removeAttribute('data-glass-sweep-kept');
+      if (renamed) renamed();
+      renamed = null;
+      giveBack();
+    };
+    const finish = () => {
+      cancelAnimationFrame(frame);
+      if (transition) transition.skipTransition();
+      canvas.remove();
+      blurLayer.remove();
+      sweeping = false;
+      giveBack();
+    };
+
+    const tick = (now) => {
+      const p = clamp01((now - started) / (total * 1000));
+      if (p >= 1) {
+        finish();
+        return;
+      }
+      waveFront(p, src, vw, vh, style, front);
+      if (transition) {
+        if (front.hasCleared) leave();
+        else cut();
+        if (keptFade) keptFade.currentTime = smoothstep(0, 1, clamp01((front.radius * k - farthest - 24) / (0.3 * H))) * 1000;
+      }
+      let n = 0;
+      for (const particle of particles) {
+        particleAt(particle, front, src, style, spot);
+        if (spot.a <= 0.002) continue;
+        const dot = dots[n++];
+        dot.x = spot.x;
+        dot.y = spot.y;
+        dot.a = Math.min(spot.a, 1);
+        dot.size = particle.size;
+      }
+      blur();
+      wave.paint(front, rimLumps(p * total, vw, vh, style.rimPulse), dots, n);
+      frame = requestAnimationFrame(tick);
+    };
+    const run = () => {
+      started = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+    /** No transition to turn inside: the page turns at once and the wave crosses the new page. */
+    const alone = (changed) => Promise.resolve(changed).catch(() => {}).then(() => {
+      leave();
+      run();
+    });
+
+    const turn = () => {
+      document.body.appendChild(blurLayer);
+      document.body.appendChild(canvas);
+      renamed = unnameViewTransitions();
+      root.setAttribute('data-glass-sweep', '');
+      if (ring && control) control.setAttribute('data-glass-sweep-kept', '');
+      let changed = Promise.resolve();
+      let late = false;
+      try {
+        transition = document.startViewTransition(async () => {
+          changed = Promise.resolve().then(opts.change);
+          late = !(await Promise.race([
+            changed.then(() => true, () => true),
+            new Promise((done) => setTimeout(() => done(false), SWEEP_FREEZE)),
+          ]));
+        });
+      } catch (e) {
+        settle();
+        changed = Promise.resolve().then(opts.change);
+        alone(changed);
+        return;
+      }
+      const vt = transition;
+      vt.finished.catch(() => {}).then(settle);
+      vt.ready.then(() => {
+        if (late) {
+          vt.skipTransition();
+          alone(changed);
+          return;
+        }
+        if (ring && control) {
+          try {
+            keptFade = root.animate({ opacity: [1, 0] }, { duration: 1000, fill: 'both', easing: 'linear', pseudoElement: '::view-transition-old(glass-sweep-keep)' });
+            keptFade.pause();
+          } catch (e) {
+            keptFade = null;
+          }
+        }
+        SWEEP_INPUT.forEach((t) => global.addEventListener(t, onInput, { capture: true, passive: true }));
+        run();
+      }, () => alone(changed));
+    };
+
+    Promise.resolve(opts.work).then(turn, finish);
+    return true;
+  }
+
+  C.expose('sweep', sweep);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Toasts: the toaster behind LiquidGlass.toast().
+ *
+ * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { html, SVG_NS, spring, rubberBand } = C;
+
+  /* ── Toasts ──
+   *
+   * Ported from Liquid Glass UI's GlassToast (MIT License, Copyright (c) 2026 Bilal Abdullah
+   * Gürşen, https://github.com/bilalgursen/liquid-glass), with its numbers: ARRIVE, LEAVE,
+   * HAZE, the gap and the header. The original leans the page in towards a toast as it arrives,
+   * drawing the page into WebGL; here the page stays still, as the original does without WebGL.
+   * The queue, the timers, the stack's measures and the swipe are the toaster's own (UI SDK's in
+   * the original).
+   */
+
+  /** A toast grows from `from` of its size on this spring as it fades up (Dialog's pane spring). */
+  const TOAST_ARRIVE = { from: 0.8, mass: 1, stiffness: 256, damping: 19.2 };
+  /** A toast goes where it stands: what it says blurs away and the glass fades as it grows. */
+  const TOAST_LEAVE = { time: 0.15, blur: 10, scale: 1.03 };
+  /** The header's frost: how far it reaches past the row, its ramps, its layers and its peak. */
+  const TOAST_HAZE = { x: 40, top: 50, bottom: 40, rampX: 143, rampTop: 120, rampBottom: 0, layers: 4, peak: 2 };
+  /** The toasts' frost (px), which the header's frost is measured against. */
+  const TOAST_BLUR = 10.25;
+  /** The gap between the toasts of an open list, and the header's row and room (px). */
+  const TOAST_GAP = 10;
+  const TOAST_ROW = 44;
+  const TOAST_HEAD = TOAST_ROW + 10;
+  /** How far a swipe must go (px), or how fast (px/ms), to send a toast away. */
+  const TOAST_SWIPE = { distance: 45, speed: 0.11 };
+  const TOAST_TYPES = ['success', 'info', 'warning', 'error', 'loading'];
+  const TOAST_ICONS = {
+    success: '<circle cx="12" cy="12" r="9" opacity="0.35"/><path data-glass-draw d="M8 12.5l2.75 2.75L16 9.5"/>',
+    info: '<circle cx="12" cy="12" r="9" opacity="0.35"/><path d="M12 11v5.5M12 7.75v.01"/>',
+    warning: '<path d="M12 4.5l8.5 14.5h-17z" opacity="0.35"/><path d="M12 10.5v3.75M12 16.9v.01"/>',
+    error: '<circle cx="12" cy="12" r="9" opacity="0.35"/><path d="M9 9l6 6M15 9l-6 6"/>',
+    loading: '<circle cx="12" cy="12" r="9" opacity="0.2"/><path d="M21 12a9 9 0 0 0-9-9"/>',
+  };
+  const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  /**
+   * Returns a spring from 0 to 1 as a CSS linear() easing and the time it is sampled over, so
+   * CSS runs it and the toast needs no frame of script to arrive.
+   *
+   * @param {Object} s - mass, stiffness and damping.
+   * @return {Object} time in seconds and the easing.
+   */
+  function springEasing(s) {
+    const omega = Math.sqrt(Math.max(1, s.stiffness) / Math.max(0.05, s.mass));
+    const zeta = Math.max(0.05, s.damping / (2 * Math.sqrt(Math.max(1, s.stiffness) * Math.max(0.05, s.mass))));
+    const time = Math.min(3, Math.max(0.15, Math.log(500) / (Math.min(zeta, 1) * omega)));
+    const at = (t) => {
+      if (zeta < 1) {
+        const wd = omega * Math.sqrt(1 - zeta * zeta);
+        return 1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + ((zeta * omega) / wd) * Math.sin(wd * t));
+      }
+      return 1 - Math.exp(-omega * t) * (1 + omega * t);
+    };
+    const steps = 24;
+    const points = [];
+    for (let i = 0; i <= steps; i++) points.push(i === steps ? 1 : Number(at((time * i) / steps).toFixed(3)));
+    return { time, easing: 'linear(' + points.join(',') + ')' };
+  }
+
+  /**
+   * Returns the header frost's layers: each more blurred than the one before and begun a step
+   * further in, so the blur grows from nothing instead of a blurred page fading in.
+   *
+   * @param {{left: number, right: number}} cut - How much of the frost the screen's edges cut (px).
+   * @return {Array<Object>} blur and mask of each layer.
+   */
+  function hazeLayers(cut) {
+    const n = Math.max(1, Math.round(TOAST_HAZE.layers));
+    const squares = (n * (n + 1) * (2 * n + 1)) / 6;
+    const most = Math.max(0, TOAST_BLUR * TOAST_HAZE.peak);
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const at = (length, step, less) => ((Math.max(0, length) * step) / n - (less || 0)).toFixed(1) + 'px';
+      const across = 'linear-gradient(to right, transparent ' + at(TOAST_HAZE.rampX, i, cut.left) + ', #000 ' + at(TOAST_HAZE.rampX, i + 1, cut.left) +
+        ', #000 calc(100% - ' + at(TOAST_HAZE.rampX, i + 1, cut.right) + '), transparent calc(100% - ' + at(TOAST_HAZE.rampX, i, cut.right) + '))';
+      const down = 'linear-gradient(to bottom, transparent ' + at(TOAST_HAZE.rampTop, i) + ', #000 ' + at(TOAST_HAZE.rampTop, i + 1) +
+        ', #000 calc(100% - ' + at(TOAST_HAZE.rampBottom, i + 1) + '), transparent calc(100% - ' + at(TOAST_HAZE.rampBottom, i) + '))';
+      out.push({ blur: 'blur(' + ((most * (i + 1)) / Math.sqrt(squares)).toFixed(2) + 'px)', mask: across + ', ' + down });
+    }
+    return out;
+  }
+
+  let toastUid = 0;
+  let toaster = null;
+  const toasterOptions = { side: 'top', align: 'end', offset: 16, maxVisible: 3, duration: 5000, title: '', labels: { less: 'Show less', clear: 'Clear' }, label: 'Notifications' };
+
+  /**
+   * Sets where the toaster stands and how it reads: side ('top' or 'bottom'), align ('start',
+   * 'center' or 'end'), offset (px), maxVisible, duration (ms), title (the open list's name),
+   * labels ({ less, clear }) and label (its accessible name).
+   *
+   * @param {Object} [options] - Any of them.
+   * @return {Object} The options in force.
+   */
+  function configureToaster(options) {
+    Object.assign(toasterOptions, options || {});
+    if (options && options.labels) toasterOptions.labels = Object.assign({ less: 'Show less', clear: 'Clear' }, options.labels);
+    if (toaster) toaster.place();
+    return toasterOptions;
+  }
+
+  /**
+   * Makes a word-or-icon face for a header button: the two lie one over the other and fade
+   * through each other while the face's width follows the one shown.
+   *
+   * @param {string} word - The word.
+   * @param {string} icon - The icon's SVG path data.
+   * @return {Object} el, and show(isWord).
+   */
+  function toastFace(word, icon) {
+    const face = document.createElement('span');
+    face.className = 'glass-toaster__face';
+    face.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icon + '"/></svg>';
+    const text = document.createElement('span');
+    text.className = 'glass-toaster__word';
+    text.setAttribute('aria-hidden', 'true');
+    text.textContent = word;
+    face.append(text);
+    const show = (isWord) => {
+      face.toggleAttribute('data-word', isWord);
+      const w = isWord ? text.offsetWidth : face.firstElementChild.getBoundingClientRect().width;
+      if (w > 0) face.style.setProperty('--glass-face-w', w + 'px');
+    };
+    return { el: face, show };
+  }
+
+  /**
+   * Builds the toaster on first use: the region, its list and the open list's header.
+   *
+   * @return {Object} The toaster.
+   */
+  function getToaster() {
+    if (toaster && toaster.region.isConnected) return toaster;
+    const region = document.createElement('section');
+    region.className = 'glass-toaster';
+    region.tabIndex = -1;
+    const list = document.createElement('ol');
+    list.className = 'glass-toaster__list';
+    list.setAttribute('aria-live', 'polite');
+    region.append(list);
+
+    const head = document.createElement('div');
+    head.className = 'glass-toaster__head';
+    head.inert = true;
+    const haze = document.createElement('span');
+    haze.className = 'glass-toaster__haze';
+    haze.setAttribute('aria-hidden', 'true');
+    const row = document.createElement('div');
+    row.className = 'glass-toaster__row';
+    const name = document.createElement('span');
+    name.className = 'glass-toaster__name';
+    const less = document.createElement('button');
+    less.type = 'button';
+    less.className = 'glass-toaster__button';
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'glass-toaster__button';
+    row.append(name, less, clear);
+    head.append(haze, row);
+    region.append(head);
+    document.body.append(region);
+    if (region.showPopover) {
+      region.setAttribute('popover', 'manual');
+      try { region.showPopover(); } catch (e) { /* not in the top layer: it stands fixed all the same */ }
+    }
+
+    const t = {
+      region, list, head, items: [], queue: [], listed: false, hovered: false, focused: false,
+      lessFace: null, clearFace: null, clearing: false,
+    };
+
+    /** Writes where the region stands, its name and its header's words. */
+    t.place = () => {
+      const o = toasterOptions;
+      const edge = Math.max(0, o.offset) + 'px';
+      region.dataset.side = o.side === 'bottom' ? 'bottom' : 'top';
+      region.setAttribute('aria-label', o.label);
+      const s = region.style;
+      s.inset = 'auto';
+      s.translate = '';
+      if (o.side === 'bottom') s.bottom = 'calc(env(safe-area-inset-bottom, 0px) + ' + edge + ')';
+      else s.top = 'calc(env(safe-area-inset-top, 0px) + ' + edge + ')';
+      if (o.align === 'center') { s.left = '50%'; s.translate = '-50% 0'; }
+      else if (o.align === 'start') s.insetInlineStart = 'calc(env(safe-area-inset-left, 0px) + ' + edge + ')';
+      else s.insetInlineEnd = 'calc(env(safe-area-inset-right, 0px) + ' + edge + ')';
+      name.textContent = o.title || '';
+      less.setAttribute('aria-label', o.labels.less);
+      clear.setAttribute('aria-label', o.labels.clear);
+      const up = o.side === 'bottom' ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6';
+      less.replaceChildren();
+      clear.replaceChildren();
+      t.lessFace = toastFace(o.labels.less, up);
+      t.clearFace = toastFace(o.labels.clear, 'M6 6l12 12M18 6L6 18');
+      less.append(t.lessFace.el);
+      clear.append(t.clearFace.el);
+      t.reach(t.clearing);
+      t.haze();
+    };
+
+    /** Writes the header frost, cut where the screen ends. */
+    t.haze = () => {
+      const box = region.getBoundingClientRect();
+      const cut = {
+        left: Math.max(0, Math.ceil(TOAST_HAZE.x - box.left)),
+        right: Math.max(0, Math.ceil(TOAST_HAZE.x - (html.clientWidth - box.right))),
+      };
+      haze.style.inset = -TOAST_HAZE.top + 'px ' + (cut.right - TOAST_HAZE.x) + 'px ' + -TOAST_HAZE.bottom + 'px ' + (cut.left - TOAST_HAZE.x) + 'px';
+      haze.replaceChildren(...hazeLayers(cut).map((layer) => {
+        const span = document.createElement('span');
+        span.style.backdropFilter = layer.blur;
+        span.style.webkitBackdropFilter = layer.blur;
+        span.style.maskImage = layer.mask;
+        span.style.webkitMaskImage = layer.mask;
+        return span;
+      }));
+    };
+
+    /**
+     * Turns the header's buttons: the clear button opens into its word while reached for, and
+     * the other folds into its arrow.
+     *
+     * @param {boolean} on - Whether the clear button is reached for.
+     */
+    t.reach = (on) => {
+      t.clearing = on;
+      less.style.setProperty('--glass-toast-pad', on ? '10px' : '14px');
+      clear.style.setProperty('--glass-toast-pad', on ? '14px' : '10px');
+      if (t.lessFace) t.lessFace.show(!on);
+      if (t.clearFace) t.clearFace.show(on);
+    };
+    clear.addEventListener('pointerenter', () => t.reach(true));
+    clear.addEventListener('pointerleave', () => t.reach(false));
+    clear.addEventListener('focus', () => { if (clear.matches(':focus-visible')) t.reach(true); });
+    clear.addEventListener('blur', () => t.reach(false));
+    less.addEventListener('click', () => { t.listed = false; t.layout(); });
+    clear.addEventListener('click', () => dismissToast());
+
+    /** Lays the stack out: the measures the CSS mixes from pile to list. */
+    t.layout = () => {
+      const staying = t.items.filter((item) => !item.ending);
+      const count = staying.length;
+      if (count < 2) t.listed = false;
+      const open = t.listed && count > 1;
+      let offset = 0;
+      staying.forEach((item, i) => {
+        const el = item.el;
+        const h = item.height;
+        el.style.setProperty('--toast-index', i);
+        el.style.setProperty('--toast-offset', offset + 'px');
+        el.style.setProperty('--toast-height', h + 'px');
+        el.toggleAttribute('data-front', i === 0);
+        offset += h;
+      });
+      const front = staying[0] ? staying[0].height : 0;
+      const rs = region.style;
+      rs.setProperty('--toast-front-height', front + 'px');
+      rs.setProperty('--toast-count', Math.max(count, 1));
+      rs.setProperty('--toast-stack-height', offset + 'px');
+      rs.setProperty('--glass-toast-gap', TOAST_GAP + 'px');
+      rs.setProperty('--glass-toast-open', open ? 1 : 0);
+      rs.setProperty('--glass-toast-head', open ? TOAST_HEAD + 'px' : '0px');
+      rs.setProperty('--glass-toast-behind', open ? 'visible' : 'hidden');
+      region.toggleAttribute('data-listed', open);
+      const shown = open && count > 1;
+      head.toggleAttribute('data-shown', shown);
+      head.inert = !shown;
+      if (!shown && t.clearing) t.reach(false);
+      region.toggleAttribute('data-empty', t.items.length === 0);
+      t.timers();
+    };
+
+    /** Runs the toasts' timers, or holds them while the stack is pointed at, focused or hidden. */
+    t.timers = () => {
+      const hold = t.hovered || t.focused || document.hidden;
+      t.items.forEach((item) => {
+        if (item.ending || !isFinite(item.duration)) return;
+        if (hold) {
+          if (item.timer) {
+            global.clearTimeout(item.timer);
+            item.timer = 0;
+            item.left -= performance.now() - item.since;
+          }
+        } else if (!item.timer) {
+          item.since = performance.now();
+          item.timer = global.setTimeout(() => dismissToast(item.id), Math.max(0, item.left));
+        }
+      });
+    };
+
+    region.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { t.hovered = true; t.timers(); } });
+    region.addEventListener('pointerleave', () => { t.hovered = false; t.timers(); });
+    region.addEventListener('focusin', (e) => {
+      t.focused = true;
+      t.timers();
+      // The keyboard's focus coming in opens the pile: the toasts behind the newest can then be reached.
+      if (!t.listed && t.items.length > 1 && e.target.matches(':focus-visible')) { t.listed = true; t.layout(); }
+    });
+    region.addEventListener('focusout', (e) => {
+      if (region.contains(e.relatedTarget)) return;
+      t.focused = false;
+      t.timers();
+    });
+    // A press on the pile opens it: on a toast, not on one of its buttons, and not at the end of a swipe.
+    let down = { x: 0, y: 0 };
+    region.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+    region.addEventListener('click', (e) => {
+      if (t.listed || t.items.filter((item) => !item.ending).length < 2) return;
+      if (e.target.closest('button, a, input, textarea, select') || !e.target.closest('.glass-toast')) return;
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+      t.listed = true;
+      t.layout();
+    });
+    region.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const item = t.items.find((it) => it.el.contains(document.activeElement)) || t.items.find((it) => !it.ending);
+      if (item) dismissToast(item.id);
+    });
+    document.addEventListener('visibilitychange', () => t.timers());
+    global.addEventListener('resize', () => t.haze());
+    toaster = t;
+    t.place();
+    return t;
+  }
+
+  // F6 brings the keyboard to the toasts.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'F6' || !toaster || !toaster.items.length) return;
+    e.preventDefault();
+    const front = toaster.items.find((item) => !item.ending);
+    (front ? front.el : toaster.region).focus();
+  });
+
+  /**
+   * Fills a toast's content: its type's icon, its title and description, and its buttons.
+   *
+   * @param {Object} item - The toast.
+   */
+  function paintToast(item) {
+    const el = item.el;
+    if (item.type) el.dataset.type = item.type;
+    else delete el.dataset.type;
+    el.setAttribute('role', item.type === 'error' ? 'alert' : 'status');
+    const content = el.querySelector('.glass-toast__content');
+    content.replaceChildren();
+    if (item.icon !== null && (item.icon || TOAST_ICONS[item.type])) {
+      if (item.icon instanceof Node) content.append(item.icon);
+      else {
+        const svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('class', 'glass-toast__icon');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('aria-hidden', 'true');
+        if (item.type === 'loading') svg.setAttribute('data-glass-spin', '');
+        svg.innerHTML = item.icon || TOAST_ICONS[item.type];
+        content.append(svg);
+      }
+    }
+    const text = document.createElement('div');
+    text.className = 'glass-toast__text';
+    const title = document.createElement('div');
+    title.className = 'glass-toast__title';
+    title.textContent = item.title;
+    text.append(title);
+    if (item.description) {
+      const description = document.createElement('div');
+      description.className = 'glass-toast__description';
+      description.textContent = item.description;
+      text.append(description);
+    }
+    content.append(text);
+    if (item.cancel) {
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'glass-toast__cancel';
+      cancel.textContent = item.cancel.label;
+      cancel.addEventListener('click', () => {
+        Promise.resolve(item.cancel.onCancel && item.cancel.onCancel()).finally(() => dismissToast(item.id));
+      });
+      content.append(cancel);
+    }
+    if (item.action) {
+      const action = document.createElement('button');
+      action.type = 'button';
+      action.className = 'glass-toast__action';
+      action.textContent = item.action.label;
+      action.addEventListener('click', () => {
+        const result = item.action.onAction && item.action.onAction();
+        // A promise keeps the toast open and the button pending until it settles.
+        if (result && typeof result.then === 'function') {
+          action.setAttribute('data-pending', '');
+          action.disabled = true;
+          result.then(() => dismissToast(item.id), () => { action.removeAttribute('data-pending'); action.disabled = false; });
+        } else dismissToast(item.id);
+      });
+      content.append(action);
+    }
+  }
+
+  /**
+   * Measures a toast's own height: what it says, with its padding.
+   *
+   * @param {Object} item - The toast.
+   * @return {number} Its height in px.
+   */
+  function measureToast(item) {
+    const body = item.el.querySelector('.glass-toast__body');
+    const content = item.el.querySelector('.glass-toast__content');
+    const cs = getComputedStyle(body);
+    return Math.ceil(content.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom));
+  }
+
+  /**
+   * Lets a toast be swiped away: sideways, or towards the edge it stands at.
+   *
+   * @param {Object} item - The toast.
+   * @param {Object} t - The toaster.
+   */
+  function swipeToast(item, t) {
+    const el = item.el;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.target.closest('button, a') || item.ending) return;
+      const x0 = e.clientX;
+      const y0 = e.clientY;
+      const t0 = performance.now();
+      let axis = '';
+      const up = t.region.dataset.side === 'top' ? -1 : 1;
+      const move = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        const dx = ev.clientX - x0;
+        const dy = ev.clientY - y0;
+        if (!axis && Math.hypot(dx, dy) > 4) {
+          axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+          el.setAttribute('data-swiping', '');
+          try { el.setPointerCapture(e.pointerId); } catch (err) { /* already released */ }
+        }
+        if (axis === 'x') el.style.setProperty('--toast-swipe-x', dx + 'px');
+        // Towards the edge freely; away from it, against a rubber band.
+        if (axis === 'y') el.style.setProperty('--toast-swipe-y', (dy * up > 0 ? dy : rubberBand(dy, 12)) + 'px');
+      };
+      const end = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', end);
+        el.removeEventListener('pointercancel', end);
+        el.removeAttribute('data-swiping');
+        const dx = ev.clientX - x0;
+        const dy = ev.clientY - y0;
+        const speed = (axis === 'x' ? Math.abs(dx) : Math.abs(dy)) / Math.max(1, performance.now() - t0);
+        const far = axis === 'x' ? Math.abs(dx) : dy * up;
+        if (axis && ev.type === 'pointerup' && (far > TOAST_SWIPE.distance || (speed > TOAST_SWIPE.speed && far > 8))) {
+          el.dataset.swipeDirection = axis === 'x' ? (dx > 0 ? 'right' : 'left') : up < 0 ? 'up' : 'down';
+          dismissToast(item.id);
+        } else {
+          el.style.removeProperty('--toast-swipe-x');
+          el.style.removeProperty('--toast-swipe-y');
+        }
+      };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
+    });
+  }
+
+  /**
+   * Shows a queued toast: it is laid out behind nothing, then fades up and grows on a spring.
+   *
+   * @param {Object} item - The toast.
+   * @param {Object} t - The toaster.
+   */
+  function mountToast(item, t) {
+    const el = document.createElement('li');
+    el.className = 'glass-toast';
+    el.tabIndex = 0;
+    el.setAttribute('aria-atomic', 'true');
+    el.innerHTML = '<div class="glass-toast__body"><div class="glass-toast__content"></div></div>' +
+      '<button class="glass-toast__close" type="button" aria-label="Close">' + CROSS + '</button>';
+    item.el = el;
+    paintToast(item);
+    el.querySelector('.glass-toast__close').addEventListener('click', () => dismissToast(item.id));
+    const spring = springEasing(TOAST_ARRIVE);
+    el.style.setProperty('--glass-toast-from', String(TOAST_ARRIVE.from));
+    el.style.setProperty('--glass-toast-time', spring.time.toFixed(3) + 's');
+    el.style.setProperty('--glass-toast-spring', spring.easing);
+    el.style.setProperty('--glass-toast-wait', '0ms');
+    el.style.setProperty('--glass-toast-leave', TOAST_LEAVE.time + 's');
+    el.style.setProperty('--glass-toast-leave-blur', TOAST_LEAVE.blur + 'px');
+    el.style.setProperty('--glass-toast-leave-scale', String(TOAST_LEAVE.scale));
+    el.setAttribute('data-starting', '');
+    t.list.prepend(el);
+    item.height = measureToast(item);
+    t.items.unshift(item);
+    swipeToast(item, t);
+    t.layout();
+    // The next frame it arrives: its starting look goes and the spring runs.
+    global.requestAnimationFrame(() => global.requestAnimationFrame(() => {
+      el.setAttribute('data-arriving', '');
+      el.removeAttribute('data-starting');
+      global.setTimeout(() => el.removeAttribute('data-arriving'), spring.time * 1000 + 50);
+    }));
+    if (global.ResizeObserver) {
+      new ResizeObserver(() => {
+        const h = measureToast(item);
+        if (h > 0 && h !== item.height && !item.ending) { item.height = h; t.layout(); }
+      }).observe(el.querySelector('.glass-toast__content'));
+    }
+  }
+
+  /** Brings queued toasts in while there is room. */
+  function fillToaster() {
+    const t = getToaster();
+    while (t.queue.length && t.items.filter((item) => !item.ending).length < Math.max(1, toasterOptions.maxVisible)) {
+      mountToast(t.queue.shift(), t);
+    }
+  }
+
+  /**
+   * Shows a toast, or updates the one with the same id.
+   *
+   * @param {string} title - What it says.
+   * @param {Object} [options] - description, type, icon (SVG markup or a node; null for none),
+   *     action { label, onAction }, cancel { label, onCancel }, duration (ms) and id.
+   * @return {string|number} The toast's id.
+   */
+  function toast(title, options) {
+    const o = options || {};
+    const t = getToaster();
+    const id = o.id !== undefined ? o.id : ++toastUid;
+    const type = TOAST_TYPES.includes(o.type) ? o.type : '';
+    const duration = o.duration !== undefined ? o.duration : type === 'loading' ? Infinity : toasterOptions.duration;
+    const existing = t.items.find((item) => item.id === id && !item.ending) || t.queue.find((item) => item.id === id);
+    if (existing) {
+      Object.assign(existing, { title: String(title), description: o.description || '', type, icon: o.icon, action: o.action, cancel: o.cancel, duration, left: duration });
+      if (existing.el) {
+        paintToast(existing);
+        if (existing.timer) global.clearTimeout(existing.timer);
+        existing.timer = 0;
+        t.layout();
+      }
+      return id;
+    }
+    t.queue.push({ id, title: String(title), description: o.description || '', type, icon: o.icon, action: o.action, cancel: o.cancel, duration, left: duration, timer: 0, since: 0, ending: false });
+    fillToaster();
+    return id;
+  }
+
+  /**
+   * Sends a toast away where it stands, or every toast.
+   *
+   * @param {string|number} [id] - The toast; left out, all of them.
+   */
+  function dismissToast(id) {
+    if (!toaster) return;
+    const t = toaster;
+    if (id === undefined) t.queue.length = 0;
+    else t.queue = t.queue.filter((item) => item.id !== id);
+    t.items.filter((item) => !item.ending && (id === undefined || item.id === id)).forEach((item) => {
+      // It keeps the place it had while the others close up.
+      const el = item.el;
+      ['--toast-index', '--toast-offset'].forEach((p) => el.style.setProperty(p.replace('--toast', '--glass-toast'), el.style.getPropertyValue(p)));
+      el.style.setProperty('--glass-toast-count', t.region.style.getPropertyValue('--toast-count'));
+      el.style.setProperty('--glass-toast-stack', t.region.style.getPropertyValue('--toast-stack-height'));
+      item.ending = true;
+      global.clearTimeout(item.timer);
+      const focused = el.contains(document.activeElement);
+      el.setAttribute('data-ending', '');
+      el.removeAttribute('data-arriving');
+      el.inert = true;
+      global.setTimeout(() => {
+        el.remove();
+        t.items = t.items.filter((other) => other !== item);
+        t.layout();
+        fillToaster();
+      }, 320);
+      if (focused) {
+        const next = t.items.find((other) => !other.ending);
+        (next ? next.el : t.region).focus({ preventScroll: true });
+      }
+    });
+    t.layout();
+    fillToaster();
+  }
+
+  // The types, the dismissal and a promise's three messages hang off toast() itself.
+  toast.success = (title, o) => toast(title, Object.assign({}, o, { type: 'success' }));
+  toast.info = (title, o) => toast(title, Object.assign({}, o, { type: 'info' }));
+  toast.warning = (title, o) => toast(title, Object.assign({}, o, { type: 'warning' }));
+  toast.error = (title, o) => toast(title, Object.assign({}, o, { type: 'error' }));
+  toast.loading = (title, o) => toast(title, Object.assign({}, o, { type: 'loading' }));
+  toast.dismiss = dismissToast;
+  /**
+   * Shows a loading toast for a promise, then its success or its error in the same place.
+   *
+   * @param {Promise} promise - What runs.
+   * @param {Object} messages - loading, success and error: text, or a function of the result.
+   * @return {Promise} The promise.
+   */
+  toast.promise = (promise, messages) => {
+    const m = messages || {};
+    const id = toast(m.loading || 'Loading…', { type: 'loading' });
+    const say = (what, value, fallback) => (typeof what === 'function' ? what(value) : what || fallback);
+    Promise.resolve(promise).then(
+      (value) => toast(say(m.success, value, 'Done'), { id, type: 'success' }),
+      (error) => toast(say(m.error, error, 'Something went wrong'), { id, type: 'error' }),
+    );
+    return promise;
   };
 
-  if (html.dataset.glassAuto !== 'off') {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => init());
-    else init();
+  C.expose('toast', toast);
+  C.expose('toaster', configureToaster);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Search: a field that looks in layers, buds them off as droplets
+ * and grows into its results.
+ *
+ * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, popup.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { blockers, liquidMotion, spring, aim, stepSpring, settled, clamp01, lerp, smoothstep,
+    GOO_CELL, roundRect, melt, createGoo, paintGoo } = C;
+
+  /* ── Search ──
+   *
+   * Ported from Liquid Glass UI's GlassSearch and the budding of its glass (BUD, SPRINGS.bud* in
+   * engine.ts, glass-layer.tsx). MIT License, Copyright (c) 2026 Bilal Abdullah Gürşen.
+   * https://github.com/bilalgursen/liquid-glass
+   * The original draws the field and its droplets in WebGL; here the field's glass hands over to
+   * a __goo element masked to the same melted outline while the droplets move.
+   */
+
+  /** The field's own timing and measures, as in the original's SEARCH. */
+  const SEARCH = {
+    height: 48,
+    droplets: 4,
+    gap: 8,
+    bodyMin: 120,
+    opening: { mass: 7, stiffness: 586, damping: 132 },
+    closing: { mass: 4, stiffness: 307, damping: 132 },
+    meltMs: 91,
+    rowMs: 500,
+    rowBackMs: 248,
+    flowSpeed: 44,
+    flowGap: 40,
+    arriveMs: 149,
+    arriveScale: 1.1,
+  };
+  /** A row of droplets budding off the field's end, as in the original's BUD. */
+  const BUD = { wait: 0.117, lead: 0.05, stagger: 0.02, from: 0.5, seed: 0.35, grown: 0.55, grownStep: 0.05, overshoot: 0.06, softness: 0.26 };
+  /** The body pulling back, a droplet on its way out, and all of it going back in (budBody, budOut, budIn). */
+  const BUD_BODY = { w: 9, z: 0.6 };
+  const BUD_OUT = { w: 10.8, z: 0.75 };
+  const BUD_IN = { w: 31.46, z: 1 };
+  const SEARCH_LENS = '<svg class="glass-search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+  let searchUid = 0;
+
+  /**
+   * Turns a spring given by mass, stiffness and damping into the engine's frequency and ratio.
+   *
+   * @param {Object} s - mass, stiffness and damping.
+   * @return {Object} Angular frequency w and damping ratio z.
+   */
+  function massSpring(s) {
+    const m = Math.max(0.05, s.mass);
+    const k = Math.max(1, s.stiffness);
+    return { w: Math.sqrt(k / m), z: Math.max(0.05, s.damping) / (2 * Math.sqrt(k * m)) };
   }
+
+  /**
+   * Folds text for matching: no case and no accents (ç = c, İ = i).
+   *
+   * @param {string} text - The text.
+   * @return {string} The folded text.
+   */
+  function fold(text) {
+    return String(text).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').toLowerCase();
+  }
+
+  /**
+   * Scores how well a result answers what was typed: the start of the label counts most, then
+   * the start of a word, then anywhere, then a keyword.
+   *
+   * @param {Object} item - The result.
+   * @param {string} typed - What was typed, folded.
+   * @return {number} 0 when it does not match at all.
+   */
+  function rankItem(item, typed) {
+    if (!typed) return 1;
+    const text = fold(item.label);
+    if (text.startsWith(typed)) return 5;
+    if (text.split(/[\s\-_./]+/).some((word) => word.startsWith(typed))) return 4;
+    if (text.includes(typed)) return 3;
+    if (item.keywords && item.keywords.some((word) => fold(word).includes(typed))) return 2;
+    return 0;
+  }
+
+  /**
+   * Makes a copy of an icon given as SVG markup or as a node.
+   *
+   * @param {string|Node} [icon] - The icon.
+   * @return {?Node} Its copy, or null.
+   */
+  function iconOf(icon) {
+    if (!icon) return null;
+    if (icon instanceof Node) return icon.cloneNode(true);
+    const t = document.createElement('template');
+    t.innerHTML = String(icon).trim();
+    return t.content;
+  }
+
+  /**
+   * Makes a small element of a given class, with optional text.
+   *
+   * @param {string} tag - The tag name.
+   * @param {string} className - Its class.
+   * @param {string} [text] - Its text.
+   * @return {HTMLElement} The element.
+   */
+  function make(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  /**
+   * Turns a .glass-search into a field that looks in several layers at once and opens into its
+   * results; its layers bud off its end as droplets while it waits empty.
+   *
+   * @param {HTMLElement} el - The .glass-search, with its __field, __row and __input.
+   * @param {Object} [options] - layers ([{ value, label, icon, items, search }]), onAction(item,
+   *     layer), onQueryChange(query), defaultLayer, onLayerChange(layer), layersAfter (ms, 2000),
+   *     arrive (boolean), empty (text, 'No results'), limit (50).
+   * @return {?Object} The field: clear(), pick(layer) and focus(); null without its parts.
+   */
+  function search(el, options) {
+    if (!el) return null;
+    if (el.__glassSearch) return el.__glassSearch;
+    const field = el.querySelector('.glass-search__field');
+    const row = el.querySelector('.glass-search__row');
+    const input = el.querySelector('.glass-search__input');
+    if (!field || !row || !input) return null;
+    const o = Object.assign({ layers: [], layersAfter: 2000, arrive: false, empty: 'No results', limit: 50, defaultLayer: null }, options);
+    const layers = o.layers || [];
+    const H = SEARCH.height;
+    const uid = 'glass-search-' + (++searchUid);
+    el.classList.add('is-enhanced');
+
+    // The parts the field grows: what cuts the results, the text's room, the results, the droplets.
+    const clip = make('div', 'glass-search__clip');
+    field.insertBefore(clip, row);
+    clip.append(row);
+    if (!row.querySelector('.glass-search__icon')) row.insertAdjacentHTML('afterbegin', SEARCH_LENS);
+    const room = make('div', 'glass-search__room');
+    input.replaceWith(room);
+    room.append(input);
+    const placeholder = input.getAttribute('placeholder') || '';
+    const shade = make('span', 'glass-search__placeholder');
+    shade.setAttribute('aria-hidden', 'true');
+    const sizer = make('span', 'glass-search__sizer', placeholder);
+    const completion = make('span', 'glass-search__completion');
+    completion.setAttribute('aria-hidden', 'true');
+    room.append(shade, completion);
+    const chosenPill = make('button', 'glass-search__pick');
+    chosenPill.type = 'button';
+    chosenPill.setAttribute('aria-pressed', 'true');
+    chosenPill.hidden = true;
+    row.insertBefore(chosenPill, room);
+    const topIcon = make('span', 'glass-search__top');
+    topIcon.setAttribute('aria-hidden', 'true');
+    topIcon.hidden = true;
+    row.append(topIcon);
+    const results = make('div', 'glass-search__results');
+    const line = make('div', 'glass-search__line');
+    line.setAttribute('aria-hidden', 'true');
+    line.hidden = true;
+    const chipRow = make('div', 'glass-search__chips');
+    chipRow.hidden = true;
+    const list = make('div', 'glass-search__list');
+    list.id = uid + '-list';
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', input.getAttribute('aria-label') || 'Results');
+    const emptyNote = make('div', 'glass-search__empty', o.empty);
+    emptyNote.hidden = true;
+    const status = make('div', 'glass-search__status');
+    status.setAttribute('role', 'status');
+    results.append(line, chipRow, list, emptyNote);
+    clip.append(results);
+    el.append(status);
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-controls', list.id);
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('autocorrect', 'off');
+    input.setAttribute('enterkeyhint', 'search');
+    input.spellcheck = false;
+    if (o.arrive) {
+      el.setAttribute('data-glass-arrive', '');
+      el.style.setProperty('--glass-search-from', String(SEARCH.arriveScale));
+      el.style.setProperty('--glass-search-ms', SEARCH.arriveMs + 'ms');
+    }
+
+    let query = input.value || '';
+    let layer = o.defaultLayer;
+    let revision = 0;
+    let remote = {};
+    let waiting = 0;
+    let asking = null;
+    let rows = [];
+    let top = null;
+    let rest = '';
+    let highlight = -1;
+    let open = false;
+    let leaving = false;
+    let focused = false;
+    let hovered = false;
+    let apart = false;
+    let melting = false;
+    let restTimer = 0;
+    let meltTimer = 0;
+    let drops = [];
+    let buttons = [];
+
+    const chosen = () => layers.find((l) => l.value === layer) || null;
+    const active = () => query !== '' || chosen() !== null;
+    const blocked = () => blockers.some((m) => m.matches);
+
+    /** Asks the layers that answer later, and forgets what an earlier question asked. */
+    function ask() {
+      if (asking) asking.abort();
+      asking = null;
+      waiting = 0;
+      if (!active()) {
+        remote = {};
+        return;
+      }
+      const asked = layers.filter((l) => l.search && (!layer || l.value === layer));
+      if (!asked.length) return;
+      const abort = new AbortController();
+      asking = abort;
+      waiting = asked.length;
+      const q = query;
+      asked.forEach((l) => {
+        Promise.resolve()
+          .then(() => l.search(q, abort.signal))
+          .then((items) => { if (asking === abort) remote[l.value] = items || []; }, () => {})
+          .finally(() => {
+            if (asking !== abort) return;
+            waiting--;
+            update();
+          });
+      });
+    }
+
+    /**
+     * Gathers and ranks what every layer (or the chosen one) has for what is typed.
+     *
+     * @return {Object} rows (best first) and answered (the layers that had something).
+     */
+    function collect() {
+      if (!active()) return { rows: [], answered: new Set() };
+      const typed = fold(query.trim());
+      const only = chosen();
+      const seen = new Set();
+      const found = [];
+      layers.forEach((l) => {
+        if (only && l !== only) return;
+        const own = (l.items || []).map((item) => ({ item, score: rankItem(item, typed) }));
+        // A layer that searched for itself has matched already: its results are only ranked.
+        const sent = (remote[l.value] || []).map((item) => ({ item, score: Math.max(1, rankItem(item, typed)) }));
+        own.concat(sent).forEach(({ item, score }) => {
+          const key = l.value + ':' + item.value;
+          if (score <= 0 || seen.has(key)) return;
+          seen.add(key);
+          found.push({ key, item, layer: l, score });
+        });
+      });
+      // The best first; equals keep the layers' order (the sort is stable).
+      found.sort((a, b) => b.score - a.score);
+      return { rows: found.slice(0, Math.max(1, o.limit)), answered: new Set(found.map((r) => r.layer)) };
+    }
+
+    /**
+     * Builds a pill that names a layer: the chosen one in the field, or a chip under it.
+     *
+     * @param {HTMLButtonElement} button - The button to fill.
+     * @param {Object} l - The layer.
+     */
+    function fillPill(button, l) {
+      button.replaceChildren();
+      const icon = iconOf(l.icon);
+      if (icon) button.append(icon);
+      button.append(l.label);
+    }
+
+    /** Writes the list's options, and its highlight. */
+    function paintRows() {
+      const root = !chosen();
+      list.replaceChildren(...rows.map((r, i) => {
+        const option = make('div', 'glass-search__option');
+        option.id = uid + '-' + i;
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', String(i === highlight));
+        if (r.item.disabled) option.setAttribute('aria-disabled', 'true');
+        const icon = make('span', 'glass-search__option-icon');
+        icon.setAttribute('aria-hidden', 'true');
+        const glyph = iconOf(r.item.icon || r.layer.icon);
+        if (glyph) icon.append(glyph);
+        const text = make('span', 'glass-search__option-text');
+        text.append(make('span', 'glass-search__option-label', r.item.label));
+        if (r.item.description) text.append(make('span', 'glass-search__option-description', r.item.description));
+        option.append(icon, text);
+        if (root) option.append(make('span', 'glass-search__option-layer', r.layer.label));
+        option.addEventListener('pointermove', () => setHighlight(i));
+        option.addEventListener('mousedown', (e) => e.preventDefault());
+        option.addEventListener('click', () => choose(i));
+        return option;
+      }));
+      list.classList.toggle('has-rows', rows.length > 0);
+      setHighlight(highlight);
+    }
+
+    /**
+     * Moves the highlight to a result.
+     *
+     * @param {number} i - The result's index, or -1 for none.
+     */
+    function setHighlight(i) {
+      highlight = i;
+      [...list.children].forEach((option, j) => option.setAttribute('aria-selected', String(j === i)));
+      const current = list.children[i];
+      if (current && open) {
+        input.setAttribute('aria-activedescendant', current.id);
+        // Only the list scrolls: scrollIntoView would also scroll what cuts the results.
+        if (current.offsetTop < list.scrollTop) list.scrollTop = current.offsetTop - 6;
+        else if (current.offsetTop + current.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = current.offsetTop + current.offsetHeight - list.clientHeight + 6;
+      } else input.removeAttribute('aria-activedescendant');
+    }
+
+    /** Draws the placeholder: still while it fits, flowing without end while it does not. */
+    function paintPlaceholder() {
+      shade.replaceChildren(sizer);
+      shade.classList.remove('is-flowing');
+      if (query || !placeholder) return;
+      const flow = sizer.offsetWidth > room.clientWidth + 0.5 ? sizer.offsetWidth : 0;
+      if (!flow) {
+        shade.append(placeholder);
+        return;
+      }
+      shade.classList.add('is-flowing');
+      const strip = make('span', 'glass-search__flow');
+      strip.style.setProperty('--glass-search-flow', ((flow + SEARCH.flowGap) / SEARCH.flowSpeed).toFixed(2) + 's');
+      for (let i = 0; i < 2; i++) {
+        const copy = make('span', '', placeholder);
+        copy.style.paddingRight = SEARCH.flowGap + 'px';
+        strip.append(copy);
+      }
+      shade.append(strip);
+    }
+
+    /** Brings the page up to date with what is typed, the chosen layer and what has answered. */
+    function update() {
+      const found = collect();
+      const only = chosen();
+      const chips = only ? [] : layers.filter((l) => found.answered.has(l));
+      const loading = waiting > 0;
+      const nowOpen = active() && (found.rows.length > 0 || !loading);
+      if (nowOpen) {
+        leaving = false;
+        const before = rows.length ? rows[highlight] && rows[highlight].key : null;
+        rows = found.rows;
+        const kept = rows.findIndex((r) => r.key === before);
+        highlight = kept >= 0 ? kept : rows.findIndex((r) => !r.item.disabled);
+        paintRows();
+        chipRow.replaceChildren(...chips.map((l) => {
+          const chip = make('button', 'glass-search__pick');
+          chip.type = 'button';
+          chip.setAttribute('aria-pressed', 'false');
+          fillPill(chip, l);
+          chip.addEventListener('click', () => pick(l.value));
+          return chip;
+        }));
+        chipRow.hidden = chips.length < 2;
+        emptyNote.hidden = loading || rows.length > 0;
+        list.inert = false;
+        list.removeAttribute('aria-hidden');
+        line.hidden = false;
+        status.textContent = rows.length ? rows.length + (rows.length === 1 ? ' result' : ' results') : o.empty;
+      } else if (open) {
+        // Closing, the results stay in the glass until it has shut over them: the edge cuts them.
+        leaving = true;
+        list.inert = true;
+        list.setAttribute('aria-hidden', 'true');
+        chipRow.inert = true;
+        emptyNote.hidden = true;
+        status.textContent = '';
+      }
+      chipRow.inert = !nowOpen;
+      open = nowOpen;
+      el.classList.toggle('is-open', open);
+      el.classList.toggle('is-leaving', leaving && !open);
+      input.setAttribute('aria-expanded', String(open));
+      if (!open) input.removeAttribute('aria-activedescendant');
+
+      // The best match completes what is typed, when it begins with it.
+      top = open ? rows[0] || null : null;
+      rest = top && query && query.length < 32 && top.item.label.length > query.length && fold(top.item.label.slice(0, query.length)) === fold(query) ? top.item.label.slice(query.length) : '';
+      completion.replaceChildren();
+      if (rest) {
+        completion.append(make('span', 'glass-search__typed', query), make('span', 'glass-search__rest', rest), make('span', 'glass-search__from', ' \u2013 ' + top.layer.label));
+      }
+      topIcon.replaceChildren();
+      const glyph = top && !melting ? iconOf(top.item.icon || top.layer.icon) : null;
+      if (glyph) topIcon.append(glyph);
+      topIcon.hidden = !glyph;
+      chosenPill.hidden = !only;
+      if (only) {
+        fillPill(chosenPill, only);
+        chosenPill.setAttribute('aria-label', only.label);
+      }
+      paintPlaceholder();
+      wait();
+      grow();
+    }
+
+    /**
+     * Types into the field: what was typed changes, and so does what it finds.
+     *
+     * @param {string} next - The new text.
+     */
+    function type(next) {
+      revision++;
+      query = next;
+      // New text, new list: the highlight goes back to the best match.
+      highlight = -1;
+      if (input.value !== next) input.value = next;
+      if (o.onQueryChange) o.onQueryChange(next);
+      ask();
+      update();
+    }
+
+    /**
+     * Narrows the search to one layer, or lets it go.
+     *
+     * @param {?string} next - The layer's value, or null for every layer.
+     */
+    function pick(next) {
+      revision++;
+      layer = next;
+      highlight = -1;
+      if (o.onLayerChange) o.onLayerChange(next);
+      input.focus();
+      ask();
+      update();
+    }
+
+    /**
+     * Runs a result's action; once it has settled, the field empties.
+     *
+     * @param {number} i - The result's index.
+     */
+    function choose(i) {
+      const r = rows[i];
+      if (!r || r.item.disabled || !open) return;
+      const selected = ++revision;
+      const result = o.onAction ? o.onAction(r.item, r.layer) : undefined;
+      const option = list.children[i];
+      if (result && typeof result.then === 'function' && option) option.setAttribute('data-pending', '');
+      Promise.resolve(result).then(() => { if (selected === revision) type(''); }, () => { if (option) option.removeAttribute('data-pending'); });
+    }
+
+    /* The field's height: it grows into its results on a spring once the droplets are back in. */
+    const tall = spring(H, massSpring(SEARCH.opening));
+    let tallFrame = 0;
+    let tallAt = 0;
+
+    /**
+     * Lands the field's height on a goal at once.
+     *
+     * @param {number} goal - The height in px.
+     */
+    function land(goal) {
+      tall.x = goal;
+      tall.v = 0;
+      tall.to = goal;
+      field.style.height = clip.style.height = goal + 'px';
+      if (el.classList.contains('is-melting')) drawBuds();
+      if (!open && leaving) finishLeaving();
+    }
+
+    /** Sets the field's height where its spring is, or lands it on its goal. */
+    function grow() {
+      const goal = H + (open && !melting ? results.offsetHeight : 0);
+      if (goal === tall.to && (tallFrame || Math.abs(tall.x - goal) < 0.5)) return;
+      if (!liquidMotion()) { land(goal); return; }
+      // Already open and at rest: a new count of results gives the field its new height at once.
+      if (open && Math.abs(tall.v) <= 0.5 && tall.x > H + 0.5 && !tallFrame) { land(goal); return; }
+      aim(tall, goal, massSpring(open ? SEARCH.opening : SEARCH.closing));
+      if (tallFrame) return;
+      tallAt = 0;
+      const tick = (now) => {
+        const dt = tallAt ? Math.min((now - tallAt) / 1000, 1 / 30) : 1 / 60;
+        tallAt = now;
+        stepSpring(tall, dt);
+        // What cuts the results stays a frame behind the glass, so they never show past it.
+        clip.style.height = field.style.height;
+        // A swing past the shut field is held just short of it: the field never thins to a line.
+        field.style.height = Math.max(H * 0.85, tall.x).toFixed(2) + 'px';
+        // While the droplets are still going in, their body follows the field's height.
+        if (el.classList.contains('is-melting')) drawBuds();
+        if (Math.abs(tall.x - tall.to) < 0.3 && Math.abs(tall.v) < 2) {
+          tallFrame = 0;
+          land(tall.to);
+          return;
+        }
+        tallFrame = global.requestAnimationFrame(tick);
+      };
+      tallFrame = global.requestAnimationFrame(tick);
+    }
+
+    /** Lets the results it kept go, once the glass has shut over them. */
+    function finishLeaving() {
+      leaving = false;
+      el.classList.remove('is-leaving');
+      list.replaceChildren();
+      chipRow.replaceChildren();
+      chipRow.hidden = true;
+      line.hidden = true;
+      list.classList.remove('has-rows');
+      rows = [];
+    }
+
+    if (global.ResizeObserver) {
+      new ResizeObserver(() => { if (open) grow(); }).observe(results);
+      new ResizeObserver(() => { layout(); paintPlaceholder(); }).observe(field);
+    }
+
+    /* ── The droplets ── */
+
+    const body = spring(0, BUD_IN);
+    const buds = [];
+    let budClock = 0;
+    let closing = 1;
+    let budFrame = 0;
+    let budAt = 0;
+    let goo = null;
+
+    /** Builds a droplet for each layer that fits beside the room the field keeps to type in. */
+    function layout() {
+      const width = field.offsetWidth;
+      const fit = Math.min(SEARCH.droplets, Math.floor((width - SEARCH.bodyMin) / (H + SEARCH.gap)));
+      const next = layers.length > 1 && fit > 1 ? layers.slice(0, fit) : [];
+      if (next.length === drops.length && next.every((l, i) => l === drops[i])) return;
+      buttons.forEach((b) => b.remove());
+      drops = next;
+      buttons = drops.map((l, i) => {
+        const button = make('button', 'glass-search__drop');
+        button.type = 'button';
+        button.setAttribute('aria-label', l.label);
+        button.title = l.label;
+        button.setAttribute('aria-pressed', 'false');
+        button.style.right = (drops.length - 1 - i) * (H + SEARCH.gap) + 'px';
+        const icon = make('span', 'glass-search__drop-icon');
+        icon.setAttribute('aria-hidden', 'true');
+        const glyph = iconOf(l.icon);
+        if (glyph) icon.append(glyph);
+        button.append(icon);
+        button.addEventListener('click', () => pick(l.value));
+        field.append(button);
+        buds[i] = buds[i] || spring(0, BUD_IN);
+        return button;
+      });
+      buds.length = drops.length;
+      setApart(apart && drops.length > 0);
+      reach();
+    }
+
+    /** The droplets' buttons can be reached only while they are out. */
+    function reach() {
+      buttons.forEach((b) => {
+        b.tabIndex = apart ? 0 : -1;
+        if (apart) b.removeAttribute('aria-hidden');
+        else b.setAttribute('aria-hidden', 'true');
+      });
+    }
+
+    /** Lets the layers out once the empty field has been waited on, under focus or the pointer. */
+    function wait() {
+      const waitable = (focused || hovered) && !active() && drops.length > 0;
+      if (!waitable) {
+        global.clearTimeout(restTimer);
+        restTimer = 0;
+        setApart(false);
+        return;
+      }
+      if (!restTimer && !apart) restTimer = global.setTimeout(() => { restTimer = 0; setApart(true); }, Math.max(0, o.layersAfter));
+    }
+
+    /**
+     * Sends the droplets out or calls them back in.
+     *
+     * @param {boolean} on - Whether they are out.
+     */
+    function setApart(on) {
+      if (apart === on) return;
+      apart = on;
+      el.classList.toggle('is-apart', on);
+      // Typed in while its droplets are out, the field takes them back in first.
+      if (!on) {
+        melting = true;
+        global.clearTimeout(meltTimer);
+        meltTimer = global.setTimeout(() => { melting = false; update(); }, SEARCH.meltMs);
+      }
+      const roomFor = drops.length * (H + SEARCH.gap);
+      row.style.paddingRight = (on ? roomFor + 8 : 14) + 'px';
+      row.style.transitionDuration = (on ? SEARCH.rowMs : SEARCH.rowBackMs) + 'ms';
+      reach();
+      bud();
+    }
+
+    /**
+     * Places a droplet's button where its droplet is, at its size, and says how far out it is.
+     *
+     * @param {number} i - The droplet.
+     * @param {number} dx - How far it is from its place (px).
+     * @param {number} size - Its size (× its own).
+     * @param {number} out - How far out it is (0–1).
+     */
+    function ride(i, dx, size, out) {
+      const st = buttons[i].style;
+      st.setProperty('--glass-drop-x', dx.toFixed(1) + 'px');
+      st.setProperty('--glass-drop-size', size.toFixed(3));
+      st.setProperty('--glass-drop-out', out.toFixed(3));
+    }
+
+    /** Runs the budding on animation frames until everything rests. */
+    function bud() {
+      if (blocked()) {
+        // No body is drawn: the droplets are round buttons, shown or not.
+        el.classList.remove('is-melting');
+        buttons.forEach((_, i) => ride(i, 0, 1, apart ? 1 : 0));
+        return;
+      }
+      if (budFrame) return;
+      budAt = 0;
+      const tick = (now) => {
+        const dt = budAt ? Math.min((now - budAt) / 1000, 1 / 30) : 1 / 60;
+        budAt = now;
+        budFrame = step(dt) ? global.requestAnimationFrame(tick) : 0;
+      };
+      budFrame = global.requestAnimationFrame(tick);
+    }
+
+    /**
+     * Advances the budding by one frame and draws it.
+     *
+     * @param {number} dt - The elapsed time in seconds.
+     * @return {boolean} Whether it still moves.
+     */
+    function step(dt) {
+      const motion = liquidMotion();
+      // The body pulls back first, then the droplets come out, one a moment after the other.
+      aim(body, apart ? 1 : 0, apart ? BUD_BODY : BUD_IN);
+      budClock = apart ? budClock + dt : 0;
+      let waitingOut = false;
+      buds.forEach((s, i) => {
+        const out = apart && (!motion || budClock >= BUD.wait + (i ? BUD.lead + (i - 1) * BUD.stagger : 0));
+        if (apart && !out) waitingOut = true;
+        aim(s, out ? 1 : 0, out ? BUD_OUT : BUD_IN);
+      });
+      const all = [body].concat(buds);
+      all.forEach((s) => {
+        if (motion) stepSpring(s, dt);
+        else { s.x = s.to; s.v = 0; }
+      });
+      closing = motion ? clamp01(closing + (apart ? -1 : 1) * dt * 12) : apart ? 0 : 1;
+      const moving = waitingOut || all.some((s) => !settled(s));
+      const shown = apart || all.some((s) => s.x > 0.001);
+      el.classList.toggle('is-melting', shown);
+      if (shown) drawBuds();
+      else buttons.forEach((_, i) => ride(i, 0, BUD.seed, 0));
+      return moving;
+    }
+
+    /** Draws the field and its droplets as one body: each droplet melts into what came before. */
+    function drawBuds() {
+      if (!goo) goo = createGoo(field, 'glass-search');
+      const w = field.offsetWidth;
+      const n = drops.length;
+      const r = H / 2;
+      const place = (i) => w - (n - 1 - i) * (H + SEARCH.gap) - r;
+      // The body pulls back to one gap short of the first droplet.
+      const gap = n > 1 ? Math.max(0, place(1) - r - (place(0) + r)) : 0;
+      const end = w - (w - (place(0) - r - gap)) * Math.max(0, body.x);
+      const bodyHx = Math.max(r, end / 2);
+      const shapes = [];
+      buds.forEach((s, i) => {
+        const d = Math.min(s.x, 1 + BUD.overshoot);
+        const size = lerp(BUD.seed, 1, smoothstep(0, Math.min(1, BUD.grown + i * BUD.grownStep), d));
+        const x = lerp(lerp(place(0), place(i), BUD.from), place(i), d);
+        ride(i, x - place(i), size, clamp01(d));
+        if (d <= 0.001) return;
+        // On its way in a droplet is let go of sooner: its bridge would swell the body's end.
+        const soft = H * BUD.softness * smoothstep(0, 0.15, d) * (1 - smoothstep(0.8, 1, d));
+        shapes.push({ x, r: r * size, k: soft * (1 - 0.6 * closing) });
+      });
+      // The body is as tall as the field is now: it may already be growing into its results.
+      const h = Math.max(H * 0.85, parseFloat(field.style.height) || H);
+      const fieldAt = (x, y) => {
+        let dist = roundRect(x - bodyHx, y - h / 2, bodyHx, h / 2, r);
+        shapes.forEach((sh) => { dist = melt(Math.hypot(x - sh.x, y - r) - sh.r, dist, Math.max(sh.k, 1e-3)); });
+        return dist;
+      };
+      const pad = H * BUD.softness / 4 + GOO_CELL * 2;
+      const swing = n ? Math.ceil((place(n - 1) - place(0)) * BUD.overshoot) + 2 : 0;
+      paintGoo(goo, fieldAt, Math.floor(-pad), Math.floor(-pad), Math.ceil(w + swing + pad), Math.ceil(Math.max(h, H) + pad));
+    }
+
+    /* ── Keys, focus and the pointer ── */
+
+    input.addEventListener('input', () => type(input.value));
+    input.addEventListener('keydown', (e) => {
+      const atEnd = input.selectionStart === query.length && input.selectionEnd === query.length;
+      if (rest && top && ((e.key === 'Tab' && !e.shiftKey) || (e.key === 'ArrowRight' && atEnd))) {
+        e.preventDefault();
+        type(top.item.label);
+      } else if (e.key === 'Backspace' && !query && chosen()) {
+        e.preventDefault();
+        pick(null);
+      } else if (e.key === 'Escape' && (query || chosen())) {
+        e.preventDefault();
+        if (query) type('');
+        else pick(null);
+      } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open && rows.length) {
+        e.preventDefault();
+        const enabled = rows.map((r, i) => (r.item.disabled ? -1 : i)).filter((i) => i >= 0);
+        if (!enabled.length) return;
+        const at = enabled.indexOf(highlight);
+        const next = e.key === 'ArrowDown' ? (at + 1) % enabled.length : (at <= 0 ? enabled.length : at) - 1;
+        setHighlight(enabled[next]);
+      } else if (e.key === 'Enter' && open && highlight >= 0) {
+        e.preventDefault();
+        choose(highlight);
+      }
+    });
+    el.addEventListener('focusin', () => { focused = true; wait(); });
+    el.addEventListener('focusout', (e) => {
+      if (el.contains(e.relatedTarget)) return;
+      focused = false;
+      wait();
+    });
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovered = true; wait(); } });
+    el.addEventListener('pointerleave', () => { hovered = false; wait(); });
+    // A press on the field's own glass (not on a button or a result) goes to the text.
+    field.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, input, [role="option"]')) return;
+      e.preventDefault();
+      input.focus();
+    });
+    blockers.forEach((m) => m.addEventListener('change', () => bud()));
+
+    layout();
+    ask();
+    update();
+    const api = {
+      /** Empties the field and lets the chosen layer go. */
+      clear() { layer = null; type(''); },
+      /**
+       * Narrows the search to one layer, or lets it go.
+       *
+       * @param {?string} value - The layer's value, or null.
+       */
+      pick,
+      /** Brings the keyboard to the field. */
+      focus() { input.focus(); },
+    };
+    el.__glassSearch = api;
+    return api;
+  }
+
+  C.expose('search', search);
 })(typeof window !== 'undefined' ? window : this);

@@ -1,0 +1,317 @@
+/**
+ * Menu its button grows into: the button's glass is thrown towards the menu, swells into it,
+ * lands a little past it and settles; the label goes and the rows come into focus under the
+ * glass. Closing, it shrinks back into the button.
+ *
+ * Liquid Glass Components v2.1.0. Requires tokens.css, liquid-glass.js (behaviour and motion).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Motion ported from Liquid Glass UI (GlassMenu), MIT License, Copyright (c) 2026 Bilal
+ * Abdullah Gürşen. https://github.com/bilalgursen/liquid-glass
+ *
+ * Usage:
+ *   <div class="glass-menu">
+ *     <button class="glass-menu__trigger glass-menu__trigger--icon" type="button" id="more-btn"
+ *             aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu" aria-label="More" data-refract>
+ *       <svg class="glass-menu__icon" viewBox="0 0 24 24" aria-hidden="true">…</svg>
+ *     </button>
+ *     <div class="glass-menu__list" id="more-menu" role="menu" aria-labelledby="more-btn" data-refract data-refract-bezel="18">
+ *       <div class="glass-menu__item" role="menuitem" data-value="rename">
+ *         <svg class="glass-menu__icon" viewBox="0 0 24 24" aria-hidden="true">…</svg>
+ *         <span class="glass-menu__label">Rename</span>
+ *         <kbd class="glass-menu__kbd">⌘R</kbd>
+ *       </div>
+ *       <div class="glass-menu__item" role="menuitemcheckbox" aria-checked="true">
+ *         <span class="glass-menu__label">Pinned</span>
+ *       </div>
+ *       <div class="glass-menu__separator" role="separator"></div>
+ *       <div class="glass-menu__item glass-menu__item--danger" role="menuitem" data-value="delete">
+ *         <span class="glass-menu__label">Delete</span>
+ *       </div>
+ *     </div>
+ *   </div>
+ *
+ *   liquid-glass.js opens and closes it (click, Enter, Space, arrows, Escape, typeahead),
+ *   toggles menuitemcheckbox rows, keeps one menuitemradio checked per [role="group"], and
+ *   fires 'glass:select' ({ value, item, checked }). While open the button's glass is the
+ *   menu, so the button itself steps aside. It sets is-open, and is-melting while the glass
+ *   moves (a __goo element it adds draws it). Under reduced motion, or when a solid fallback
+ *   applies, the menu simply fades in and out. Align it to the button's right edge with
+ *   .glass-menu--end; it opens upwards (--up) when there is no room below.
+ */
+
+/* ── Base ── */
+
+/* Stacking context for the trigger, the menu and the growing glass; raised while open */
+.glass-menu {
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  font-family: var(--glass-font-sans);
+}
+.glass-menu.is-open { z-index: 50; }
+
+.glass-menu__trigger {
+  position: relative;
+  isolation: isolate;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: var(--glass-text-primary);
+  text-shadow: var(--glass-text-shadow);
+  font: var(--glass-font-weight-body) 0.9375rem/1 var(--glass-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    background var(--glass-duration-fast) var(--glass-easing-smooth);
+}
+
+/* A round button for a single icon (give it an aria-label) */
+.glass-menu__trigger--icon {
+  width: 48px;
+  padding: 0;
+}
+
+.glass-menu__trigger:hover { background: var(--glass-bg-hover); }
+.glass-menu__trigger:active { scale: var(--glass-press-scale); }
+
+.glass-menu__trigger:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: var(--glass-focus-offset);
+  box-shadow: var(--glass-shadow-rim), var(--glass-focus-ring);
+}
+
+.glass-menu__trigger:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.glass-menu__icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.glass-menu__list {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 3;
+  isolation: isolate;
+  min-width: 200px;
+  padding: 6px;
+  border-radius: var(--glass-radius-lg);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow-elevated);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: var(--glass-text-primary);
+  text-shadow: var(--glass-text-shadow);
+  /* Fallback motion (no liquid-glass.js physics): fade and grow from the trigger */
+  transform-origin: top left;
+  transition:
+    opacity var(--glass-duration-fast),
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    visibility 0s;
+}
+.glass-menu__list:focus,
+.glass-menu__list:focus-visible { outline: none; }
+
+.glass-menu--end .glass-menu__list { left: auto; right: 0; transform-origin: top right; }
+.glass-menu--up .glass-menu__list { top: auto; bottom: calc(100% + 8px); transform-origin: bottom left; }
+.glass-menu--up.glass-menu--end .glass-menu__list { transform-origin: bottom right; }
+
+.glass-menu:not(.is-open) .glass-menu__list {
+  opacity: 0;
+  scale: 0.94;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--glass-duration-exit) var(--glass-easing-exit),
+    scale var(--glass-duration-exit) var(--glass-easing-exit),
+    visibility 0s var(--glass-duration-exit);
+}
+
+.glass-menu__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: calc(var(--glass-radius-lg) - 6px);
+  color: inherit;
+  font-size: 0.9375rem;
+  font-weight: var(--glass-font-weight-body);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.glass-menu__item:hover,
+.glass-menu__item.is-active { background: var(--glass-fill-hover); }
+/* The row's fill is its focus indicator: a page's own :focus-visible outline never lands on it. */
+.glass-menu__item:focus,
+.glass-menu__item:focus-visible { outline: none; background: var(--glass-fill-hover); }
+.glass-menu__item--danger { color: var(--glass-danger); }
+.glass-menu__item[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.glass-menu__label { flex: 1; }
+
+.glass-menu__kbd {
+  margin-left: 16px;
+  color: var(--glass-text-secondary);
+  font: 0.8rem var(--glass-font-sans);
+  letter-spacing: 0.04em;
+}
+
+/* Checkbox rows show a tick, radio rows a dot, at their end */
+.glass-menu__item[role="menuitemcheckbox"]::after,
+.glass-menu__item[role="menuitemradio"]::after {
+  content: "";
+  flex: none;
+  margin-left: auto;
+  opacity: 0;
+}
+.glass-menu__item[role="menuitemcheckbox"]::after {
+  width: 8px;
+  height: 13px;
+  margin-right: 3px;
+  border: solid currentColor;
+  border-width: 0 2.4px 2.4px 0;
+  rotate: 45deg;
+  translate: 0 -2px;
+}
+.glass-menu__item[role="menuitemradio"]::after {
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.glass-menu__item[aria-checked="true"]::after { opacity: 1; }
+
+.glass-menu__group-label {
+  padding: 8px 14px 4px;
+  color: var(--glass-text-secondary);
+  font-size: 0.75rem;
+  font-weight: var(--glass-font-weight-body);
+  user-select: none;
+}
+
+.glass-menu__separator {
+  height: 1px;
+  margin: 4px 14px;
+  background: var(--glass-separator);
+}
+
+/* ── The growing glass (liquid-glass.js) ── */
+
+/* While open the button's glass is the menu: the button steps aside, its label fading with the glass */
+.glass-menu.is-open .glass-menu__trigger {
+  background: transparent;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none;
+  scale: 1;
+}
+.glass-menu.is-open .glass-menu__trigger > * {
+  opacity: var(--glass-label, 0);
+  filter: blur(var(--glass-label-blur, 0px));
+}
+
+.glass-menu.is-melting .glass-menu__list {
+  background: transparent;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none;
+  opacity: var(--glass-out, 1);
+  scale: 1;
+  transition: none;
+}
+
+.glass-menu__goo {
+  position: absolute;
+  z-index: 1;
+  display: none;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow-elevated);
+  pointer-events: none;
+}
+.glass-menu.is-melting .glass-menu__goo { display: block; }
+
+/* On its way back in, presses go through to the trigger, which reopens it */
+.glass-menu.is-leaving .glass-menu__list { pointer-events: none; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-menu__trigger,
+  .glass-menu__list {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline-color: var(--glass-solid-border);
+    text-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass-menu__trigger,
+  .glass-menu__list {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    outline: 2px solid currentColor;
+    box-shadow: none;
+    text-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-menu__trigger,
+  .glass-menu__list,
+  .glass-menu:not(.is-open) .glass-menu__list { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-menu__trigger,
+  .glass-menu__list {
+    background: Canvas;
+    color: CanvasText;
+    outline: 1px solid CanvasText;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+  }
+  .glass-menu__item:hover,
+  .glass-menu__item:focus,
+  .glass-menu__item.is-active { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .glass-menu__separator { background: CanvasText; }
+  .glass-menu__goo { display: none !important; }
+}

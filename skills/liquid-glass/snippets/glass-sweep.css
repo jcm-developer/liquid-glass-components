@@ -1,0 +1,106 @@
+/**
+ * Sweep: a page that turns behind a wave of colour. When the work behind a press is done, a wave
+ * gathers where it will leave from and crosses the screen, colour on its front, its colour left
+ * on the edges of the screen and specks of light thrown out ahead, with the new page behind it.
+ * It is a moment, not a habit: one place in an app (a payment, a sign in), not every link.
+ *
+ * Liquid Glass Components v2.1.0. Requires liquid-glass.js (it draws the wave).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Ported from Liquid Glass UI (glass-sweep), MIT License, Copyright (c) 2026 Bilal Abdullah
+ * Gürşen, https://github.com/bilalgursen/liquid-glass, and the wave's timeline from Distortion
+ * Waves, MIT License, Copyright (c) 2026 Jakub Antalik, https://libraries.dev/waves.
+ *
+ * Usage:
+ *   pay.addEventListener('click', () => {
+ *     const turned = LiquidGlass.sweep({
+ *       control: pay,                 // a ring opens from under it
+ *       from: 'center',               // or 'top', 'bottom', 'left', 'right'
+ *       colors: ['#009646', '#35ba00', '#8ceb5a', '#c4ff78'],  // deep, vivid, light, pale
+ *       work: fetch('/pay'),          // what the page waits on
+ *       change: () => showReceipt(),  // what turns the page, at once
+ *     });
+ *     if (!turned) fetch('/pay').then(showReceipt);   // nothing plays: turn it yourself
+ *   });
+ *
+ *   The turn runs inside a view transition: the browser holds a picture of the old page over
+ *   the new one and the engine cuts it, softly, a little behind the front. The wave is a canvas
+ *   of its own (.glass-sweep__wave). A press, a scroll or a key ends the turn at once. Nothing
+ *   plays under reduced motion, forced colours, data-glass-liquid="off" or without view
+ *   transitions: sweep() returns false and the caller turns the page.
+ */
+
+/* ── The wave's canvas ── */
+
+/* Over everything, taking no press */
+.glass-sweep__wave {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  margin: 0;
+  pointer-events: none;
+}
+
+/* The blur along the front: the engine gives it a backdrop blur and a mask that follows the front */
+.glass-sweep__blur {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482999;
+  margin: 0;
+  pointer-events: none;
+}
+
+/* ── The view transition, while a sweep is on the screen ── */
+
+/* The whole page turns as one picture: its own transition names are held off */
+html[data-glass-sweep] { view-transition-name: root !important; }
+html[data-glass-sweep] [data-glass-sweep-unnamed] { view-transition-name: none !important; }
+html[data-glass-sweep] [data-glass-sweep-band] { view-transition-name: glass-sweep-band !important; }
+html[data-glass-sweep] [data-glass-sweep-blur] { view-transition-name: glass-sweep-blur !important; }
+html[data-glass-sweep] [data-glass-sweep-kept] { view-transition-name: glass-sweep-keep !important; }
+
+/* The pictures stay put until the sweep ends the transition, and take no press */
+@keyframes glass-sweep-hold { from { opacity: 1; } to { opacity: 1; } }
+html[data-glass-sweep]::view-transition { pointer-events: none; }
+html[data-glass-sweep]::view-transition-group(*) { animation: glass-sweep-hold 86400s linear both; }
+html[data-glass-sweep]::view-transition-image-pair(*) { isolation: auto; }
+html[data-glass-sweep]::view-transition-old(*),
+html[data-glass-sweep]::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+
+/* No cross-fade: the old page stays in front and the engine cuts it behind the wave */
+html[data-glass-sweep]::view-transition-old(root) { z-index: 2; }
+html[data-glass-sweep]::view-transition-new(root) { z-index: 1; }
+
+/* The blur and the wave over both pages; what a ring opens from under stays over the wave */
+html[data-glass-sweep]::view-transition-group(glass-sweep-blur) { z-index: 2147483645; }
+html[data-glass-sweep]::view-transition-group(glass-sweep-band) { z-index: 2147483646; }
+html[data-glass-sweep]::view-transition-group(glass-sweep-keep) { z-index: 2147483647; }
+html[data-glass-sweep]::view-transition-old(glass-sweep-blur),
+html[data-glass-sweep]::view-transition-old(glass-sweep-band),
+html[data-glass-sweep]::view-transition-old(glass-sweep-keep) { display: none; }
+html[data-glass-sweep]::view-transition-old(glass-sweep-keep):only-child { display: block; }
+
+/* ── Accessibility ── */
+/* The engine plays nothing under reduced motion or forced colours; these keep a stray canvas out */
+@media (prefers-reduced-motion: reduce) {
+  .glass-sweep__wave,
+  .glass-sweep__blur { display: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-sweep__wave,
+  .glass-sweep__blur { display: none; }
+}
+
+/* Text behind the front stays sharp when transparency or blur would cost legibility */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-sweep__blur { display: none; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-sweep__blur { display: none; }
+}

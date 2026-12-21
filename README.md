@@ -11,7 +11,7 @@
 [![Live demo](https://img.shields.io/badge/live_demo-open-7c5cff?style=flat-square)](https://jcm-developer.github.io/liquid-glass-components/)
 [![MIT License](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
 [![Version](https://img.shields.io/badge/version-2.1.0-4f7cff?style=flat-square)](docs/operations.md#versioning)
-[![Components](https://img.shields.io/badge/components-15-19c6e6?style=flat-square)](#components)
+[![Components](https://img.shields.io/badge/components-25-19c6e6?style=flat-square)](#components)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-ff6fae?style=flat-square)](#quick-start)
 [![CI](https://img.shields.io/github/actions/workflow/status/jcm-developer/liquid-glass-components/ci.yml?branch=main&label=docs%20check&style=flat-square)](.github/workflows/ci.yml)
 
@@ -77,25 +77,36 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 | Component | File | Highlights |
 |---|---|---|
 | Surface | `glass-surface.css` | Base material for custom glass elements |
-| Button | `glass-button.css` | Regular, prominent, icon, small and plain variants |
+| Button | `glass-button.css` | Regular, prominent, small and plain variants |
+| Icon Button | `glass-button.css` | Round icon action with a 44px touch target |
+| Reveal Button | `glass-button.css` | An icon that opens into its word under the pointer, a press or focus |
+| Button Group | `glass-button-group.css` | Related actions as flat items in one body of glass |
 | Card | `glass-card.css` | Floating panel for players, widgets and inspectors |
 | Tab Bar | `glass-tab-bar.css` | Icon and label tabs with a sliding indicator |
-| Toolbar | `glass-toolbar.css` | Floating tool pill and fixed website header |
+| Toolbar | `glass-toolbar.css` | Floating pill of tools |
+| Site Header | `glass-toolbar.css` | Fixed website header with brand and actions |
 | Segmented Control | `glass-segmented.css` | Selection that slides and stretches |
+| Select | `glass-select.css` | List that stretches out of its button on a liquid neck |
 | Toggle | `glass-toggle.css` | Thumb that becomes a lens while pressed |
 | Slider | `glass-slider.css` | Capsule thumb that becomes a lens while dragged |
-| Search Field | `glass-search.css` | Pill that springs wider on focus |
+| Input | `glass-input.css` | Text field with label, hint and error; focus brightens the glass |
+| Search | `glass-search.css` | Looks in several layers; they bud off its end as droplets, and it grows into its results |
 | Navigation Bar | `glass-nav-bar.css` | Glass button groups, a large title that collapses on scroll |
-| Modal / Sheet | `glass-modal.css` | Native `<dialog>`, centred or bottom sheet |
-| Toast | `glass-toast.css` | Springs in from the bottom or top edge |
-| Popover | `glass-popover.css` | Contextual menu with shortcuts and dividers |
+| Modal | `glass-modal.css` | Centred dialog on the native `<dialog>` |
+| Sheet | `glass-modal.css` | Panel that rises from the bottom edge (`glass-modal--sheet`) |
+| Toast | `glass-toast.css` | Arrives on a spring, piles up, opens into a list; swipe to dismiss |
+| Menu | `glass-menu.css` | The button's glass grows into the menu: shortcuts, checkbox and radio rows |
+| Dropdown Menu | `glass-dropdown.css` | Menu that stretches out of its button on a liquid neck |
+| Popover | `glass-popover.css` | The button unfolds into a panel; its label returns letter by letter |
+| Sweep | `glass-sweep.css` | The page turns behind a wave of colour, from a button or an edge |
 | Sidebar | `glass-sidebar.css` | Navigation with a sliding current-page indicator |
 | Dock | `glass-dock.css` | Proximity magnification |
 
 ## Quick start
 
 1. Copy `skills/liquid-glass/snippets/tokens.css` and the component files you need.
-2. Optionally copy `liquid-glass.js` for refraction and behaviours.
+2. Optionally copy `liquid-glass.js` for refraction and behaviours, or only the modules you
+   use from `snippets/js/` (`core.js` first, see below).
 3. Use the markup from the docblock at the top of each CSS file.
 
 ```html
@@ -115,6 +126,38 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 
 `data-refract` opts an element into refraction. Glass needs something to look through: place
 it over photos, video, wallpapers or scrolling content.
+
+`liquid-glass.js` (about 220 KB unminified) holds every behaviour. To ship less, load
+`js/core.js` (refraction, springs, press) and then only the modules you use, in this order:
+`indicator`, `toggle`, `slider`, `dock`, `nav-bar`, `reveal`, `button-group`, `popup`, `select`, `menu`,
+`popover`, `sweep`, `toast`, `search`. The select, menus, popover and search also need
+`popup.js` before them.
+
+```html
+<script src="js/core.js" defer></script>
+<script src="js/indicator.js" defer></script>
+```
+
+Sizes at v2.1.0, unminified and gzipped:
+
+| Module | Size | Gzip | Needed by |
+|---|---|---|---|
+| `core.js` | 32 KB | 10.5 KB | Everything: refraction, springs, the liquid press |
+| `indicator.js` | 12 KB | 4.0 KB | Tab Bar, Segmented Control, Sidebar |
+| `toggle.js` | 1 KB | 0.6 KB | Toggle |
+| `slider.js` | 1 KB | 0.7 KB | Slider |
+| `dock.js` | 2 KB | 0.9 KB | Dock |
+| `nav-bar.js` | 2 KB | 1.0 KB | Navigation Bar |
+| `reveal.js` | 4 KB | 1.4 KB | Reveal Button |
+| `button-group.js` | 4 KB | 1.7 KB | Button Group |
+| `popup.js` | 44 KB | 13.4 KB | Select, Menu, Dropdown Menu, Popover, Search |
+| `select.js` | 6 KB | 2.0 KB | Select |
+| `menu.js` | 6 KB | 2.0 KB | Menu, Dropdown Menu |
+| `popover.js` | 3 KB | 1.3 KB | Popover |
+| `sweep.js` | 49 KB | 15.4 KB | Sweep |
+| `toast.js` | 28 KB | 8.2 KB | Toast |
+| `search.js` | 31 KB | 9.4 KB | Search |
+| `liquid-glass.js` | 225 KB | 63 KB | All of the above in one file |
 
 > [!TIP]
 > Glass belongs on the chrome layer only, and never on top of other glass. Controls inside a
@@ -273,7 +316,7 @@ liquid-glass-components/
 ├── agents/                # Adapters for Cursor, Copilot, Codex, Windsurf
 ├── site/                  # Landing page (GitHub Pages)
 ├── docs/                  # Contributor documentation
-├── scripts/               # check-docs.mjs
+├── scripts/               # check-docs.mjs, check-engine.mjs
 ├── AGENTS.md              # Rules for agents working on this repo
 └── CONTRIBUTING.md
 ```

@@ -4,8 +4,11 @@
  * Fails (exit 1) on: an em dash in any tracked text file, a relative Markdown link or anchor
  * that does not resolve, a doc under docs/ that AGENTS.md does not link, a snippet missing
  * from an inventory (SKILL.md, docs/domains/components.md, site/index.html), a component
- * missing from the derived-token :where() list, a version mismatch, and a universal prompt
- * that differs between README.md and site/index.html.
+ * missing from the derived-token :where() list, a version mismatch, a universal prompt
+ * that differs between README.md and site/index.html, and a catalogue (catalog.json) that
+ * disagrees with the snippet files, the engine modules, the usage/ files, the landing cards,
+ * the README table or the counts, and a gallery section that differs from the catalogue or
+ * could leave a hole (a span class or a dense flow).
  * Run from anywhere: `node scripts/check-docs.mjs`. No dependencies.
  */
 import { execFileSync } from 'node:child_process';
@@ -161,6 +164,10 @@ for (const file of snippets.filter((f) => f.endsWith('.css'))) {
   const m = read(`${SNIPPETS}/${file}`).match(/Liquid Glass Components v(\d+\.\d+\.\d+)/);
   versions.set(file, m ? m[1] : 'missing');
 }
+for (const file of readdirSync(join(ROOT, SNIPPETS, 'js')).filter((f) => f.endsWith('.js'))) {
+  const m = read(`${SNIPPETS}/js/${file}`).match(/Liquid Glass Components v(\d+\.\d+\.\d+)/);
+  versions.set(`js/${file}`, m ? m[1] : 'missing');
+}
 const engineVersion = read(`${SNIPPETS}/liquid-glass.js`).match(/const VERSION = '([\d.]+)'/);
 versions.set('liquid-glass.js', engineVersion ? engineVersion[1] : 'missing');
 const skillVersion = skill.match(/version: "([\d.]+)"/);
@@ -178,6 +185,90 @@ if (!readmePrompt || !sitePrompt) {
   errors.push('Universal prompt: not found in README.md or site/index.html');
 } else if (readmePrompt.trim() !== sitePrompt.replace(/\\`/g, '`').trim()) {
   errors.push('Universal prompt: README.md and PROMPT in site/index.html differ');
+}
+
+/* ── 8. Catalogue ── */
+
+let catalog = null;
+try {
+  catalog = JSON.parse(read(`${SNIPPETS}/catalog.json`));
+} catch (err) {
+  errors.push(`catalog.json: ${err.message}`);
+}
+if (catalog) {
+  const sections = new Set(catalog.sections.map((s) => s.id));
+  const ids = new Set();
+  const used = new Set();
+  const usedUsage = new Set();
+  const engineModules = readdirSync(join(ROOT, SNIPPETS, 'js'));
+  const usageFiles = readdirSync(join(ROOT, SNIPPETS, 'usage')).filter((f) => !f.startsWith('.'));
+  const readme = read('README.md');
+  if (catalog.version !== expected) errors.push(`catalog.json: version ${catalog.version}, SKILL.md says ${expected}`);
+  for (const c of catalog.components) {
+    if (ids.has(c.id)) errors.push(`catalog.json: duplicate id ${c.id}`);
+    ids.add(c.id);
+    if (!sections.has(c.section)) errors.push(`catalog.json: ${c.id} has unknown section ${c.section}`);
+    for (const file of c.css) {
+      if (!snippets.includes(file)) errors.push(`catalog.json: ${c.id} needs ${file}, which does not exist`);
+      used.add(file);
+    }
+    if (!c.static && !c.animated) errors.push(`catalog.json: ${c.id} has neither a static nor an animated version`);
+    for (const file of c.js || []) {
+      if (!engineModules.includes(file)) errors.push(`catalog.json: ${c.id} needs js/${file}, which does not exist`);
+    }
+    if (!(c.usage || []).includes(`${c.id}.html`)) errors.push(`catalog.json: ${c.id} has no usage/${c.id}.html`);
+    for (const file of c.usage || []) {
+      if (!usageFiles.includes(file)) errors.push(`catalog.json: ${c.id} lists usage/${file}, which does not exist`);
+      usedUsage.add(file);
+    }
+    if (!site.includes(`data-component="${c.id}"`)) errors.push(`site/index.html: no card with data-component="${c.id}"`);
+    if (!readme.includes(`| ${c.name} | \``)) errors.push(`README.md: components table misses ${c.name}`);
+    if (!site.includes(`<h4>${c.name}</h4><p>${c.summary}</p>`)) errors.push(`site/index.html: the ${c.id} card's title and line must be its catalogue name and summary`);
+  }
+  for (const file of snippets.filter((f) => f.startsWith('glass-') && f.endsWith('.css'))) {
+    if (!used.has(file)) errors.push(`catalog.json: no component uses ${file}`);
+  }
+  for (const file of usageFiles) {
+    if (!usedUsage.has(file)) errors.push(`usage/${file}: no component in catalog.json lists it`);
+  }
+  for (const [, id] of site.matchAll(/data-component="([\w-]+)"/g)) {
+    if (!ids.has(id)) errors.push(`site/index.html: card ${id} is not in catalog.json`);
+  }
+  // Every stated count of components is the length of the catalogue.
+  const count = String(catalog.components.length);
+  const counts = [
+    ['README.md badge', (readme.match(/badge\/components-(\d+)-/) || [])[1]],
+    ['site/index.html hero', (site.match(/<strong>(\d+) accessible components/) || [])[1]],
+    ['site/index.html stat', (site.match(/<b>(\d+)<\/b><span>Components/) || [])[1]],
+    ['site/index.html bento', (site.match(/<h3>(\d+) chrome-layer components/) || [])[1]],
+  ];
+  for (const [where, n] of counts) {
+    if (n !== count) errors.push(`${where}: says ${n || 'nothing'} components, catalog.json has ${count}`);
+  }
+}
+
+/* ── 9. Gallery ── */
+
+// One section per catalogue section, its cards in catalogue order, every card one cell: the
+// CSS closes short rows itself, so a span class or a dense flow is what would bring holes back.
+if (catalog) {
+  if (/\.gallery\s*\{[^}]*grid-auto-flow:\s*dense/.test(site)) errors.push('site/index.html: the gallery must not use grid-auto-flow: dense');
+  if (/class="[^"]*\bg-card\b[^"]*\b(wide|full|tall)\b/.test(site)) errors.push('site/index.html: a gallery card has a wide, full or tall class');
+  if (!site.includes('.gallery > .g-card:nth-child(3n+1):nth-last-child(4)')) errors.push('site/index.html: the rule that closes short gallery rows is missing');
+  const starts = catalog.sections.map((s) => ({ s, at: site.indexOf(`<section class="g-section" id="c-${s.id}"`) }));
+  starts.forEach(({ s, at }, i) => {
+    if (at < 0) {
+      errors.push(`site/index.html: no gallery section c-${s.id}`);
+      return;
+    }
+    const end = starts.slice(i + 1).map((n) => n.at).find((n) => n > at) || site.indexOf('</section>\n      </div>', at);
+    const block = site.slice(at, end);
+    const found = [...block.matchAll(/data-component="([\w-]+)"/g)].map((m) => m[1]);
+    const want = catalog.components.filter((c) => c.section === s.id).map((c) => c.id);
+    if (found.join() !== want.join()) errors.push(`site/index.html: section c-${s.id} shows ${found.join(', ')}; catalog.json says ${want.join(', ')}`);
+    if (!block.includes(`<span class="g-count">${want.length}</span>`)) errors.push(`site/index.html: section c-${s.id} count is not ${want.length}`);
+    if (!site.includes(`<a href="#c-${s.id}">${s.name}<span>${want.length}</span></a>`)) errors.push(`site/index.html: section link to c-${s.id} missing or miscounted`);
+  });
 }
 
 /* ── Report ── */

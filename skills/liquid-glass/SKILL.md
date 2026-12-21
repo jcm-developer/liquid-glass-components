@@ -28,8 +28,12 @@ JavaScript only.
    markup: keep its class names, ARIA attributes and `data-*` hooks, and write everything
    else for the project (see [Snippets are references](#snippets-are-references)).
 3. Optional but recommended: copy `snippets/liquid-glass.js` and load it with `defer`. It adds
-   real refraction to elements with `data-refract`, sliding selection indicators, switch
-   toggling, slider fill and dock magnification.
+   real refraction to elements with `data-refract`, spring physics (liquid presses, sliding
+   and draggable selection indicators), switch toggling, slider fill and dock magnification.
+   Static or animated: when the user wants "just the look", or no JavaScript, leave the engine
+   out; the components look right without it, and `snippets/usage/<id>.static.js` holds the
+   few motion-free lines some need for state. When they want motion, load the engine (the whole
+   file, or `js/core.js` and the modules `catalog.json` lists under `js`).
 4. For a glass element no snippet covers, build it from `.glass-surface`
    (`snippets/glass-surface.css`) with the recipe in [Building a component](#building-a-component).
 
@@ -86,6 +90,8 @@ must look complete without it.
 | `--glass-chroma` | `0.5` | Chromatic dispersion, 0 to 1 |
 | `--glass-press-scale` | `1.08` | How much a pressed control swells |
 | `--glass-easing-spring` | `linear(...)` | Native CSS spring curve |
+| `--glass-duration-exit` | `180ms` | Exits: quicker than entrances |
+| `--glass-easing-exit` | `cubic-bezier(...)` | Exits accelerate away, no overshoot |
 
 Override any primitive on any element (`style="--glass-tint: .2"`); derived tokens are
 recomputed per component.
@@ -139,6 +145,14 @@ globally with the tokens. After changing a `--glass-*` property from script, cal
   between items (`liquid-glass.js`); without the script the selected item keeps a static fill.
 - **Springs** use `--glass-easing-spring` over `--glass-duration-spring` (600ms). Shorter
   durations cut the overshoot.
+- **Exits are quicker than entrances.** Things arrive on the spring and leave on
+  `--glass-easing-exit` over `--glass-duration-exit` (180ms), without a bounce. The modal does
+  this in CSS on `<dialog>` (`transition-behavior: allow-discrete`).
+- **Liquid physics** (`liquid-glass.js`): pressed buttons follow a drag like a rubber band and
+  wobble back like gel; indicators stretch with their speed, turn into a clear lens while held
+  or moving, and can be dragged across a horizontal bar. Add `data-glass-press` to give a
+  custom control the same press. `<html data-glass-liquid="off">` turns the physics off;
+  reduced motion turns it off automatically.
 - Selection state lives in ARIA: `aria-selected`, `aria-checked`, `aria-current`.
 
 ## Mandatory accessibility fallbacks
@@ -199,15 +213,27 @@ The `!important` matters: refraction is applied as an inline style.
 
 ## Focus indicators
 
-Use the dual ring (black outline plus white ring) so focus is visible on any backdrop:
+Draw keyboard focus as a soft accent halo (`--glass-focus-ring`), the way the system does. The
+outline stays transparent so forced-colours mode can paint it; increased contrast turns the
+halo into a hard white and black ring:
 
 ```css
 .glass-btn:focus-visible {
-  outline: 2px solid #000000;
+  outline: 2px solid transparent;
   outline-offset: var(--glass-focus-offset);
   box-shadow: var(--glass-shadow-rim), var(--glass-focus-ring);
 }
 ```
+
+- **Only on `:focus-visible`**, never on `:focus` or `:focus-within`: a mouse click must not
+  draw a ring.
+- **Text fields are the exception.** A text input is `:focus-visible` even when clicked, so a
+  glass field shows focus the system way: it widens or brightens its glass and rim, with no
+  outer ring (see `glass-input.css`). Increased contrast and forced colours keep a strong
+  outline.
+- **Every focusable part sets its own focus style at `:focus-visible` specificity**, including
+  `outline: none` where a fill or the parent shows focus. A plain `outline: none` in the base
+  rule loses to a host page's global `:focus-visible` rule and lets its outline through.
 
 ## Performance rules
 
@@ -244,10 +270,18 @@ The snippets show how each component is built. They are not finished screens to 
 | Bottom navigation between a few sections | `glass-tab-bar` |
 | Side navigation with many sections | `glass-sidebar` |
 | A floating group of tools or formatting actions | `glass-toolbar` |
+| One icon action whose word appears on hover or focus (Back, Share) | `glass-btn--reveal` |
+| Related actions in one body of glass, or several bodies side by side (Archive and Report, More) | `glass-btn-group` |
 | A launcher of apps or shortcuts | `glass-dock` |
 | A choice between two to five views in place | `glass-segmented` |
 | A dialog, or a panel from the bottom on mobile | `glass-modal`, `glass-modal--sheet` |
-| A menu anchored to a button | `glass-popover` |
+| A menu of actions anchored to a button, or a `⋯` menu | `glass-menu`, or `glass-dropdown` for a text button |
+| A small panel with a message and a few actions, opened from a button | `glass-popover` |
+| A text field with a label, a hint or an error | `glass-input` inside `glass-field` |
+| A choice from a list of options, like `<select>` | `glass-select` |
+| A search over several kinds of thing (apps, files, people) with results under the field | `glass-search` with `LiquidGlass.search()`; a plain field is `glass-input` |
+| A message that something happened, with an optional action (Undo) | `glass-toast` via `LiquidGlass.toast()`, never for errors the user must act on |
+| The one press that changes the whole screen (pay, sign in, publish) | `glass-sweep` via `LiquidGlass.sweep()`, once per app, never on ordinary links |
 | Anything else on the chrome layer | `.glass-surface` and the recipe below |
 
 ## Building a component
@@ -262,7 +296,7 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 2. **Children are flat:** `var(--glass-fill)` and `var(--glass-fill-hover)` backgrounds, never
    a second backdrop filter. Inner radius = outer radius minus padding.
 3. **States:** hover, active (grow with `--glass-press-scale`, never shrink), focus-visible
-   (dual ring), disabled, and the selected state in ARIA.
+   (accent halo), disabled, and the selected state in ARIA.
 4. **Variants** are token overrides (`--glass-tint`, `--glass-tint-rgb`), not new declarations.
 5. **The four fallbacks** from [Mandatory accessibility fallbacks](#mandatory-accessibility-fallbacks).
 6. **Optional enhancement:** `data-refract` on the root, and a behaviour from
@@ -274,19 +308,28 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 |---|---|
 | `tokens.css` | Design tokens, schemes and accessibility overrides |
 | `glass-surface.css` | Base material, sheen, clear and prominent variants |
-| `liquid-glass.js` | Refraction engine and behaviours (optional) |
-| `glass-button.css` | Button: regular, prominent, icon, small, plain |
+| `liquid-glass.js` | Refraction engine and behaviours (optional): every file in `js/`, joined |
+| `js/` | The same engine one behaviour per file: `core.js` first, then only the modules the page uses |
+| `usage/` | A working example per component: `<id>.html`, and `.static.js` or `.animated.js` scripts where needed |
+| `catalog.json` | Every component: its section, CSS files, engine behaviour and whether it has static and animated versions |
+| `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
+| `glass-button-group.css` | Button group: related actions as flat items in one body of glass |
 | `glass-card.css` | Floating panel |
 | `glass-dock.css` | Dock with proximity magnification |
 | `glass-nav-bar.css` | App screen bar (iOS style): back and action groups, collapsing large title, scroll edge. Not a website header |
 | `glass-modal.css` | Modal and bottom sheet on `<dialog>` |
-| `glass-popover.css` | Contextual menu |
-| `glass-search.css` | Search pill that widens on focus |
+| `glass-dropdown.css` | Menu of actions that stretches out of its text button on a liquid neck |
+| `glass-menu.css` | Menu its button's glass grows into: icons, shortcuts, checkbox and radio rows |
+| `glass-popover.css` | Button that unfolds into a panel of text and actions |
+| `glass-input.css` | Input: text field and textarea with label, hint and error |
+| `glass-search.css` | Search field that looks in several layers, buds them off as droplets and grows into its results (`LiquidGlass.search()`) |
 | `glass-segmented.css` | Segmented control with sliding indicator |
+| `glass-select.css` | Select whose list stretches out of its button on a liquid neck |
+| `glass-sweep.css` | Sweep: the page turns behind a wave of colour (`LiquidGlass.sweep()`) |
 | `glass-sidebar.css` | Navigation sidebar with sliding indicator |
 | `glass-slider.css` | Range slider with lens thumb |
 | `glass-tab-bar.css` | Tab bar with sliding indicator |
-| `glass-toast.css` | Notification |
+| `glass-toast.css` | Toasts that pile up and open into a list (`LiquidGlass.toast()`) |
 | `glass-toggle.css` | Switch with lens thumb |
 | `glass-toolbar.css` | Tool pill, and the website header (`--fixed`) with brand and actions |
 

@@ -24,12 +24,12 @@ the navigation bar is the top bar of an app screen. The chooser is in `../SKILL.
 
 | Property | What happens | On the web |
 |---|---|---|
-| Refraction | The backdrop bends toward the centre near the bezel | SVG `feDisplacementMap` in `backdrop-filter: url()` (`liquid-glass.js`) |
+| Refraction | The backdrop bends toward the centre near the bezel, most at the rim | SVG `feDisplacementMap` in `backdrop-filter: url()` (`liquid-glass.js`), with a quarter-circle bezel profile |
 | Chromatic dispersion | A faint colour fringe at the very edge | Three displacement passes, one per colour channel |
 | Clarity | The backdrop stays readable through the surface | Low frost: 2px with refraction, 8px without |
 | Specular highlights | Bright rims where light enters and exits the glass | Two inset shadows (`--glass-shadow-rim`) plus a pointer sheen |
 | Adaptive tint | The surface takes on what is behind it | `saturate(180%)` on the backdrop and a faint tint |
-| Fluidity | Controls swell, stretch and settle | `linear()` springs, growing press, stretching indicators |
+| Fluidity | Controls swell, stretch and settle like gel | `linear()` springs in CSS; damped springs in `liquid-glass.js` for the press wobble and the indicator lens |
 
 ## Variants
 
@@ -49,6 +49,14 @@ the control so its content keeps WCAG AA contrast.
 ```
 Inner radius = Outer radius - Padding
 ```
+
+## Focus
+
+Focus is drawn only when the keyboard put it there (`:focus-visible`), as a soft halo in the
+accent colour, the way the system draws it; increased contrast makes it a hard white and black
+ring. A click never draws a ring. A text field, which the browser treats as keyboard focus even
+when clicked, shows focus the way the system does: the field widens or its glass and rim
+brighten.
 
 ## Schemes
 

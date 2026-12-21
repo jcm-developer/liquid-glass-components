@@ -1,53 +1,115 @@
 /**
- * Contextual menu that springs open from its trigger.
+ * Popover its button unfolds into, right where the button is: the button is thrown by its own
+ * weight, the panel grows out of it and comes up into place, the label goes and the content
+ * comes into focus. Closing, the content fades first, the panel slides back into the button,
+ * and the label comes back letter by letter.
  *
- * Liquid Glass Components v2.1.0. Requires tokens.css. Optional: liquid-glass.js (refraction).
+ * Liquid Glass Components v2.1.0. Requires tokens.css, liquid-glass.js (behaviour and motion).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Motion ported from Liquid Glass UI (GlassPopover), MIT License, Copyright (c) 2026 Bilal
+ * Abdullah Gürşen. https://github.com/bilalgursen/liquid-glass
  *
  * Usage:
- *   <div class="glass-popover-anchor">
- *     <button class="glass-btn glass-btn--icon" type="button" id="menu-btn"
- *             aria-haspopup="menu" aria-expanded="true" aria-controls="menu" aria-label="Options">
- *       <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+ *   <div class="glass-popover">
+ *     <button class="glass-popover__trigger" type="button" aria-haspopup="dialog"
+ *             aria-expanded="false" aria-controls="remind" data-refract>
+ *       <span class="glass-popover__label">Remind me</span>
  *     </button>
- *     <div class="glass-popover" id="menu" role="menu" aria-labelledby="menu-btn" data-state="open" data-refract data-refract-bezel="16">
- *       <div class="glass-popover__group">
- *         <button class="glass-popover__item" type="button" role="menuitem">
- *           <svg class="glass-popover__icon" viewBox="0 0 24 24" aria-hidden="true">…</svg>
- *           <span class="glass-popover__label">Rename</span>
- *           <kbd class="glass-popover__kbd">⌘R</kbd>
- *         </button>
- *       </div>
- *       <div class="glass-popover__divider" role="separator"></div>
- *       <div class="glass-popover__group">
- *         <button class="glass-popover__item glass-popover__item--danger" type="button" role="menuitem">
- *           <svg class="glass-popover__icon" viewBox="0 0 24 24" aria-hidden="true">…</svg>
- *           <span class="glass-popover__label">Delete</span>
- *         </button>
+ *     <div class="glass-popover__panel" id="remind" role="dialog" aria-labelledby="remind-title" data-refract data-refract-bezel="20">
+ *       <h2 class="glass-popover__title" id="remind-title">Remind me</h2>
+ *       <p class="glass-popover__text">We will nudge you about this thread.</p>
+ *       <div class="glass-popover__actions">
+ *         <button class="glass-popover__action" type="button" data-glass-close>In an hour</button>
+ *         <button class="glass-popover__action glass-popover__action--solid" type="button" data-glass-close>Tomorrow</button>
  *       </div>
  *     </div>
  *   </div>
  *
- *   Toggle data-state="open|closed" (and aria-expanded on the trigger) to animate.
- *   Placement: add .glass-popover--end to align to the trigger's right edge.
+ *   liquid-glass.js opens it on click, Enter or Space and closes it on Escape, a press
+ *   outside, focus leaving it, or a [data-glass-close] inside. The panel lies over its button,
+ *   centred on it; data-from="top" on .glass-popover brings it down from above instead of up
+ *   from below. It sets is-open, is-melting while the glass moves (a __goo element it adds
+ *   draws it), and is-spelling while the label comes back. Under reduced motion, or when a
+ *   solid fallback applies, the panel simply fades in and out.
  */
 
 /* ── Base ── */
 
-.glass-popover-anchor {
+/* Stacking context for the trigger, the panel and the growing glass; raised while open */
+.glass-popover {
   position: relative;
+  z-index: 0;
   display: inline-flex;
+  font-family: var(--glass-font-sans);
+}
+.glass-popover.is-open { z-index: 50; }
+
+.glass-popover__trigger {
+  position: relative;
+  isolation: isolate;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: var(--glass-text-primary);
+  text-shadow: var(--glass-text-shadow);
+  font: var(--glass-font-weight-body) 0.9375rem/1 var(--glass-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    background var(--glass-duration-fast) var(--glass-easing-smooth);
 }
 
-.glass-popover {
+.glass-popover__trigger:hover { background: var(--glass-bg-hover); }
+.glass-popover__trigger:active { scale: var(--glass-press-scale); }
+
+.glass-popover__trigger:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: var(--glass-focus-offset);
+  box-shadow: var(--glass-shadow-rim), var(--glass-focus-ring);
+}
+
+.glass-popover__trigger svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+/* The label's letters (liquid-glass.js splits it); the control keeps its name in aria-label */
+.glass-popover__label { display: inline-flex; white-space: pre; }
+
+/* Centred over its button */
+.glass-popover__panel {
   position: absolute;
-  top: calc(100% + 10px);
-  left: 0;
-  z-index: 50;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
   isolation: isolate;
-  width: min(240px, 90vw);
-  padding: 6px;
-  border-radius: var(--glass-radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(288px, calc(100vw - 16px));
+  padding: 16px;
+  border-radius: calc(var(--glass-radius-lg) + 2px);
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
@@ -56,86 +118,136 @@
   outline-offset: -1px;
   color: var(--glass-text-primary);
   text-shadow: var(--glass-text-shadow);
-  font-family: var(--glass-font-sans);
-  transform-origin: top left;
+  font-size: 0.9375rem;
+  translate: -50% -50%;
+  /* Fallback motion (no liquid-glass.js physics): fade and grow out of the button */
   transition:
     opacity var(--glass-duration-fast),
     scale var(--glass-duration-spring) var(--glass-easing-spring),
     visibility 0s;
 }
+.glass-popover__panel:focus,
+.glass-popover__panel:focus-visible { outline: none; }
 
-.glass-popover--end { left: auto; right: 0; transform-origin: top right; }
-
-.glass-popover[data-state="closed"] {
+.glass-popover:not(.is-open) .glass-popover__panel {
   opacity: 0;
-  scale: 0.85;
+  scale: 0.9;
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity var(--glass-duration-fast),
-    scale var(--glass-duration-fast) var(--glass-easing-smooth),
-    visibility 0s var(--glass-duration-fast);
+    opacity var(--glass-duration-exit) var(--glass-easing-exit),
+    scale var(--glass-duration-exit) var(--glass-easing-exit),
+    visibility 0s var(--glass-duration-exit);
 }
 
-.glass-popover__group {
+.glass-popover__title {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 1rem;
+  font-weight: var(--glass-font-weight-heading);
+  letter-spacing: -0.01em;
+}
+
+.glass-popover__text {
+  margin: -8px 0 0;
+  padding: 0 4px;
+  color: var(--glass-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.glass-popover__actions {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
 }
 
-.glass-popover__item {
-  display: flex;
+/* Flat fills inside the glass: a quiet action, and one solid main action */
+.glass-popover__action {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 38px;
-  padding: 0 12px;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px;
   border: 0;
-  border-radius: var(--glass-radius-sm);
-  background: none;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-fill-hover);
   color: inherit;
-  font: var(--glass-font-weight-body) 0.875rem var(--glass-font-sans);
-  text-align: left;
+  font: var(--glass-font-weight-heading) 0.875rem/1 var(--glass-font-sans);
+  white-space: nowrap;
   cursor: pointer;
-  transition: background var(--glass-duration-fast);
+  transition:
+    background var(--glass-duration-fast),
+    scale var(--glass-duration-fast) var(--glass-easing-smooth);
 }
-.glass-popover__item:hover { background: var(--glass-fill); }
-
-.glass-popover__icon {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
+.glass-popover__action:hover { background: var(--glass-fill); }
+.glass-popover__action:active { scale: 0.97; }
+.glass-popover__action--solid {
+  background: var(--glass-text-primary);
+  color: var(--glass-solid-bg);
+  text-shadow: none;
 }
+.glass-popover__action--solid:hover { background: var(--glass-text-primary); opacity: 0.9; }
 
-.glass-popover__label { flex: 1; }
-
-.glass-popover__kbd {
-  color: var(--glass-text-secondary);
-  font: 0.72rem var(--glass-font-mono);
+.glass-popover__action:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: var(--glass-focus-ring);
 }
 
-.glass-popover__divider {
-  height: 1px;
-  margin: 4px 10px;
-  background: var(--glass-separator);
+/* ── The unfolding glass (liquid-glass.js) ── */
+
+/* While open the panel lies over the button: the button lends it its glass and its label goes */
+.glass-popover.is-open .glass-popover__trigger {
+  background: transparent;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none;
+  scale: 1;
+}
+.glass-popover.is-open .glass-popover__trigger > * { opacity: var(--glass-label, 0); }
+/* The throw carries the button's content with its glass */
+.glass-popover__trigger > * { translate: 0 var(--glass-sway-y, 0px); }
+
+.glass-popover.is-melting .glass-popover__panel {
+  background: transparent;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none;
+  opacity: var(--glass-out, 1);
+  scale: 1;
+  transition: none;
 }
 
-.glass-popover__item--danger { color: var(--glass-danger); }
-
-.glass-popover__item:focus-visible {
-  outline: 2px solid #000000;
-  outline-offset: -2px;
-  box-shadow: inset 0 0 0 4px #ffffff;
+.glass-popover__goo {
+  position: absolute;
+  z-index: 1;
+  display: none;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow-elevated);
+  pointer-events: none;
 }
+.glass-popover.is-melting .glass-popover__goo { display: block; }
+
+/* The label comes back letter by letter once the panel is back in */
+.glass-popover.is-spelling .glass-popover__char {
+  animation: glass-popover-letter 0.4s ease-out both;
+  animation-delay: calc(var(--glass-c, 0) * 0.01s);
+}
+@keyframes glass-popover-letter {
+  from { opacity: 0; filter: blur(10px) brightness(0); }
+}
+
+/* On its way back in, presses go through to the trigger, which reopens it */
+.glass-popover.is-leaving .glass-popover__panel { pointer-events: none; }
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
-  .glass-popover {
+  .glass-popover__trigger,
+  .glass-popover__panel {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);
     -webkit-backdrop-filter: none !important;
@@ -143,26 +255,33 @@
     outline-color: var(--glass-solid-border);
     text-shadow: none;
   }
+  .glass-popover__text { color: inherit; }
 }
 
 @media (prefers-contrast: more) {
-  .glass-popover {
+  .glass-popover__trigger,
+  .glass-popover__panel {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);
     outline: 2px solid currentColor;
     box-shadow: none;
     text-shadow: none;
   }
+  .glass-popover__text { color: inherit; }
+  .glass-popover__action { outline: 1px solid currentColor; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glass-popover,
-  .glass-popover[data-state="closed"],
-  .glass-popover__item { transition: none; }
+  .glass-popover__trigger,
+  .glass-popover__panel,
+  .glass-popover:not(.is-open) .glass-popover__panel,
+  .glass-popover__action { transition: none; }
+  .glass-popover.is-spelling .glass-popover__char { animation: none; }
 }
 
 @media (forced-colors: active) {
-  .glass-popover {
+  .glass-popover__trigger,
+  .glass-popover__panel {
     background: Canvas;
     color: CanvasText;
     outline: 1px solid CanvasText;
@@ -170,6 +289,7 @@
     backdrop-filter: none !important;
     box-shadow: none;
   }
-  .glass-popover__item:hover,
-  .glass-popover__item:focus-visible { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .glass-popover__action { background: ButtonFace; color: ButtonText; outline: 1px solid ButtonText; }
+  .glass-popover__action:focus-visible { outline: 3px solid Highlight; }
+  .glass-popover__goo { display: none !important; }
 }

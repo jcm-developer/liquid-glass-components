@@ -124,6 +124,16 @@
 .glass-sidebar__nav > .glass-indicator.is-stretching { scale: 0.94 1.1; }
 .glass-sidebar__nav > .glass-indicator.is-instant { transition: none; }
 
+/* While held or travelling, liquid-glass.js turns the indicator into a clear lens */
+.glass-sidebar__nav > .glass-indicator.is-lens {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow:
+    inset 1.5px 1.5px 0 -0.5px rgb(255 255 255 / 0.95),
+    inset -1px -1px 0 -0.5px rgb(255 255 255 / 0.6),
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 6px 18px rgb(var(--glass-shadow-color) / 0.25);
+}
+
 .glass-sidebar__link-icon {
   width: 17px;
   height: 17px;
@@ -155,7 +165,7 @@
 }
 
 .glass-sidebar__link:focus-visible {
-  outline: 2px solid #000000;
+  outline: 2px solid transparent;
   outline-offset: 1px;
   box-shadow: var(--glass-focus-ring);
 }

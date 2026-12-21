@@ -15,20 +15,67 @@ All under `skills/liquid-glass/snippets/`.
 | `tokens.css` | Design tokens, schemes, derived tokens, accessibility overrides |
 | `glass-surface.css` | Base material (`.glass-surface`), `.glass-sheen`, clear and prominent variants |
 | `liquid-glass.js` | Refraction engine and behaviours ([refraction-engine.md](refraction-engine.md)) |
-| `glass-button.css` | Button: regular, prominent, icon, small, plain |
+| `js/` | The engine's modules; `liquid-glass.js` is them joined ([refraction-engine.md](refraction-engine.md#modules)) |
+| `usage/` | Paste-ready markup and scripts per component ([usage files](#usage-files-and-the-two-copies)) |
+| `catalog.json` | The catalogue: one entry per component (see below) |
+| `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
+| `glass-button-group.css` | Button group: one body of glass for related actions (behaviour in the engine) |
 | `glass-card.css` | Floating panel |
 | `glass-dock.css` | Dock with proximity magnification |
 | `glass-nav-bar.css` | Screen navigation bar with glass groups, collapsing title and scroll edge |
 | `glass-modal.css` | Modal and bottom sheet on `<dialog>` |
-| `glass-popover.css` | Contextual menu |
-| `glass-search.css` | Search pill that widens on focus |
+| `glass-dropdown.css` | Menu of actions that stretches out of its button (behaviour in the engine) |
+| `glass-menu.css` | Menu its button's glass grows into (behaviour in the engine) |
+| `glass-popover.css` | Button that unfolds into a panel of text and actions (behaviour in the engine) |
+| `glass-input.css` | Text field and textarea with label, hint and error |
+| `glass-search.css` | Search field, its droplets and results (behaviour in the engine) |
 | `glass-segmented.css` | Segmented control with sliding indicator |
+| `glass-select.css` | Select: list that stretches out of its button on a liquid neck (behaviour in the engine) |
+| `glass-sweep.css` | Sweep: view transition and canvas of the wave a page turns behind (drawn by the engine) |
 | `glass-sidebar.css` | Navigation sidebar with sliding indicator |
 | `glass-slider.css` | Range slider with lens thumb |
 | `glass-tab-bar.css` | Tab bar with sliding indicator |
-| `glass-toast.css` | Notification |
+| `glass-toast.css` | Toasts: the toaster's stack, list header and motion (built by the engine) |
 | `glass-toggle.css` | Switch with lens thumb |
 | `glass-toolbar.css` | Tool pill and fixed website header |
+
+## The catalogue
+
+`catalog.json` is the one list of components. A component is what a user picks, not a file:
+Button, Icon Button and Reveal Button share `glass-button.css`, Modal and Sheet share `glass-modal.css`,
+Toolbar and Site Header share `glass-toolbar.css`. Each entry has:
+
+| Field | Meaning |
+|---|---|
+| `id` | Stable id; the landing card carries it as `data-component` |
+| `name` | The name used in the README table and on the landing card |
+| `section` | One of `sections`: where the component is grouped |
+| `summary` | One line on what its motion or behaviour does; also the landing card's line |
+| `css` | Every CSS file it needs besides `tokens.css`, in load order |
+| `js` | The engine modules it needs after `js/core.js`, in load order (empty: the core only) |
+| `usage` | Its files in `usage/`: see below |
+| `static`, `animated` | Whether it has a version without the engine, and one with it |
+
+`check-docs.mjs` holds the catalogue, the snippet files, the engine modules, the `usage/` files,
+the landing cards, the README table and the component counts to each other.
+
+## Usage files and the two copies
+
+`usage/` holds the markup a user pastes, once per component, with inline icons so it works in
+an empty page: `<id>.html`. A version that needs other markup has its own (`toast.static.html`
+wins over `toast.html` for the static copy). Scripts: `<name>.static.js` runs only in the static
+copy, `<name>.animated.js` only in the animated one, any other `.js` in both; several
+components may share one (`popup.static.js`, `dialog.js`).
+
+- **Static** is HTML plus the component's CSS, and a few lines of motion-free script only where
+  state needs it (a toggle's `aria-checked`, a select that opens, a tab that is chosen). It
+  keeps the keyboard working. No engine.
+- **Animated** is the same markup and CSS plus `js/core.js`, the modules in `js`, and the
+  `.animated.js` call where there is one (search, toast, sweep).
+
+`site/copy.js` builds both from the catalogue and these files, for the landing's drawer and for
+`site/test.html`, so no copy is kept anywhere else. A snippet's docblock still documents its
+classes and options; the usage file is the runnable example.
 
 ## Anatomy of a snippet
 
@@ -85,9 +132,16 @@ Selection inside a glass surface uses `--glass-fill`; separators use `--glass-se
   CSS (`:active`).
 - **Sliding indicator.** Tab bars, segmented controls and sidebars get a `.glass-indicator`
   from the engine that springs and stretches between items. Without the engine the selected
-  item keeps a static `--glass-fill` background (`:not(.is-enhanced)` rules).
+  item keeps a static `--glass-fill` background (`:not(.is-enhanced)` rules). Each snippet
+  styles `.glass-indicator.is-lens`, the clear lens the engine shows while it is held or
+  travelling.
+- **Liquid press.** The engine drives `scale` and `translate` inline while a `.glass-btn` is
+  pressed and wobbling; the CSS `:active` scale is the fallback.
 - Springs use `--glass-easing-spring` over `--glass-duration-spring` (600ms); shorter
   durations cut the overshoot off.
+- **Exits are quicker.** Hidden or closed states transition on `--glass-easing-exit` over
+  `--glass-duration-exit`; the open or visible state carries the spring. A transition takes
+  its timing from the state it goes to, which is how one rule pair gives the asymmetry.
 
 ## Invariants
 
@@ -107,14 +161,23 @@ Selection inside a glass surface uses `--glass-fill`; separators use `--glass-se
 - **Backdrop roots.** `backdrop-filter` cannot see past an ancestor with `opacity` below 1,
   `filter`, `mask`, `clip-path`, `mix-blend-mode` or its own `backdrop-filter`. A glass element
   inside a fading or masked container only refracts that container's content.
+- **Focus styles leak from the host page.** A page-wide `:focus-visible { outline: ... }` has
+  the same specificity as a base class rule and usually comes later, so an `outline: none`
+  written only in a part's base rule is overridden (the landing drew a blue box inside the
+  search pill this way). Set focus styles on `.part:focus-visible`. Rings appear only on
+  `:focus-visible`; a text field, which matches it even when clicked, shows focus by widening
+  or brightening instead (SKILL.md, Focus indicators).
 - **`<dialog>` display.** `.glass-modal` sets `display: flex` only on `[open]`; setting it on
   the closed dialog would show it.
 - **Navigation bar scroll container.** The engine watches the nearest ancestor whose
   `overflow-y` is `auto` or `scroll`, else the window, and looks for
   `.glass-nav-bar__large-title` inside it. A bar inside a custom scroller that is not its
   ancestor never updates. The scroll edge is a fade, not glass ([../decisions.md](../decisions.md), D11).
-- **Popover anchor.** `.glass-popover` is absolutely positioned; its anchor must be
-  `.glass-popover-anchor` (or any positioned ancestor).
+- **Popups need room, not clipping.** The select, dropdown, menu and popover panels, and the
+  search's results, are
+  absolute children of their root and grow past it; an `overflow: hidden` ancestor cuts them.
+  Their root (the select's field) rises to `z-index: 50` while open, so give it a stacking context that can sit
+  above the content next to it.
 
 ## Related
 

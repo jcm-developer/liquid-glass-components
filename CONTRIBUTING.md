@@ -18,7 +18,9 @@ Thank you for your interest in contributing.
 3. Add the component to the `:where()` list in `tokens.css`, the snippet table in
    `SKILL.md`, the table in `docs/domains/components.md`, the `<link>` list and a gallery card
    in `site/index.html`.
-4. Run `node scripts/check-docs.mjs`.
+4. Run `node scripts/check-docs.mjs` and `node scripts/check-engine.mjs`. Engine changes go
+   in `skills/liquid-glass/snippets/js/`; `node scripts/check-engine.mjs --write` rebuilds
+   `liquid-glass.js` from them.
 5. Do the visual release checks in [docs/operations.md](docs/operations.md).
 
 ## Principles

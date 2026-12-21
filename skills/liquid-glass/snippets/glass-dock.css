@@ -57,8 +57,17 @@
   transform-origin: bottom center;
   scale: var(--glass-dock-scale);
   translate: 0 var(--glass-dock-lift);
-  transition: scale 180ms ease-out, translate 180ms ease-out;
+  /* Settling back after the pointer leaves is a spring, so the icons bounce into place */
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    translate var(--glass-duration-spring) var(--glass-easing-spring);
   -webkit-tap-highlight-color: transparent;
+}
+
+/* While the pointer moves the icons track it closely */
+.glass-dock.is-magnifying .glass-dock__item {
+  transition-duration: 140ms;
+  transition-timing-function: ease-out;
 }
 
 /* CSS-only magnification (replaced by proximity magnification in JS) */
@@ -118,7 +127,7 @@
 .glass-dock__item:focus-visible::after { opacity: 1; translate: -50% 0; }
 
 .glass-dock__item:focus-visible {
-  outline: 2px solid #000000;
+  outline: 2px solid transparent;
   outline-offset: 3px;
   border-radius: 14px;
   box-shadow: var(--glass-focus-ring);

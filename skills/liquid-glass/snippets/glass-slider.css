@@ -119,7 +119,7 @@
 }
 
 .glass-slider:focus-visible {
-  outline: 2px solid #000000;
+  outline: 2px solid transparent;
   outline-offset: 2px;
   box-shadow: var(--glass-focus-ring);
   border-radius: var(--glass-radius-pill);

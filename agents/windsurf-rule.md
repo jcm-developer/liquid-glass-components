@@ -15,8 +15,8 @@ toasts, floating buttons, switches, sliders or any chrome/control element with a
 3. Low frost: `blur(8px) saturate(180%)` with the `-webkit-` prefix (2px when refraction runs); never 20px+
 4. Specular light from two inset rims (`--glass-shadow-rim`), not a `::before` mask border
 5. Real refraction via `data-refract` + `liquid-glass.js` (Chromium only); components must work without it
-6. Include ALL fallbacks: reduced transparency, increased contrast, reduced motion, forced colours, with `backdrop-filter: none !important`
-7. Pressed controls grow; selections slide; `linear()` springs over 600ms
+6. Include ALL fallbacks: reduced transparency, increased contrast, reduced motion, forced colours, with `backdrop-filter: none !important`; focus rings only on `:focus-visible`, set on each focusable part (text fields widen or brighten instead)
+7. Pressed controls grow; selections slide; `linear()` springs over 600ms; exits quicker (`--glass-duration-exit`), no bounce
 8. Weight 500+, 16px body text on glass
 9. At most 3 glass surfaces visible on mobile
 10. Never use `will-change: backdrop-filter` or animate `backdrop-filter`

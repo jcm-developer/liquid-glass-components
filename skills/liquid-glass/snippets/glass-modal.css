@@ -1,5 +1,6 @@
 /**
- * Modal dialog and bottom sheet built on the native <dialog> element.
+ * Modal and Sheet (two catalogue entries, one file): a centred dialog and a panel that rises
+ * from the bottom edge, both on the native <dialog> element.
  *
  * Liquid Glass Components v2.1.0. Requires tokens.css, glass-button.css. Optional: liquid-glass.js (refraction).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
@@ -25,6 +26,8 @@
  *     dialog.addEventListener('click', e => { if (e.target === dialog || e.target.closest('[data-close]')) dialog.close(); });
  *   </script>
  *
+ *   It springs in on showModal() and leaves quickly on close(). Browsers without
+ *   transition-behavior: allow-discrete simply hide it on close.
  *   Buttons inside the panel use .glass-btn--plain: no glass on glass.
  *   Add .glass-modal--sheet for a bottom sheet.
  */
@@ -43,16 +46,35 @@
   border: 0;
   background: none;
   overflow: hidden;
+  /* Layout lives on the base rule so nothing jumps while the closing dialog animates out */
+  align-items: center;
+  justify-content: center;
+  /* Keeps the closing dialog rendered, and in the top layer, until its exit has played */
+  transition:
+    display var(--glass-duration-exit) allow-discrete,
+    overlay var(--glass-duration-exit) allow-discrete;
 }
 
 .glass-modal[open] {
   display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .glass-modal::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition:
+    background var(--glass-duration-exit) var(--glass-easing-exit),
+    display var(--glass-duration-exit) allow-discrete,
+    overlay var(--glass-duration-exit) allow-discrete;
+}
+
+.glass-modal[open]::backdrop {
   background: rgb(0 0 0 / 0.35);
+  transition-duration: var(--glass-duration-normal);
+  transition-timing-function: var(--glass-easing-smooth);
+}
+
+@starting-style {
+  .glass-modal[open]::backdrop { background: rgb(0 0 0 / 0); }
 }
 
 .glass-modal__panel {
@@ -73,9 +95,20 @@
   text-shadow: var(--glass-text-shadow);
   font-family: var(--glass-font-sans);
   font-weight: var(--glass-font-weight-body);
+  /* Closed state: where the exit ends. It is quick and does not overshoot. */
+  opacity: 0;
+  translate: 0 12px;
+  scale: 0.96;
+  transition:
+    opacity var(--glass-duration-exit) var(--glass-easing-exit),
+    translate var(--glass-duration-exit) var(--glass-easing-exit),
+    scale var(--glass-duration-exit) var(--glass-easing-exit);
 }
 
 .glass-modal[open] .glass-modal__panel {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
   animation: glass-modal-in var(--glass-duration-spring) var(--glass-easing-spring);
 }
 
@@ -112,11 +145,14 @@
 }
 
 /* Bottom sheet */
-.glass-modal--sheet[open] { align-items: flex-end; padding-bottom: 0; }
+.glass-modal--sheet { align-items: flex-end; padding-bottom: 0; }
 .glass-modal--sheet .glass-modal__panel {
   width: min(100%, 640px);
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
+  opacity: 1;
+  translate: 0 100%;
+  scale: 1;
 }
 .glass-modal--sheet[open] .glass-modal__panel { animation-name: glass-sheet-in; }
 @keyframes glass-sheet-in { from { translate: 0 100%; } }
@@ -146,6 +182,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .glass-modal,
+  .glass-modal::backdrop,
+  .glass-modal__panel { transition: none; }
   .glass-modal[open] .glass-modal__panel { animation: none; }
 }
 

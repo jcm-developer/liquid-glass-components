@@ -1,114 +1,419 @@
 /**
- * Search pill that springs wider on focus.
+ * Search field that looks in several layers at once (apps, files, people: whatever you name)
+ * and opens into its results, one body of liquid glass throughout. Left empty for a moment
+ * under focus or the pointer, its layers bud off its end as droplets; typing melts them back
+ * in, the best match completes the text, and the field grows down into the list.
  *
- * Liquid Glass Components v2.1.0. Requires tokens.css. Optional: liquid-glass.js (refraction).
+ * Liquid Glass Components v2.1.0. Requires tokens.css. liquid-glass.js: LiquidGlass.search().
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Ported from Liquid Glass UI (GlassSearch), MIT License, Copyright (c) 2026 Bilal Abdullah
+ * Gürşen. https://github.com/bilalgursen/liquid-glass
  *
  * Usage:
- *   <div class="glass-search" role="search" data-refract>
- *     <svg class="glass-search__icon" viewBox="0 0 24 24" aria-hidden="true">…</svg>
- *     <input class="glass-search__input" type="search" placeholder="Search" aria-label="Search">
- *     <kbd class="glass-search__kbd">⌘K</kbd>
+ *   <div class="glass-search" role="search" id="find">
+ *     <div class="glass-search__field">
+ *       <div class="glass-search__row">
+ *         <svg class="glass-search__icon" viewBox="0 0 24 24" aria-hidden="true">…</svg>
+ *         <input class="glass-search__input" type="search" placeholder="Search" aria-label="Search">
+ *       </div>
+ *     </div>
  *   </div>
  *
- *   The pill springs wider on focus. Tune with --glass-search-width / --glass-search-width-focus.
+ *   LiquidGlass.search(document.getElementById('find'), {
+ *     layers: [
+ *       { value: 'apps', label: 'Apps', icon: '<svg>…</svg>', items: [{ value: 'notes', label: 'Notes' }] },
+ *       { value: 'files', label: 'Files', icon: '<svg>…</svg>', search: (query, signal) => findFiles(query, signal) },
+ *     ],
+ *     onAction: (item, layer) => open(layer.value, item.value),
+ *   });
+ *
+ *   Items: value, label, description, icon, keywords, disabled. A layer's `search` answers when
+ *   its promise settles. Press a droplet or a chip to look in that layer alone (Backspace in the
+ *   empty field lets it go). Tab or → takes the completion, ↑ ↓ and Enter run a result, Escape
+ *   empties the field. Without the call it is a plain frosted field. Size it with
+ *   --glass-search-width (default 320px); it is 48px tall and grows downward over the page.
  */
 
-/* ── Base ── */
+/* ── The field ── */
 
+/* Holds the field's place: the glass grows down out of it, over what follows */
 .glass-search {
-  --glass-search-width: 230px;
-  --glass-search-width-focus: 300px;
   position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: var(--glass-search-width);
+  width: var(--glass-search-width, 320px);
   max-width: 100%;
-  min-height: 48px;
-  padding: 0 18px;
-  border-radius: var(--glass-radius-pill);
+  height: 48px;
+  color: var(--glass-text-primary);
+  font-family: var(--glass-font-sans);
+  font-size: 1rem;
+}
+.glass-search.is-open,
+.glass-search.is-leaving { z-index: 20; }
+/* The parts the engine hides stay hidden, whatever their display */
+.glass-search [hidden] { display: none !important; }
+
+/* The glass, 48px tall at rest; liquid-glass.js grows it into its results on a spring */
+.glass-search__field {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  isolation: isolate;
+  height: 48px;
+  border-radius: 24px;
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
   box-shadow: var(--glass-shadow-rim), var(--glass-shadow);
   outline: 1px solid transparent;
   outline-offset: -1px;
-  color: var(--glass-text-primary);
   text-shadow: var(--glass-text-shadow);
-  font-family: var(--glass-font-sans);
   cursor: text;
-  transition: width var(--glass-duration-spring) var(--glass-easing-spring), background var(--glass-duration-fast);
+  transition: background-color var(--glass-duration-fast);
 }
 
-.glass-search:focus-within {
-  width: var(--glass-search-width-focus);
+/* A text field is :focus-visible even when clicked: focus brightens the glass, with no ring */
+.glass-search:focus-within .glass-search__field {
   background: var(--glass-bg-hover);
-  outline: 2px solid #000000;
-  outline-offset: 2px;
-  box-shadow: var(--glass-shadow-rim), var(--glass-focus-ring);
+  box-shadow: var(--glass-shadow-rim), inset 0 0 0 1.5px rgb(255 255 255 / 0.4), var(--glass-shadow);
+}
+
+/* What cuts the results to the glass's height (the engine adds it) */
+.glass-search__clip {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 2;
+  height: 48px;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* The text's row; its end makes room for the droplets as they come out */
+.glass-search__row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 14px 0 16px;
+  box-sizing: border-box;
+  transition: padding 248ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .glass-search__icon {
+  flex: none;
   width: 18px;
   height: 18px;
-  flex: none;
+  fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
-  fill: none;
-  opacity: 0.85;
+  stroke-linejoin: round;
+  opacity: 0.6;
+}
+
+/* The text's own room, where the drawn placeholder and the completion lie over the input */
+.glass-search__room {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
 }
 
 .glass-search__input {
+  position: relative;
   flex: 1;
+  width: 100%;
   min-width: 0;
+  height: 100%;
+  padding: 0;
   border: 0;
-  outline: none;
   background: none;
   color: inherit;
-  font: var(--glass-font-weight-body) 0.9375rem var(--glass-font-sans);
+  font: inherit;
+  font-weight: 500;
+  -webkit-appearance: none;
+  appearance: none;
 }
+/* The field shows focus (above): the input inside never draws its own */
+.glass-search__input:focus,
+.glass-search__input:focus-visible { outline: none; }
 .glass-search__input::placeholder { color: var(--glass-text-secondary); }
-.glass-search__input::-webkit-search-cancel-button { filter: grayscale(1); }
+.glass-search__input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.glass-search.is-enhanced .glass-search__input::placeholder { color: transparent; }
 
-.glass-search__kbd {
-  flex: none;
-  padding: 1px 6px;
-  border: 1px solid var(--glass-separator);
-  border-radius: 6px;
-  color: var(--glass-text-secondary);
-  font: 0.72rem var(--glass-font-mono);
+/* The placeholder, drawn: still while it fits, flowing without end while it does not */
+.glass-search__placeholder,
+.glass-search__completion {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: pre;
+  pointer-events: none;
 }
+.glass-search__placeholder { color: var(--glass-text-secondary); }
+.glass-search__placeholder.is-flowing {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+.glass-search__sizer { position: absolute; visibility: hidden; }
+.glass-search__flow {
+  display: flex;
+  width: max-content;
+  animation: glass-search-flow var(--glass-search-flow, 5s) linear infinite;
+}
+@keyframes glass-search-flow { to { transform: translateX(-50%); } }
+
+/* The best match finishes what is typed, and names its layer */
+.glass-search__completion { font-weight: 500; }
+.glass-search__typed { visibility: hidden; }
+.glass-search__rest {
+  border-radius: 5px;
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+.glass-search__from {
+  overflow: hidden;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  opacity: 0.5;
+}
+
+/* The best match's icon, at the field's end */
+.glass-search__top {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.glass-search__top svg { width: 20px; height: 20px; }
+
+/* The chosen layer in the field, and the layers that answered as chips: flat fills */
+.glass-search__pick {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  user-select: none;
+}
+.glass-search__pick:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
+.glass-search__pick:focus-visible { box-shadow: var(--glass-focus-ring); }
+.glass-search__pick svg { flex: none; width: 14px; height: 14px; }
+
+/* ── The results ── */
+
+/* The line under the field goes with the last letter: it fades, it does not wait for the glass */
+.glass-search__line {
+  height: 1px;
+  margin: 0 16px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  transition: opacity 200ms ease-out;
+}
+.glass-search:not(.is-open) .glass-search__line { opacity: 0; }
+
+.glass-search__chips {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.glass-search__list {
+  max-height: min(20rem, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.glass-search__list.has-rows { padding: 6px; }
+
+.glass-search__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  box-sizing: border-box;
+  cursor: pointer;
+  user-select: none;
+}
+.glass-search__option[aria-selected="true"] { background: color-mix(in srgb, currentColor 10%, transparent); }
+.glass-search__option[aria-disabled="true"] { cursor: not-allowed; opacity: 0.4; }
+.glass-search__option[data-pending] { opacity: 0.6; }
+
+.glass-search__option-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+.glass-search__option-icon svg { width: 20px; height: 20px; }
+.glass-search__option-text { flex: 1; min-width: 0; }
+.glass-search__option-label,
+.glass-search__option-description {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.glass-search__option-label { font-size: 0.9375rem; font-weight: 500; line-height: 1.25rem; }
+.glass-search__option-description { font-size: 0.75rem; line-height: 1rem; opacity: 0.6; }
+.glass-search__option-layer { flex: none; padding-right: 4px; font-size: 0.75rem; opacity: 0.5; }
+
+.glass-search__empty {
+  padding: 24px 16px;
+  font-size: 0.875rem;
+  text-align: center;
+  opacity: 0.6;
+}
+
+.glass-search__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── The droplets ── */
+
+/* A layer at the field's end: the glass draws its droplet, and the button rides with it */
+.glass-search__drop {
+  position: absolute;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  translate: var(--glass-drop-x, 0px) 0;
+  scale: var(--glass-drop-size, 1);
+}
+.glass-search:not(.is-apart) .glass-search__drop { pointer-events: none; }
+.glass-search__drop:focus-visible { box-shadow: var(--glass-focus-ring); }
+
+/* Its icon comes into focus as it lands: it fades up, grows from its centre, clears its blur */
+.glass-search__drop-icon {
+  --glass-focus: clamp(0, (var(--glass-drop-out, 0) - 0.7) / 0.29, 1);
+  display: grid;
+  place-items: center;
+  opacity: var(--glass-focus);
+  scale: calc(0.4 + 0.6 * var(--glass-focus));
+  filter: blur(calc((1 - var(--glass-focus)) * 7px));
+}
+.glass-search__drop-icon svg { width: 20px; height: 20px; }
+
+/* ── The melting body (liquid-glass.js) ── */
+
+/* While the droplets move, the field hands its glass to __goo, which takes their shape */
+.glass-search.is-melting .glass-search__field {
+  background: transparent;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none;
+}
+
+.glass-search__goo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: none;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  /* liquid-glass.js writes the melted outline as mask-image every frame */
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  pointer-events: none;
+}
+.glass-search:focus-within .glass-search__goo { background: var(--glass-bg-hover); }
+
+.glass-search__goo svg,
+.glass-search__goo-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.glass-search__goo-shadow { z-index: 0; display: none; }
+
+.glass-search.is-melting .glass-search__goo,
+.glass-search.is-melting .glass-search__goo-shadow { display: block; }
+
+/* Summoned (arrive: true): it comes in a little large, out of a blur */
+.glass-search[data-glass-arrive] { animation: glass-search-in var(--glass-search-ms, 149ms) cubic-bezier(0.2, 0.9, 0.3, 1.12); }
+@keyframes glass-search-in { from { opacity: 0; scale: var(--glass-search-from, 1.1); filter: blur(4px); } }
+@keyframes glass-search-fade { from { opacity: 0; } }
 
 /* ── Accessibility ── */
+
+/* Under the blocking preferences the engine draws no body: droplets are round buttons */
 @media (prefers-reduced-transparency: reduce) {
-  .glass-search {
+  .glass-search__field,
+  .glass-search.is-apart .glass-search__drop {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     text-shadow: none;
   }
+  .glass-search__goo,
+  .glass-search__goo-shadow { display: none !important; }
 }
 
 @media (prefers-contrast: more) {
-  .glass-search {
+  .glass-search__field,
+  .glass-search.is-apart .glass-search__drop {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);
     outline: 2px solid currentColor;
     box-shadow: none;
     text-shadow: none;
   }
+  .glass-search:focus-within .glass-search__field { outline-width: 3px; box-shadow: none; }
+  .glass-search__goo,
+  .glass-search__goo-shadow { display: none !important; }
+  .glass-search__option[aria-selected="true"] { outline: 2px solid currentColor; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glass-search { transition: none; }
+  .glass-search__row,
+  .glass-search__line { transition: none !important; }
+  .glass-search__flow { animation: none; }
+  .glass-search__drop-icon { filter: none; scale: 1; }
+  .glass-search[data-glass-arrive] { animation: glass-search-fade 0.15s ease-out; }
 }
 
 @media (forced-colors: active) {
-  .glass-search {
+  .glass-search__field,
+  .glass-search.is-apart .glass-search__drop {
     background: Field;
     color: FieldText;
     outline: 1px solid FieldText;
@@ -116,5 +421,10 @@
     backdrop-filter: none !important;
     box-shadow: none;
   }
-  .glass-search:focus-within { outline: 3px solid Highlight; }
+  .glass-search:focus-within .glass-search__field { outline: 3px solid Highlight; }
+  .glass-search__goo,
+  .glass-search__goo-shadow { display: none !important; }
+  .glass-search__option[aria-selected="true"] { background: Highlight; color: HighlightText; }
+  .glass-search__pick,
+  .glass-search__drop:focus-visible { outline: 1px solid ButtonText; }
 }

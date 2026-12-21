@@ -13,8 +13,14 @@ and copy around them; it never restyles a component.
 Dark by default (`#08080a`) with a light theme behind the theme button, persisted in
 `localStorage` (`lg-theme`) and applied before first paint, together with the matching
 `meta theme-color` so the mobile browser bar follows the theme. Type is Geist and Geist Mono; the
-snippets inherit it through `--glass-font-sans`. Sections are left aligned with a mono kicker
-(`01 · What's inside`), a large tight headline and a short muted paragraph.
+snippets inherit it through `--glass-font-sans`. Every numbered section opens with the same
+header (`.sec-head`): a mono kicker (`01 · What's inside`) and a large tight headline on the
+left, one short muted paragraph on the right. Sections are spaced by one value, the `.section`
+top padding `clamp(96px, 12vw, 160px)`; below 640px `.wrap` sets only the inline padding so it
+does not reset it.
+
+Muted text uses `--dim`, chosen per theme to keep 4.5:1 on every page background (`--bg`,
+`--bg-2`, `--card`).
 
 `color-scheme` follows the theme, so native controls and scrollbars match it. Scrollbars are
 thin and use `--scroll-thumb` through the standard `scrollbar-width` and `scrollbar-color`
@@ -35,20 +41,45 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
    blur (`.nav.scrolled`). Below 760px the links move into a menu: a native popover
    (`#nav-menu`, opened by `popovertarget`), so Escape and outside clicks close it for free.
 2. **Hero.** Headline with a word-by-word blur-in, the install command in a copy pill, and the
-   hero stage: an animated wallpaper (drifting blobs plus a scrolling feed of tiles and
-   headlines) under real components. The draggable lens (pointer and arrow keys), the
+   hero stage: an animated wallpaper (drifting blobs plus a feed of ten tiles and one
+   heading) under real components. The draggable lens (pointer and arrow keys), the
    wallpaper segmented control, the refraction switch and strength slider, and the tab bar
    are all live.
-3. **Stats strip.** Facts only (components, agents, dependencies, licence). GitHub stars load
-   at runtime and stay hidden below ten.
+   - The heading is placed on the feed's second row, left (`.f-word` `grid-area`), and the
+     first row opens with the tallest tile, so at every width it rests where no glass does.
+   - The feed holds still until the first pointer, key or input on the stage (`.is-live`),
+     then scrolls slowly (120s a loop). The "New" pill points at the latest addition.
+3. **Stats strip.** Facts a visitor checks: components, agents, the gzip size of the snippet
+   CSS and of `liquid-glass.js`, and the licence. The sizes are measured at runtime from the
+   files the page loaded (`gzipSize`, `CompressionStream`), so they never drift; without
+   `fetch` (`file://`) those two stay hidden. GitHub stars show only on the nav button, from
+   ten up.
 4. **What's inside.** Bento of flat cards with small animated visuals.
-5. **Components.** Gallery of every snippet on its own mini wallpaper, filtered by category
-   with View Transitions. "Code" opens a drawer with the snippet's source. Cards are one
-   cell; `.wide` spans two columns and `.tall` two rows (the navigation bar's phone screen,
-   which scrolls on its own). Keep the cell count a multiple of three and of two so the grid
-   has no holes.
-6. **Playground.** Sliders write `--glass-*` tokens on the preview elements and call
-   `LiquidGlass.refresh`; "Copy tokens" exports a `:root` block.
+5. **Components.** Every component on its own mini wallpaper, in one section per catalogue
+   section (Actions, Inputs, Navigation, Menus and overlays, Surfaces and effects), in
+   catalogue order, each with a heading and a count. A sticky row of section links sits above
+   them and marks the section in view. "Code" opens a drawer with the component's static and
+   animated copies, each as HTML, CSS and JS, and "Copy all"
+   ([components.md](../domains/components.md#usage-files-and-the-two-copies)).
+   Grid rules:
+   - 3 columns from 1024px, 2 down to 641px, 1 below; every stage is 260px tall.
+   - Every card is one cell, with no span class and no dense flow, so the DOM order is the
+     visual order. When a section's count leaves the last row short, the CSS widens cards to
+     close it (the last one when two are left over; the first and last of the final four when
+     one is). Any count works; `check-docs.mjs` fails on a span class, a dense flow, or a
+     section whose cards or count differ from `catalog.json`.
+   - A component that opens downward uses `g-stage--drop`: its trigger sits near the top so the
+     open panel stays inside the stage. The rest are centred.
+   - One wallpaper per section (Actions sunset, Inputs ocean, Navigation aurora, Menus and
+     overlays mono, Surfaces and effects sunset; the Sweep keeps its night), and no watermark
+     word behind the components.
+   - A card's title and line are its catalogue `name` and `summary`, one line in one voice on
+     what the motion or behaviour does; `check-docs.mjs` holds them equal.
+6. **Playground.** Sliders write `--glass-*` tokens on the preview elements (`.pg-glass`) and
+   call `LiquidGlass.refresh`; "Copy tokens" exports a `:root` block. The preview is its own
+   calm scene, not the hero's feed: a toolbar, a card with a toggle list and two buttons over
+   the chosen wallpaper and a still grid of light lines (`.pg-lines`), where the bend at
+   each bezel is easy to read. No text sits under the glass.
 7. **Install.** Steps on the left, a terminal with one tab per agent (plus "Any agent" for the
    universal prompt) on the right.
 8. **CTA and footer**, with the full trademark notice.
@@ -61,13 +92,25 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
 - Demo markup is the usage markup from the snippet's docblock. Demo sidebar links carry
   `data-demo-link` so they do not jump the page. Shortcuts in demos are written for macOS
   (`⌘K`); on other platforms a script rewrites them to `Ctrl` (`isApplePlatform`).
-- The "Code" drawer loads the deployed snippet first and falls back to GitHub raw when the
-  page runs from `file://` (`loadSnippet`).
+- The "Code" drawer builds its copies with `site/copy.js` from `catalog.json` and `usage/`; it
+  loads the deployed files first and falls back to GitHub raw when the page runs from
+  `file://`. The card's `data-component` says which component it opens.
 - No glass inside glass: the gallery cards are flat; only the component sits on the
   wallpaper.
+- The Search card lists three results at most (`limit: 3`), so the open field stays inside
+  its stage.
+- The Toast card's button sends the page's own toasts, the same toaster that confirms a copy;
+  it stands at the bottom centre so it never covers the fixed header.
+- The Sweep card turns the whole page, not the card: that is the component. Its stage holds the
+  order it pays for (`showOrder`); any `view-transition-name` on the page is held off by the
+  engine for the length of the turn.
 
 ## Motion and performance
 
+- The engine starts by hand (`data-glass-auto="off"` on `<html>`): the page calls
+  `LiquidGlass.init` on everything outside the gallery at load, and on each gallery section
+  when it comes within 600px of the viewport, so the first paint does not wait for every demo.
+  A page script that needs a gallery demo initialised must run after its section's `init`.
 - Wallpapers pause while off screen (`IntersectionObserver` toggles `.paused`).
 - Scroll reveals use `animation-timeline: view()` inside `@supports`, so content is visible
   without it.

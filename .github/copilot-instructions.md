@@ -9,4 +9,4 @@ Key rules:
 - Every component includes the reduced transparency, increased contrast, reduced motion and forced colours fallbacks
 - Refraction (`liquid-glass.js`) is an enhancement; components must look right without it
 - English everywhere, no em dash (U+2014), Google-style JSDoc on every function
-- Run `node scripts/check-docs.mjs` before calling a task done
+- Run `node scripts/check-docs.mjs` and `node scripts/check-engine.mjs` before calling a task done

@@ -1,7 +1,8 @@
 /**
- * Glass button with regular, prominent, icon, small and plain variants.
+ * Button, Icon Button and Reveal Button (three catalogue entries, one file: they share the press
+ * and focus rules). The button has regular, prominent, small and plain variants.
  *
- * Liquid Glass Components v2.1.0. Requires tokens.css. Optional: liquid-glass.js (refraction, press highlight).
+ * Liquid Glass Components v2.1.0. Requires tokens.css. Optional: liquid-glass.js (refraction, press highlight, liquid press that stretches and wobbles).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:
@@ -15,6 +16,15 @@
  *
  *   <!-- Inside another glass container use the plain variant (never glass on glass) -->
  *   <button class="glass-btn glass-btn--plain" type="button">Not now</button>
+ *
+ *   Reveal: an icon that opens into its word under the pointer, a press or keyboard focus. The
+ *   word is the button's name, so it stays in the markup; no aria-label.
+ *   <button class="glass-btn glass-btn--reveal" type="button" data-refract>
+ *     <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+ *     <span class="glass-btn__word">Back</span>
+ *   </button>
+ *   Without the engine the word opens with a CSS transition. With liquid-glass.js (js/reveal.js)
+ *   it opens on a spring and stays a moment after a finger lifts. .is-revealed keeps it open.
  */
 
 /* ── Base ── */
@@ -74,7 +84,7 @@
 .glass-btn:active::after { opacity: 1; }
 
 .glass-btn:focus-visible {
-  outline: 2px solid #000000;
+  outline: 2px solid transparent;
   outline-offset: var(--glass-focus-offset);
   box-shadow: var(--glass-shadow-rim), var(--glass-focus-ring);
 }
@@ -118,6 +128,75 @@
 }
 .glass-btn--sm.glass-btn--icon { width: 36px; height: 36px; padding: 0; }
 
+/* Reveal: square around its icon at rest; the gap and the word open together */
+.glass-btn--reveal {
+  --glass-reveal-pad: calc((var(--glass-target) - 20px) / 2);
+  --glass-reveal-gap: 8px;
+  --glass-reveal-ease: cubic-bezier(0.4, 0, 0.6, 1);
+  gap: 0;
+  padding: 0 var(--glass-reveal-pad);
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    background var(--glass-duration-fast) var(--glass-easing-smooth),
+    gap 320ms var(--glass-reveal-ease),
+    padding-inline-end 320ms var(--glass-reveal-ease);
+}
+.glass-btn--sm.glass-btn--reveal { --glass-reveal-pad: 8px; --glass-reveal-gap: 6px; }
+
+.glass-btn__word {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 320ms var(--glass-reveal-ease),
+    width 320ms var(--glass-reveal-ease),
+    opacity 320ms var(--glass-reveal-ease);
+}
+
+.glass-btn--reveal:is(:focus-visible, :active, .is-revealed) {
+  gap: var(--glass-reveal-gap);
+  padding-inline-end: calc(var(--glass-reveal-pad) + 6px);
+}
+.glass-btn--reveal:is(:focus-visible, :active, .is-revealed) .glass-btn__word {
+  max-width: 12em;
+  opacity: 1;
+}
+/* Only a real pointer hovers: a tap would leave the word stuck open on touch screens */
+@media (hover: hover) {
+  .glass-btn--reveal:hover {
+    gap: var(--glass-reveal-gap);
+    padding-inline-end: calc(var(--glass-reveal-pad) + 6px);
+  }
+  .glass-btn--reveal:hover .glass-btn__word { max-width: 12em; opacity: 1; }
+}
+
+/* Where width can animate to auto, the word opens at an even pace instead of by max-width */
+@supports (interpolate-size: allow-keywords) {
+  .glass-btn--reveal { interpolate-size: allow-keywords; }
+  .glass-btn__word { width: 0; max-width: 12em; }
+  .glass-btn--reveal:is(:focus-visible, :active, .is-revealed) .glass-btn__word { width: auto; }
+  @media (hover: hover) {
+    .glass-btn--reveal:hover .glass-btn__word { width: auto; }
+  }
+}
+
+/* Driven by liquid-glass.js: --glass-reveal is a spring from 0 to 1 that may overshoot, and
+   --glass-word the word's measured width */
+.glass-btn--reveal.is-liquid {
+  gap: calc(var(--glass-reveal-gap) * var(--glass-reveal-o, 0));
+  padding-inline-end: calc(var(--glass-reveal-pad) + 6px * var(--glass-reveal-o, 0));
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    background var(--glass-duration-fast) var(--glass-easing-smooth);
+}
+.glass-btn--reveal.is-liquid .glass-btn__word {
+  width: calc(var(--glass-word, 0px) * var(--glass-reveal, 0));
+  max-width: none;
+  opacity: var(--glass-reveal-o, 0);
+  transition: none;
+}
+
 /* Flat fill for buttons that sit inside a glass container */
 .glass-btn--plain {
   background: var(--glass-fill);
@@ -152,7 +231,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glass-btn, .glass-btn::after { transition: none; }
+  .glass-btn, .glass-btn::after, .glass-btn__word { transition: none; }
 }
 
 @media (forced-colors: active) {
