@@ -1,0 +1,170 @@
+/**
+ * Stepper: minus, value and plus in one glass pill. The number rolls like a counter, and a
+ * press past the limit makes the pill give and spring back.
+ *
+ * Liquid Glass Components v3.0.0. Requires tokens.css. Optional: liquid-glass.js (refraction, rolling number, limit bounce, press and hold).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-stepper" role="group" aria-label="Guests" data-min="1" data-max="8" data-refract>
+ *     <button class="glass-stepper__btn" type="button" aria-label="Fewer guests" data-glass-step="-1">
+ *       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>
+ *     </button>
+ *     <output class="glass-stepper__value" aria-live="polite">2</output>
+ *     <button class="glass-stepper__btn" type="button" aria-label="More guests" data-glass-step="1">
+ *       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
+ *     </button>
+ *   </div>
+ *
+ *   data-min, data-max and data-step (default 1) bound it. At a limit its button gets
+ *   aria-disabled="true", which keeps it focusable. With liquid-glass.js the number rolls up
+ *   or down, holding a button repeats it, and pressing at a limit makes the pill give; it
+ *   fires 'glass:change' ({ value }). Without it, a few lines of script change the number.
+ *   The buttons are flat fills inside the glass: never glass on glass.
+ */
+
+/* ── Base ── */
+
+.glass-stepper {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: var(--glass-text-primary);
+  text-shadow: var(--glass-text-shadow);
+  font-family: var(--glass-font-sans);
+}
+
+.glass-stepper__btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--glass-duration-fast),
+    opacity var(--glass-duration-fast),
+    scale var(--glass-duration-spring) var(--glass-easing-spring);
+}
+
+.glass-stepper__btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.glass-stepper__btn:hover { background: var(--glass-fill-hover); }
+.glass-stepper__btn:active { background: var(--glass-fill); scale: var(--glass-press-scale); }
+
+.glass-stepper__btn:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--glass-focus-ring);
+}
+
+/* At a limit: dimmed, still focusable, and a press only makes the pill give */
+.glass-stepper__btn[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+.glass-stepper__btn[aria-disabled="true"]:hover { background: none; }
+
+/* The window the number rolls through */
+.glass-stepper__value {
+  position: relative;
+  display: grid;
+  min-width: 3ch;
+  height: 40px;
+  padding: 0 4px;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  font-weight: var(--glass-font-weight-heading);
+  font-variant-numeric: tabular-nums;
+  line-height: 40px;
+  text-align: center;
+  /* Numbers fade at the top and bottom edge, so a roll reads as a turning wheel */
+  -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent);
+  mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent);
+}
+
+/* ── Liquid: the roll and the give ── */
+
+/* The engine writes, while .is-liquid is set: --glass-stepper-roll (1 to 0, may overshoot),
+   --glass-stepper-dir (1 up, -1 down) on the value, and --glass-stepper-give (px) on the pill. */
+.glass-stepper.is-liquid {
+  translate: var(--glass-stepper-give, 0px) 0;
+}
+
+.glass-stepper__now,
+.glass-stepper__was {
+  grid-area: 1 / 1;
+}
+
+.glass-stepper__now {
+  translate: 0 calc(var(--glass-stepper-roll, 0) * var(--glass-stepper-dir, 1) * 100%);
+}
+
+.glass-stepper__was {
+  translate: 0 calc((var(--glass-stepper-roll, 0) - 1) * var(--glass-stepper-dir, 1) * 100%);
+  opacity: var(--glass-stepper-roll, 0);
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-stepper {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline-color: var(--glass-solid-border);
+    text-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass-stepper {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    outline: 2px solid currentColor;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  .glass-stepper__btn[aria-disabled="true"] { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-stepper__btn { transition: none; }
+  .glass-stepper__btn:active { scale: 1; }
+}
+
+@media (forced-colors: active) {
+  .glass-stepper {
+    background: Canvas;
+    color: CanvasText;
+    outline: 1px solid CanvasText;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+  }
+  .glass-stepper__btn { color: ButtonText; }
+  .glass-stepper__btn[aria-disabled="true"] { color: GrayText; opacity: 1; }
+  .glass-stepper__btn:focus-visible { outline: 2px solid Highlight; }
+}

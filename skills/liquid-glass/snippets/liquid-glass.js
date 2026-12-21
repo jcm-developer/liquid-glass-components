@@ -41,6 +41,10 @@
  *   .glass-radio       the fill travels from the old choice to the new one
  *   .glass-slider      fill percentage and linked <output>
  *   .glass-progress    the fill follows aria-valuenow on a spring and its head swells
+ *   .glass-stepper     the number rolls, press and hold repeats, the pill gives at a limit
+ *   .glass-page-control the current dot travels as a worm; arrow keys
+ *   .glass-badge       buds off its control, pops on a new count, sinks back when emptied
+ *   .glass-context     context menu that wells up from the press point; long press, keys
  *   .glass-dock        proximity magnification
  *   .glass-nav-bar     scroll edge and collapsing title (is-scrolled, is-collapsed)
  *   .glass-sheen       pointer-reactive highlight
@@ -1424,6 +1428,180 @@
 })(typeof window !== 'undefined' ? window : this);
 
 /**
+ * Stepper: a .glass-stepper whose number rolls like a counter and whose pill gives at a limit.
+ *
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { liquidMotion, spring, aim, animate } = C;
+
+  /* ── Stepper ── */
+
+  /** The number rolls in and settles with a small overshoot. */
+  const SPRING_STEPPER_ROLL = { w: 22, z: 0.7 };
+  /** The pill's give at a limit: loose, so it wobbles back like gel. */
+  const SPRING_STEPPER_GIVE = { w: 30, z: 0.32 };
+  /** How fast the pill is pushed when a press goes past a limit (px/s). */
+  const STEPPER_GIVE_PUSH = 340;
+  /** How long a button is held before it starts to repeat (ms). */
+  const STEPPER_HOLD = 420;
+  /** The time between repeats while it is held (ms). */
+  const STEPPER_REPEAT = 90;
+
+  /**
+   * Reads a number from a data attribute.
+   *
+   * @param {HTMLElement} el - The element.
+   * @param {string} name - The data key.
+   * @param {number} fallback - The value when it is missing or not a number.
+   * @return {number} The number.
+   */
+  function dataNumber(el, name, fallback) {
+    const v = parseFloat(el.dataset[name]);
+    return Number.isFinite(v) ? v : fallback;
+  }
+
+  /**
+   * Turns a .glass-stepper into a working stepper. Its buttons ([data-glass-step] = -1 or 1)
+   * move the value by data-step within data-min and data-max; at a limit the button gets
+   * aria-disabled. With spring physics the old number rolls out as the new one rolls in
+   * (--glass-stepper-roll, --glass-stepper-dir), a press past a limit pushes the pill
+   * (--glass-stepper-give), and holding a button repeats it. Fires 'glass:change'
+   * ({ value }) on the stepper.
+   *
+   * @param {HTMLElement} el - The .glass-stepper.
+   */
+  function initStepper(el) {
+    if (el.__glassStepper) return;
+    const output = el.querySelector('.glass-stepper__value');
+    const buttons = [...el.querySelectorAll('[data-glass-step]')];
+    if (!output || !buttons.length) return;
+    const st = { frame: 0, roll: spring(0, SPRING_STEPPER_ROLL), give: spring(0, SPRING_STEPPER_GIVE) };
+    el.__glassStepper = st;
+    const min = dataNumber(el, 'min', -Infinity);
+    const max = dataNumber(el, 'max', Infinity);
+    const step = dataNumber(el, 'step', 1);
+    // Decimal places of the step, so 0.1 + 0.2 shows as 0.3.
+    const places = (String(step).split('.')[1] || '').length;
+    let value = parseFloat(output.textContent) || 0;
+    let repeat = 0;
+
+    const show = (v) => v.toFixed(places);
+
+    /** Marks the button at a limit as unavailable. */
+    const limits = () => {
+      buttons.forEach((b) => {
+        const dir = Number(b.dataset.glassStep);
+        const stuck = dir < 0 ? value - step < min : value + step > max;
+        if (stuck) b.setAttribute('aria-disabled', 'true');
+        else b.removeAttribute('aria-disabled');
+      });
+    };
+
+    const render = () => {
+      output.style.setProperty('--glass-stepper-roll', st.roll.x.toFixed(4));
+      el.style.setProperty('--glass-stepper-give', st.give.x.toFixed(2) + 'px');
+    };
+    const rest = () => {
+      el.classList.remove('is-liquid');
+      el.style.removeProperty('--glass-stepper-give');
+      output.style.removeProperty('--glass-stepper-roll');
+      output.textContent = show(value);
+    };
+    const run = () => {
+      el.classList.add('is-liquid');
+      animate(st, [st.roll, st.give], render, rest);
+    };
+
+    /**
+     * Moves the value one step.
+     *
+     * @param {number} dir - -1 or 1.
+     * @return {boolean} False when the value was already at its limit.
+     */
+    function move(dir) {
+      const next = Math.round((value + dir * step) * 1e6) / 1e6;
+      if (next < min || next > max) {
+        if (liquidMotion()) {
+          // A push in the direction of the press; the spring brings the pill back.
+          st.give.v += dir * STEPPER_GIVE_PUSH;
+          run();
+        }
+        return false;
+      }
+      const was = value;
+      value = next;
+      limits();
+      el.dispatchEvent(new CustomEvent('glass:change', { bubbles: true, detail: { value } }));
+      if (!liquidMotion()) {
+        output.textContent = show(value);
+        return true;
+      }
+      // The old number leaves the way the value went; the new one comes from the other side.
+      output.style.setProperty('--glass-stepper-dir', String(dir > 0 ? 1 : -1));
+      output.innerHTML = '';
+      const now = document.createElement('span');
+      now.className = 'glass-stepper__now';
+      now.textContent = show(value);
+      const old = document.createElement('span');
+      old.className = 'glass-stepper__was';
+      old.setAttribute('aria-hidden', 'true');
+      old.textContent = show(was);
+      output.append(now, old);
+      st.roll.x = 1;
+      st.roll.v = 0;
+      aim(st.roll, 0);
+      render();
+      run();
+      return true;
+    }
+
+    const stop = () => {
+      global.clearTimeout(repeat);
+      repeat = 0;
+    };
+
+    buttons.forEach((b) => {
+      const dir = Number(b.dataset.glassStep) < 0 ? -1 : 1;
+      let held = false;
+      b.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        held = false;
+        stop();
+        const again = () => {
+          held = true;
+          if (move(dir)) repeat = global.setTimeout(again, STEPPER_REPEAT);
+        };
+        repeat = global.setTimeout(again, STEPPER_HOLD);
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => b.addEventListener(type, stop));
+      b.addEventListener('click', () => {
+        // A hold already stepped; its click only ends it.
+        if (held) {
+          held = false;
+          return;
+        }
+        move(dir);
+      });
+    });
+    el.addEventListener('keydown', (e) => {
+      const dir = e.key === 'ArrowUp' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowDown' || e.key === 'ArrowLeft' ? -1 : 0;
+      if (!dir) return;
+      e.preventDefault();
+      move(dir);
+    });
+    limits();
+  }
+
+  C.register('.glass-stepper', initStepper);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
  * Dock: proximity magnification for .glass-dock.
  *
  * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
@@ -1546,6 +1724,138 @@
   }
 
   C.register('.glass-nav-bar', initNavBar);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Page control: the current dot of a .glass-page-control travels like a worm.
+ *
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { liquidMotion, spring, aim, animate } = C;
+
+  /* ── Page control ── */
+
+  /** The end that leads: quick, so it reaches out first. */
+  const SPRING_WORM_HEAD = { w: 26, z: 0.78 };
+  /** The end that trails: slower, so it catches up and the worm shrinks back to a dot. */
+  const SPRING_WORM_TAIL = { w: 13, z: 0.9 };
+
+  /**
+   * Turns a .glass-page-control into a working control with a travelling worm. It adds a
+   * .glass-page-control__worm and two springs for its ends (--glass-page-l, --glass-page-r):
+   * the end on the side it travels to is the head and moves first, the other follows. A click
+   * or the arrow keys, Home and End move aria-current and fire 'glass:change' ({ index });
+   * moving aria-current from script moves the worm too. The dots get one tab stop.
+   *
+   * @param {HTMLElement} el - The .glass-page-control.
+   */
+  function initPageControl(el) {
+    if (el.__glassPage) return;
+    const dots = [...el.querySelectorAll('.glass-page-control__dot')];
+    if (!dots.length) return;
+    const worm = document.createElement('span');
+    worm.className = 'glass-page-control__worm';
+    worm.setAttribute('aria-hidden', 'true');
+    el.prepend(worm);
+    el.classList.add('is-enhanced');
+    const st = { frame: 0, l: spring(0, SPRING_WORM_TAIL), r: spring(0, SPRING_WORM_TAIL) };
+    el.__glassPage = st;
+    let current = Math.max(0, dots.findIndex((d) => d.getAttribute('aria-current') === 'true'));
+
+    /**
+     * Returns the left and right edge of a dot, in pixels from the control's left edge.
+     *
+     * @param {number} i - The dot's index.
+     * @return {number[]} Its left and right edge.
+     */
+    const edges = (i) => [dots[i].offsetLeft, dots[i].offsetLeft + dots[i].offsetWidth];
+
+    const render = () => {
+      el.style.setProperty('--glass-page-l', st.l.x.toFixed(2) + 'px');
+      el.style.setProperty('--glass-page-r', Math.max(st.l.x, st.r.x).toFixed(2) + 'px');
+    };
+
+    /** Puts the worm on the current dot at once. */
+    const place = () => {
+      const [l, r] = edges(current);
+      st.l.x = st.l.to = l;
+      st.r.x = st.r.to = r;
+      st.l.v = st.r.v = 0;
+      render();
+    };
+
+    /**
+     * Moves the worm to a dot.
+     *
+     * @param {number} to - The dot's index.
+     */
+    function travel(to) {
+      const [l, r] = edges(to);
+      if (!liquidMotion()) {
+        current = to;
+        place();
+        return;
+      }
+      // Going right, the right end leads; going left, the left end does.
+      const right = to > current;
+      aim(st.r, r, right ? SPRING_WORM_HEAD : SPRING_WORM_TAIL);
+      aim(st.l, l, right ? SPRING_WORM_TAIL : SPRING_WORM_HEAD);
+      current = to;
+      animate(st, [st.l, st.r], render);
+    }
+
+    /**
+     * Makes a dot the current page.
+     *
+     * @param {number} i - The dot's index.
+     * @param {boolean} [focus] - Whether to move focus to it (keyboard).
+     */
+    function select(i, focus) {
+      if (i < 0 || i >= dots.length) return;
+      dots.forEach((d, j) => {
+        if (j === i) d.setAttribute('aria-current', 'true');
+        else d.removeAttribute('aria-current');
+        d.tabIndex = j === i ? 0 : -1;
+      });
+      if (focus) dots[i].focus({ preventScroll: true });
+      if (i !== current) {
+        travel(i);
+        el.dispatchEvent(new CustomEvent('glass:change', { bubbles: true, detail: { index: i } }));
+      }
+    }
+
+    dots.forEach((d, i) => {
+      d.tabIndex = i === current ? 0 : -1;
+      d.addEventListener('click', () => select(i));
+    });
+    el.addEventListener('keydown', (e) => {
+      const at = dots.indexOf(document.activeElement);
+      if (at < 0) return;
+      const to = e.key === 'ArrowRight' ? at + 1 : e.key === 'ArrowLeft' ? at - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? dots.length - 1 : null;
+      if (to === null) return;
+      e.preventDefault();
+      select(Math.max(0, Math.min(dots.length - 1, to)), true);
+    });
+    // A carousel that moves aria-current itself moves the worm too.
+    new MutationObserver(() => {
+      const i = dots.findIndex((d) => d.getAttribute('aria-current') === 'true');
+      if (i >= 0 && i !== current) {
+        dots.forEach((d, j) => { d.tabIndex = j === i ? 0 : -1; });
+        travel(i);
+      }
+    }).observe(el, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+    // Fonts and layout can move the dots after start, so place the worm once they settle.
+    place();
+    if (global.ResizeObserver) new ResizeObserver(place).observe(el);
+  }
+
+  C.register('.glass-page-control', initPageControl);
 })(typeof window !== 'undefined' ? window : this);
 
 /**
@@ -1900,6 +2210,320 @@
   }
 
   C.register('.glass-fab', initFab);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Badge: a .glass-badge buds off its control, pops on a new count and sinks back when emptied.
+ *
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { liquidMotion, spring, aim, animate } = C;
+
+  /* ── Badge ── */
+
+  /** Budding out: a clear overshoot, like a drop that breaks free. */
+  const SPRING_BADGE_IN = { w: 16, z: 0.45 };
+  /** Sinking back: quick and without bounce. */
+  const SPRING_BADGE_OUT = { w: 26, z: 1 };
+  /** The pop on a new count: stiff and loose, so it wobbles a few times. */
+  const SPRING_BADGE_POP = { w: 34, z: 0.3 };
+  /** How hard a new count kicks the pop spring (1/s). */
+  const BADGE_POP_KICK = 9;
+
+  /**
+   * Watches a .glass-badge's text. When it fills from empty the badge buds off the control
+   * (--glass-badge from 0 to 1 on a spring), when the count changes it pops
+   * (--glass-badge-pop), and when it empties it sinks back. .is-liquid is set while it moves;
+   * without spring physics the CSS shows and hides it. A .glass-badge--dot only pops.
+   *
+   * @param {HTMLElement} el - The .glass-badge.
+   */
+  function initBadge(el) {
+    if (el.__glassBadge) return;
+    const dot = el.classList.contains('glass-badge--dot');
+    const st = { frame: 0, b: spring(1, SPRING_BADGE_IN), pop: spring(0, SPRING_BADGE_POP) };
+    el.__glassBadge = st;
+    let text = el.textContent.trim();
+
+    const render = () => {
+      el.style.setProperty('--glass-badge', st.b.x.toFixed(4));
+      el.style.setProperty('--glass-badge-pop', st.pop.x.toFixed(4));
+    };
+    const rest = () => {
+      el.classList.remove('is-liquid');
+      el.style.removeProperty('--glass-badge');
+      el.style.removeProperty('--glass-badge-pop');
+    };
+    const run = () => {
+      el.classList.add('is-liquid');
+      render();
+      animate(st, [st.b, st.pop], render, rest);
+    };
+
+    new MutationObserver(() => {
+      const next = el.textContent.trim();
+      if (next === text) return;
+      const was = text;
+      text = next;
+      if (!liquidMotion()) return;
+      if (!dot && !was && next) {
+        // Appearing: it starts inside the control and breaks out.
+        if (!st.frame) {
+          st.b.x = 0;
+          st.b.v = 0;
+        }
+        aim(st.b, 1, SPRING_BADGE_IN);
+      } else if (!dot && was && !next) {
+        // Emptied: the CSS hides it once it rests, so hold it visible while it sinks.
+        if (!st.frame) st.b.x = 1;
+        aim(st.b, 0, SPRING_BADGE_OUT);
+        el.classList.add('is-liquid');
+        animate(st, [st.b, st.pop], render, () => {
+          st.b.x = st.b.to = 1;
+          rest();
+        });
+        render();
+        return;
+      } else st.pop.v += BADGE_POP_KICK;
+      run();
+    }).observe(el, { childList: true, characterData: true, subtree: true });
+  }
+
+  C.register('.glass-badge', initBadge);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Context menu: a .glass-context whose menu wells up from the press point.
+ *
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { liquidMotion, spring, aim, animate } = C;
+
+  /* ── Context menu ── */
+
+  /** Opening: the drop overshoots its size a little and settles. */
+  const SPRING_CONTEXT_OPEN = { w: 17, z: 0.6 };
+  /** Closing: quick and without bounce. */
+  const SPRING_CONTEXT_CLOSE = { w: 28, z: 1 };
+  /** How long a finger holds before the menu opens (ms). */
+  const CONTEXT_HOLD = 480;
+  /** How far a finger may move while holding before it counts as a scroll (px). */
+  const CONTEXT_SLOP = 10;
+  /** The gap kept between the menu and the edges of its box (px). */
+  const CONTEXT_MARGIN = 8;
+  /** A contextmenu event later than this after a press (ms) came from the keyboard. */
+  const CONTEXT_KEY_GAP = 1500;
+  /** The rows of a context menu. */
+  const CONTEXT_ITEMS = '[role="menuitem"]';
+
+  /**
+   * Turns a .glass-context into an area with a context menu. Right click, a long press and the
+   * menu key (or Shift F10) open .glass-context__menu at the press point, kept inside the
+   * box; the target sinks while a finger holds (.is-holding) and lifts while the menu is open
+   * (.is-lifted). With spring physics --glass-context grows the menu from the point. Arrows,
+   * Home and End move between rows; Enter, Space or a click chooses one and fires
+   * 'glass:select' ({ value, item }); Escape, Tab, a press outside, a scroll or a resize close it.
+   *
+   * @param {HTMLElement} el - The .glass-context.
+   */
+  function initContext(el) {
+    if (el.__glassContext) return;
+    const menu = el.querySelector('.glass-context__menu');
+    if (!menu) return;
+    const target = el.querySelector('.glass-context__target') || el;
+    const rows = [...menu.querySelectorAll(CONTEXT_ITEMS)];
+    rows.forEach((r) => { r.tabIndex = -1; });
+    if (!menu.hasAttribute('tabindex')) menu.tabIndex = -1;
+    const st = { frame: 0, p: spring(0, SPRING_CONTEXT_CLOSE) };
+    el.__glassContext = st;
+    const enabled = () => rows.filter((r) => r.getAttribute('aria-disabled') !== 'true');
+    let open = false;
+    let hold = 0;
+    let held = false;
+    // When a pointer last pressed the target: a contextmenu soon after it came from a pointer.
+    let pressed = -Infinity;
+
+    const render = () => {
+      menu.style.setProperty('--glass-context', st.p.x.toFixed(4));
+      menu.style.setProperty('--glass-context-o', Math.min(1, Math.max(0, st.p.x)).toFixed(4));
+    };
+    const rest = () => {
+      menu.classList.remove('is-liquid');
+      menu.style.removeProperty('--glass-context');
+      menu.style.removeProperty('--glass-context-o');
+    };
+
+    /**
+     * Moves the highlight, and focus, to a row.
+     *
+     * @param {?HTMLElement} row - The row.
+     */
+    function activate(row) {
+      if (!row) return;
+      rows.forEach((r) => r.classList.toggle('is-active', r === row));
+      row.focus({ preventScroll: true });
+    }
+
+    /**
+     * Opens the menu at a point.
+     *
+     * @param {number} x - The point, in viewport pixels.
+     * @param {number} y - The point, in viewport pixels.
+     * @param {boolean} byKey - From the keyboard: focus goes to the first row.
+     */
+    function show(x, y, byKey) {
+      const box = el.getBoundingClientRect();
+      // Measure the menu at its full size, without showing it.
+      menu.style.setProperty('--glass-context-x', '0px');
+      menu.style.setProperty('--glass-context-y', '0px');
+      const w = menu.offsetWidth;
+      const h = menu.offsetHeight;
+      const left = Math.max(CONTEXT_MARGIN, Math.min(x - box.left, box.width - w - CONTEXT_MARGIN));
+      const top = Math.max(CONTEXT_MARGIN, Math.min(y - box.top, box.height - h - CONTEXT_MARGIN));
+      menu.style.setProperty('--glass-context-x', left + 'px');
+      menu.style.setProperty('--glass-context-y', top + 'px');
+      // The point it grows from, inside the menu.
+      menu.style.setProperty('--glass-context-ox', Math.max(0, Math.min(w, x - box.left - left)) + 'px');
+      menu.style.setProperty('--glass-context-oy', Math.max(0, Math.min(h, y - box.top - top)) + 'px');
+      open = true;
+      target.classList.remove('is-holding');
+      if (target !== el) target.classList.add('is-lifted');
+      menu.classList.add('is-open');
+      if (liquidMotion()) {
+        if (!st.frame) {
+          st.p.x = 0;
+          st.p.v = 0;
+        }
+        aim(st.p, 1, SPRING_CONTEXT_OPEN);
+        menu.classList.add('is-liquid');
+        render();
+        animate(st, [st.p], render, rest);
+      }
+      if (byKey) activate(enabled()[0]);
+      else menu.focus({ preventScroll: true });
+    }
+
+    /**
+     * Closes the menu.
+     *
+     * @param {boolean} [refocus] - Whether to give focus back to the target.
+     */
+    function hide(refocus) {
+      if (!open) return;
+      open = false;
+      rows.forEach((r) => r.classList.remove('is-active'));
+      target.classList.remove('is-lifted');
+      menu.classList.remove('is-open');
+      if (refocus && target.tabIndex >= 0) target.focus({ preventScroll: true });
+      if (liquidMotion() && menu.classList.contains('is-liquid')) {
+        aim(st.p, 0, SPRING_CONTEXT_CLOSE);
+        animate(st, [st.p], render, rest);
+      } else rest();
+    }
+
+    /**
+     * Chooses a row and closes the menu.
+     *
+     * @param {?HTMLElement} row - The row.
+     */
+    function choose(row) {
+      if (!row || row.getAttribute('aria-disabled') === 'true') return;
+      const value = row.dataset.value != null ? row.dataset.value : row.textContent.trim();
+      el.dispatchEvent(new CustomEvent('glass:select', { bubbles: true, detail: { value, item: row } }));
+      hide(true);
+    }
+
+    const cancelHold = () => {
+      global.clearTimeout(hold);
+      hold = 0;
+      target.classList.remove('is-holding');
+    };
+
+    target.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      // A finger's long press is ours; the browser's own contextmenu for it is ignored.
+      if (held) return;
+      cancelHold();
+      // The menu key and Shift F10 come with no press before them: open at the target's corner.
+      if (performance.now() - pressed > CONTEXT_KEY_GAP) {
+        const r = target.getBoundingClientRect();
+        show(r.left + 16, r.top + 16, true);
+      } else show(e.clientX, e.clientY, false);
+    });
+    target.addEventListener('pointerdown', (e) => {
+      held = false;
+      pressed = performance.now();
+      if (e.pointerType !== 'touch' || open) return;
+      const x0 = e.clientX;
+      const y0 = e.clientY;
+      target.classList.add('is-holding');
+      hold = global.setTimeout(() => {
+        hold = 0;
+        held = true;
+        show(x0, y0, false);
+      }, CONTEXT_HOLD);
+      const move = (ev) => {
+        if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > CONTEXT_SLOP) end();
+      };
+      const end = () => {
+        cancelHold();
+        target.removeEventListener('pointermove', move);
+        target.removeEventListener('pointerup', end);
+        target.removeEventListener('pointercancel', end);
+      };
+      target.addEventListener('pointermove', move);
+      target.addEventListener('pointerup', end);
+      target.addEventListener('pointercancel', end);
+    });
+    target.addEventListener('click', (e) => {
+      // The lift of a long press ends in a click; it must not open what the target links to.
+      if (held) e.preventDefault();
+    });
+
+    menu.addEventListener('click', (e) => {
+      const row = e.target.closest && e.target.closest(CONTEXT_ITEMS);
+      if (row && rows.includes(row)) choose(row);
+    });
+    menu.addEventListener('pointermove', (e) => {
+      const row = e.target.closest && e.target.closest(CONTEXT_ITEMS);
+      if (row && row.getAttribute('aria-disabled') !== 'true' && !row.classList.contains('is-active')) activate(row);
+    });
+    menu.addEventListener('keydown', (e) => {
+      const pool = enabled();
+      const index = pool.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') activate(pool[(index + 1) % pool.length]);
+      else if (e.key === 'ArrowUp') activate(pool[(index - 1 + pool.length) % pool.length]);
+      else if (e.key === 'Home') activate(pool[0]);
+      else if (e.key === 'End') activate(pool[pool.length - 1]);
+      else if (e.key === 'Enter' || e.key === ' ') choose(document.activeElement);
+      else if (e.key === 'Escape') hide(true);
+      else if (e.key === 'Tab') {
+        hide(false);
+        return;
+      } else return;
+      e.preventDefault();
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (open && !menu.contains(e.target)) hide(false);
+    });
+    global.addEventListener('scroll', () => hide(false), { passive: true, capture: true });
+    global.addEventListener('resize', () => hide(false));
+    global.addEventListener('blur', () => hide(false));
+  }
+
+  C.register('.glass-context', initContext);
 })(typeof window !== 'undefined' ? window : this);
 
 /**

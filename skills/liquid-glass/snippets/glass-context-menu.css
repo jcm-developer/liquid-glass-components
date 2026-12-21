@@ -1,0 +1,206 @@
+/**
+ * Context menu: right click or a long press lifts the thing you pressed, and the menu wells up
+ * from that point as a drop of glass.
+ *
+ * Liquid Glass Components v3.0.0. Requires tokens.css. Requires liquid-glass.js or a few lines of script (it opens on contextmenu).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-context">
+ *     <div class="glass-context__target" tabindex="0" aria-haspopup="menu" aria-label="Photo, open its actions with Shift F10">…</div>
+ *     <div class="glass-context__menu" role="menu" aria-label="Photo actions" data-refract>
+ *       <div class="glass-context__item" role="menuitem">Copy</div>
+ *       <div class="glass-context__item" role="menuitem">Share</div>
+ *       <div class="glass-context__separator" role="separator"></div>
+ *       <div class="glass-context__item glass-context__item--danger" role="menuitem">Delete</div>
+ *     </div>
+ *   </div>
+ *
+ *   It opens on right click, a long press (touch) and the keyboard's menu key or Shift F10,
+ *   always inside the .glass-context box. With liquid-glass.js the target sinks while held and
+ *   lifts when the menu opens, the menu grows from the press point on a spring, arrows,
+ *   Home, End, Enter and Escape work, and choosing a row fires 'glass:select'
+ *   ({ value, item }). It closes on a press outside, a scroll or Escape.
+ *   The menu is glass; its rows are flat fills.
+ */
+
+/* ── Base ── */
+
+.glass-context {
+  position: relative;
+}
+
+.glass-context__target {
+  -webkit-touch-callout: none;
+  user-select: none;
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    box-shadow var(--glass-duration-normal) var(--glass-easing-smooth);
+}
+
+.glass-context__target:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--glass-focus-ring);
+}
+
+/* A long press sinks the target slowly; when the menu opens it lifts */
+.glass-context__target.is-holding {
+  scale: 0.96;
+  transition: scale 500ms var(--glass-easing-smooth);
+}
+
+.glass-context__target.is-lifted {
+  scale: 1.03;
+  box-shadow: 0 18px 40px -12px var(--glass-shadow-color);
+}
+
+.glass-context__menu {
+  --glass-context-o: 0;
+  position: absolute;
+  top: var(--glass-context-y, 0px);
+  left: var(--glass-context-x, 0px);
+  z-index: 5;
+  isolation: isolate;
+  min-width: 200px;
+  padding: 6px;
+  border-radius: var(--glass-radius-lg);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow-elevated);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: var(--glass-text-primary);
+  text-shadow: var(--glass-text-shadow);
+  font-family: var(--glass-font-sans);
+  /* Grows from the press point (--glass-context-ox/oy, inside the menu) */
+  transform-origin: var(--glass-context-ox, 0px) var(--glass-context-oy, 0px);
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity var(--glass-duration-fast),
+    scale var(--glass-duration-fast) var(--glass-easing-smooth),
+    visibility 0s var(--glass-duration-fast);
+}
+
+.glass-context__menu:focus,
+.glass-context__menu:focus-visible { outline: none; }
+
+.glass-context__menu.is-open {
+  visibility: visible;
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity var(--glass-duration-fast),
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    visibility 0s;
+}
+
+.glass-context__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: calc(var(--glass-radius-lg) - 6px);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.glass-context__item svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The row's fill is its focus indicator */
+.glass-context__item:hover,
+.glass-context__item.is-active,
+.glass-context__item:focus,
+.glass-context__item:focus-visible { outline: none; background: var(--glass-fill-hover); }
+
+.glass-context__item--danger { color: var(--glass-danger); }
+
+.glass-context__item[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.glass-context__separator {
+  height: 1px;
+  margin: 4px 14px;
+  background: var(--glass-separator);
+}
+
+/* ── Liquid: the drop wells up ── */
+
+/* The engine writes --glass-context (0 to 1, may overshoot) and --glass-context-o (held to
+   0..1) while .is-liquid is set. Small, the menu is round like a drop; it settles into its
+   corners as it grows, and the rows surface last. */
+.glass-context__menu.is-liquid {
+  visibility: visible;
+  opacity: min(1, calc(var(--glass-context-o) * 4));
+  scale: calc(0.12 + 0.88 * var(--glass-context, 0));
+  border-radius: calc(var(--glass-radius-lg) + (1 - var(--glass-context-o)) * 60px);
+  transition: none;
+}
+
+.glass-context__menu.is-liquid .glass-context__item,
+.glass-context__menu.is-liquid .glass-context__separator {
+  opacity: clamp(0, calc((var(--glass-context-o) - 0.45) * 2.4), 1);
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-context__menu {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline-color: var(--glass-solid-border);
+    text-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass-context__menu {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    outline: 2px solid currentColor;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  .glass-context__item.is-active,
+  .glass-context__item:focus { outline: 2px solid currentColor; outline-offset: -2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-context__target,
+  .glass-context__target.is-holding,
+  .glass-context__menu,
+  .glass-context__menu.is-open { transition: none; }
+  .glass-context__target.is-holding,
+  .glass-context__target.is-lifted { scale: 1; }
+}
+
+@media (forced-colors: active) {
+  .glass-context__menu {
+    background: Canvas;
+    color: CanvasText;
+    outline: 1px solid CanvasText;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+  }
+  .glass-context__item.is-active,
+  .glass-context__item:focus { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .glass-context__separator { background: CanvasText; }
+}

@@ -1,0 +1,88 @@
+/**
+ * Badge: a count on a control's corner. It buds off the control when it appears, pops when the
+ * count changes and sinks back in when it empties.
+ *
+ * Liquid Glass Components v3.0.0. Requires tokens.css. Optional: liquid-glass.js (the bud and the pop on a spring).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <button class="glass-btn glass-btn--icon" type="button" aria-label="Messages, 3 unread" data-refract>
+ *     <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+ *     <span class="glass-badge" aria-hidden="true">3</span>
+ *   </button>
+ *
+ *   The badge is decoration: keep the count in the control's own name (aria-label) and
+ *   update both. Empty it (textContent = '') to hide it. .glass-badge--dot shows a plain dot
+ *   with no number. The control needs position: relative (glass buttons have it).
+ *   With liquid-glass.js it buds off the corner on a spring and pops on every new count.
+ *   A flat fill, so it may sit on a glass control.
+ */
+
+/* ── Base ── */
+
+.glass-badge {
+  --glass-badge-bg: #ff3b30;
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-badge-bg);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  color: #ffffff;
+  font: 700 0.6875rem/1 var(--glass-font-sans);
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+  pointer-events: none;
+  transform-origin: 30% 70%;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
+}
+
+/* Empty: sunk into the control's corner */
+.glass-badge:empty:not(.glass-badge--dot) {
+  scale: 0;
+  transition: scale var(--glass-duration-fast) var(--glass-easing-smooth);
+}
+
+.glass-badge--dot {
+  min-width: 0;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  top: 2px;
+  right: 2px;
+}
+
+/* ── Liquid: the bud and the pop ── */
+
+/* The engine writes, while .is-liquid is set, --glass-badge (0 to 1, may overshoot: how far it
+   has budded out) and --glass-badge-pop (a short kick on a new count). Small, it sits
+   further in, towards the control's middle, as if still part of it. */
+.glass-badge.is-liquid {
+  scale: max(0, calc(var(--glass-badge, 1) + var(--glass-badge-pop, 0) * 0.4));
+  translate: calc((1 - var(--glass-badge, 1)) * -9px) calc((1 - var(--glass-badge, 1)) * 9px);
+  transition: none;
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-badge { box-shadow: none; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-badge { --glass-badge-bg: #c00000; outline: 2px solid #ffffff; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-badge,
+  .glass-badge:empty:not(.glass-badge--dot) { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-badge { background: Highlight; color: HighlightText; forced-color-adjust: none; box-shadow: none; }
+}

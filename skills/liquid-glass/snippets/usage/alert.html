@@ -1,0 +1,25 @@
+<button class="glass-btn" type="button" data-dialog="delete-alert" data-refract>Delete photo</button>
+<button class="glass-btn" type="button" data-dialog="photo-actions" data-refract>Options</button>
+
+<dialog class="glass-modal glass-modal--alert" id="delete-alert" role="alertdialog" aria-labelledby="delete-alert-title" aria-describedby="delete-alert-body">
+  <div class="glass-modal__panel" data-refract data-refract-bezel="24">
+    <h2 class="glass-modal__title" id="delete-alert-title">Delete this photo?</h2>
+    <div class="glass-modal__body" id="delete-alert-body">It is removed from all your devices. A press outside will not close this.</div>
+    <footer class="glass-modal__actions">
+      <button class="glass-btn glass-btn--plain" type="button" data-close autofocus>Cancel</button>
+      <button class="glass-btn glass-btn--plain glass-modal__danger" type="button" data-close>Delete</button>
+    </footer>
+  </div>
+</dialog>
+
+<dialog class="glass-modal glass-modal--sheet" id="photo-actions" aria-labelledby="photo-actions-title">
+  <div class="glass-modal__panel" data-refract data-refract-bezel="28">
+    <header class="glass-modal__header"><h2 class="glass-modal__title" id="photo-actions-title">Photo</h2></header>
+    <footer class="glass-modal__actions glass-modal__actions--stack">
+      <button class="glass-btn glass-btn--plain" type="button" data-close>Share</button>
+      <button class="glass-btn glass-btn--plain" type="button" data-close>Add to album</button>
+      <button class="glass-btn glass-btn--plain glass-modal__danger" type="button" data-close>Delete</button>
+      <button class="glass-btn glass-btn--plain glass-btn--prominent" type="button" data-close>Cancel</button>
+    </footer>
+  </div>
+</dialog>

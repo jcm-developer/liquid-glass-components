@@ -274,6 +274,8 @@ The snippets show how each component is built. They are not finished screens to 
 | Related tools or actions in one pill (formatting, Archive and Report) | `glass-toolbar` |
 | A launcher of apps or shortcuts | `glass-dock` |
 | A choice between two to five views in place | `glass-segmented` |
+| A short question that must be answered (confirm a delete) | `glass-modal--alert` with `role="alertdialog"`; a list of actions from the bottom is a sheet with `glass-modal__actions--stack` |
+| Actions for one thing on right click or long press (a photo, a file, a message) | `glass-context`; always also reachable another way (a `⋯` menu) |
 | A dialog, or a panel from the bottom on mobile | `glass-modal`, `glass-modal--sheet` |
 | A menu of actions anchored to a button, or a `⋯` menu | `glass-menu`, with `glass-menu--stretch` for a text button |
 | A small panel with a message and a few actions, opened from a button | `glass-popover` |
@@ -284,6 +286,9 @@ The snippets show how each component is built. They are not finished screens to 
 | One choice out of two to six, all visible | `glass-radio` in a `glass-radio-group`; more options go in `glass-select` |
 | A wait with a known amount (upload, steps done) | `glass-progress` with `aria-valuenow`; leave it out while the amount is unknown |
 | A short wait with no measure, or a busy button | `glass-spinner`; never both a spinner and a progress bar for one task |
+| A small number picked in steps (guests, quantity) | `glass-stepper`; a wide range is `glass-slider` |
+| A count or a "new" mark on a control | `glass-badge` inside it (`--dot` for no number); keep the count in its `aria-label` |
+| Which page of a carousel or a paged view is showing | `glass-page-control`, over the content it pages |
 | A text field with a label, a hint or an error | `glass-input` inside `glass-field` |
 | A choice from a list of options, like `<select>` | `glass-select` |
 | A search over several kinds of thing (apps, files, people) with results under the field | `glass-search` with `LiquidGlass.search()`; a plain field is `glass-input` |
@@ -322,7 +327,7 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
 | `glass-dock.css` | Dock with proximity magnification |
 | `glass-nav-bar.css` | App screen bar (iOS style): back and action groups, collapsing large title, scroll edge. Not a website header |
-| `glass-modal.css` | Modal and bottom sheet on `<dialog>` |
+| `glass-modal.css` | Modal, bottom sheet, alert and action sheet on `<dialog>` |
 | `glass-menu.css` | Menu its button's glass grows into: icons, shortcuts, checkbox and radio rows |
 | `glass-popover.css` | Button that unfolds into a panel of text and actions |
 | `glass-tooltip.css` | Tooltip that buds off its trigger as a droplet on hover and focus |
@@ -330,6 +335,10 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `glass-input.css` | Input: text field and textarea with label, hint and error |
 | `glass-search.css` | Search field that looks in several layers, buds them off as droplets and grows into its results (`LiquidGlass.search()`) |
 | `glass-segmented.css` | Segmented control with sliding indicator |
+| `glass-stepper.css` | Stepper: minus, value and plus in one pill; the number rolls |
+| `glass-badge.css` | Badge that buds off its control and pops on each count |
+| `glass-context-menu.css` | Context menu that wells up from the press point |
+| `glass-page-control.css` | Page dots whose current dot travels like a worm |
 | `glass-chip.css` | Filter chip that floods with colour from the press point |
 | `glass-checkbox.css` | Native checkbox: the fill wells up and the tick draws itself |
 | `glass-progress.css` | Progress bar whose fill surges; indeterminate without `aria-valuenow` |

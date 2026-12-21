@@ -21,12 +21,16 @@ All under `skills/liquid-glass/snippets/`.
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
 | `glass-dock.css` | Dock with proximity magnification |
 | `glass-nav-bar.css` | Screen navigation bar with glass groups, collapsing title and scroll edge |
-| `glass-modal.css` | Modal and bottom sheet on `<dialog>` |
+| `glass-modal.css` | Modal, bottom sheet, alert and action sheet on `<dialog>` (alert refusal in `usage/dialog.js`) |
 | `glass-menu.css` | Menu its button's glass grows into, or stretches out of with `--stretch` (behaviour in the engine) |
 | `glass-popover.css` | Button that unfolds into a panel of text and actions (behaviour in the engine) |
 | `glass-tooltip.css` | Tooltip: a text tip that buds off its trigger on hover and focus (spring in the engine) |
 | `glass-fab.css` | Floating action button and its actions (opened by the engine or `usage/fab.static.js`) |
 | `glass-input.css` | Text field and textarea with label, hint and error |
+| `glass-stepper.css` | Stepper: glass pill, flat buttons, rolling number (roll, give and hold in the engine) |
+| `glass-badge.css` | Badge: count on a control's corner, hidden when empty (bud and pop in the engine) |
+| `glass-context-menu.css` | Context menu: target, glass menu and rows (opened by the engine or `usage/context-menu.static.js`) |
+| `glass-page-control.css` | Page control: glass pill of dots (worm in the engine) |
 | `glass-chip.css` | Filter chip: native input in a glass pill, colour floods from the press point |
 | `glass-checkbox.css` | Native checkbox: drop fill and drawn tick, no script |
 | `glass-progress.css` | Progress bar: surging fill, running drop while indeterminate (spring in the engine) |
@@ -46,7 +50,7 @@ All under `skills/liquid-glass/snippets/`.
 ## The catalogue
 
 `catalog.json` is the one list of components. A component is what a user picks, not a file:
-Button, Icon Button and Reveal Button share `glass-button.css`, Modal and Sheet share `glass-modal.css`.
+Button, Icon Button and Reveal Button share `glass-button.css`, Modal, Sheet and Alert share `glass-modal.css`.
 A variant is not an entry: the stretch menu belongs to Menu, the fixed header to Toolbar, the
 panel to Surface ([../decisions.md](../decisions.md), D23). Each entry has:
 
@@ -160,6 +164,24 @@ Selection inside a glass surface uses `--glass-fill`; separators use `--glass-se
 - **Waiting never stands still.** Under reduced motion the spinner keeps turning, slowly
   and with a fixed arc, and the indeterminate bar breathes in place: an indicator that
   stops would read as a frozen page.
+- **Rolling stepper.** With the engine a `.glass-stepper` value holds two spans while it
+  rolls (`__now`, `__was`), moved by `--glass-stepper-roll` and `--glass-stepper-dir`; at
+  rest it is plain text again. A button at a limit gets `aria-disabled` (still focusable),
+  and pressing it pushes the pill (`--glass-stepper-give`).
+- **Refusing alert.** `glass-modal--alert` pops in from larger (`glass-alert-in`). A press on
+  its backdrop adds `is-refusing`, which appends `glass-modal-refuse` to the panel's
+  animation list; the entry animation keeps its place in the list so it does not replay.
+  The page script owns that click (`usage/dialog.js`), not the engine.
+- **Context menu.** `.glass-context__menu` sits inside its `.glass-context` box, placed by
+  `--glass-context-x/y` and grown from `--glass-context-ox/oy`. The engine springs
+  `--glass-context` under `is-liquid` (round while small, rows surface last); the target
+  takes `is-holding` during a long press and `is-lifted` while the menu is open.
+- **Worm dots.** The engine adds `.glass-page-control__worm` and `is-enhanced`, which flattens
+  the current dot so the worm is its only fill; `--glass-page-l` and `--glass-page-r` are
+  its ends. Without the engine the current dot is simply opaque.
+- **Budding badge.** `.glass-badge:empty` is scaled to 0 in CSS. The engine moves
+  `--glass-badge` (bud out from the control's middle) and `--glass-badge-pop` (a kick on a
+  new count). The badge is `aria-hidden`; the count lives in the control's own name.
 - **Sliding indicator.** Tab bars, segmented controls and sidebars get a `.glass-indicator`
   from the engine that springs and stretches between items. Without the engine the selected
   item keeps a static `--glass-fill` background (`:not(.is-enhanced)` rules). Each snippet

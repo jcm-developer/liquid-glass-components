@@ -100,6 +100,12 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
   wallpaper.
 - The Search card lists three results at most (`limit: 3`), so the open field stays inside
   its stage.
+- Demos that run on their own pause while the page is hidden: the Progress card's upload
+  steps, the Badge card's count (a press on the button clears it) and the Page Control card,
+  which also waits while the pointer or focus is on it. The Page Control card pages a strip of
+  photos (`.pc-track`, page CSS) so the worm has something to follow.
+- The Alert card opens the page's alert and action sheet dialogs; its press-outside wobble
+  is wired in the page script, like the Modal and Sheet cards.
 - The Toast card's button sends the page's own toasts, the same toaster that confirms a copy;
   it stands at the bottom centre so it never covers the fixed header.
 - Sweep and Dock have no card for now: they are `hidden` in `catalog.json`

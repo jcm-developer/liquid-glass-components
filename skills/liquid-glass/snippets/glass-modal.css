@@ -1,6 +1,7 @@
 /**
- * Modal and Sheet (two catalogue entries, one file): a centred dialog and a panel that rises
- * from the bottom edge, both on the native <dialog> element.
+ * Modal, Sheet and Alert (three catalogue entries, one file): a centred dialog, a panel that
+ * rises from the bottom edge, and an alert that pops in and will not be waved away, all on the
+ * native <dialog> element.
  *
  * Liquid Glass Components v3.0.0. Requires tokens.css, glass-button.css. Optional: liquid-glass.js (refraction).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
@@ -30,6 +31,27 @@
  *   transition-behavior: allow-discrete simply hide it on close.
  *   Buttons inside the panel use .glass-btn--plain: no glass on glass.
  *   Add .glass-modal--sheet for a bottom sheet.
+ *
+ *   Alert: a short question that needs an answer. It pops in from slightly larger, and a press
+ *   on the backdrop does not close it: the script adds .is-refusing and the panel wobbles.
+ *   Escape still closes it, as the cancel answer.
+ *   <dialog class="glass-modal glass-modal--alert" role="alertdialog" aria-labelledby="del-title" aria-describedby="del-body">
+ *     <div class="glass-modal__panel" data-refract data-refract-bezel="24">
+ *       <h2 class="glass-modal__title" id="del-title">Delete this photo?</h2>
+ *       <div class="glass-modal__body" id="del-body">It is removed from all your devices.</div>
+ *       <footer class="glass-modal__actions">
+ *         <button class="glass-btn glass-btn--plain" type="button" data-close autofocus>Cancel</button>
+ *         <button class="glass-btn glass-btn--plain glass-modal__danger" type="button" data-close>Delete</button>
+ *       </footer>
+ *     </div>
+ *   </dialog>
+ *   // In the click handler: a backdrop press on an alert refuses instead of closing
+ *   if (e.target === dialog && dialog.classList.contains('glass-modal--alert')) {
+ *     dialog.classList.remove('is-refusing'); void dialog.offsetWidth; dialog.classList.add('is-refusing');
+ *   }
+ *
+ *   Action sheet: a sheet whose actions stack, one per row: add .glass-modal__actions--stack.
+ *   .glass-modal__danger marks the destructive action in either.
  */
 
 /* ── Base ── */
@@ -157,6 +179,55 @@
 .glass-modal--sheet[open] .glass-modal__panel { animation-name: glass-sheet-in; }
 @keyframes glass-sheet-in { from { translate: 0 100%; } }
 
+/* Alert: narrow and centred; it pops in from slightly larger */
+.glass-modal--alert .glass-modal__panel {
+  width: min(100%, 300px);
+  padding: 24px 18px 18px;
+  text-align: center;
+}
+.glass-modal--alert .glass-modal__title { margin-bottom: 6px; font-size: 1.0625rem; letter-spacing: -0.01em; }
+.glass-modal--alert .glass-modal__body { font-size: 0.875rem; line-height: 1.45; }
+.glass-modal--alert .glass-modal__actions {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+.glass-modal--alert[open] .glass-modal__panel { animation-name: glass-alert-in; }
+@keyframes glass-alert-in { from { opacity: 0; scale: 1.16; } }
+
+/* Refusing: a press outside makes the panel wobble like gel instead of closing. The entry
+   animation stays in the list, so it does not play again when the wobble ends. */
+.glass-modal.is-refusing[open] .glass-modal__panel {
+  animation:
+    glass-alert-in var(--glass-duration-spring) var(--glass-easing-spring),
+    glass-modal-refuse 480ms var(--glass-easing-smooth);
+}
+.glass-modal--sheet.is-refusing[open] .glass-modal__panel {
+  animation:
+    glass-sheet-in var(--glass-duration-spring) var(--glass-easing-spring),
+    glass-modal-refuse 480ms var(--glass-easing-smooth);
+}
+@keyframes glass-modal-refuse {
+  20% { scale: 1.05 0.97; }
+  45% { scale: 0.98 1.035; }
+  70% { scale: 1.015 0.99; }
+}
+
+/* Stacked actions, one per row: the action sheet, or an alert with three answers */
+.glass-modal__actions--stack,
+.glass-modal--alert .glass-modal__actions--stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.glass-modal__actions--stack .glass-btn { width: 100%; }
+
+.glass-modal__danger,
+.glass-btn--plain.glass-modal__danger { color: var(--glass-danger); }
+
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
   .glass-modal__panel {
@@ -185,7 +256,8 @@
   .glass-modal,
   .glass-modal::backdrop,
   .glass-modal__panel { transition: none; }
-  .glass-modal[open] .glass-modal__panel { animation: none; }
+  .glass-modal[open] .glass-modal__panel,
+  .glass-modal.is-refusing[open] .glass-modal__panel { animation: none; }
 }
 
 @media (forced-colors: active) {
@@ -197,4 +269,5 @@
     backdrop-filter: none !important;
     box-shadow: none;
   }
+  .glass-modal__danger { color: LinkText; }
 }

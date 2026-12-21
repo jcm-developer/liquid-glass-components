@@ -44,7 +44,7 @@ physics that make controls feel liquid. It is optional; every snippet works with
    property change. A preference change calls `reevaluate`, which applies or removes every
    filter.
 
-Behaviours (`initIndicator`, `initToggle`, `initRadio`, `initSlider`, `initProgress`, `initDock`, `initNavBar`,
+Behaviours (`initIndicator`, `initToggle`, `initRadio`, `initSlider`, `initProgress`, `initStepper`, `initPageControl`, `initBadge`, `initContext`, `initDock`, `initNavBar`,
 `bindPointer`) are wired
 by the same `init`, are idempotent, and announce changes with a bubbling `glass:change` event.
 `initNavBar` marks the bar `is-enhanced`, then on each scroll frame sets `is-scrolled` (any
@@ -90,6 +90,32 @@ into 0..1 (null when `aria-valuenow` is absent, which leaves the bar to its CSS 
 A spring (`SPRING_PROGRESS`) moves `--glass-progress` there, clamped to 0..1, and its speed
 over `PROGRESS_SURGE_SPEED` becomes `--glass-progress-surge`; `is-liquid` is set while it
 runs. Without spring physics the value is written at once.
+
+**Steppers.** `initStepper` reads `data-min`, `data-max` and `data-step`, moves the value
+on its `[data-glass-step]` buttons and the arrow keys, and fires `glass:change` (`{ value }`).
+A change swaps the output for a rolling pair of spans and springs `--glass-stepper-roll` from
+1 to 0 (`SPRING_STEPPER_ROLL`); a press past a limit adds `STEPPER_GIVE_PUSH` to the
+velocity of the give spring (`SPRING_STEPPER_GIVE`), which wobbles the pill back. Holding a
+button repeats it after `STEPPER_HOLD`, every `STEPPER_REPEAT`.
+
+**Page controls.** `initPageControl` adds the worm and two springs for its ends. Travelling
+right, the right end takes `SPRING_WORM_HEAD` and the left `SPRING_WORM_TAIL` (and the other
+way round), so the head reaches out and the tail catches up. Clicks and the arrow keys
+(one tab stop) move `aria-current` and fire `glass:change` (`{ index }`); a
+`MutationObserver` follows `aria-current` moved from script, and a `ResizeObserver` places
+the worm again when the layout changes.
+
+**Badges.** `initBadge` watches a `.glass-badge` with a `MutationObserver`. Filled from empty,
+it springs `--glass-badge` from 0 (`SPRING_BADGE_IN`); a new count kicks `--glass-badge-pop`
+(`BADGE_POP_KICK`, `SPRING_BADGE_POP`); emptied, it sinks (`SPRING_BADGE_OUT`) before the
+CSS `:empty` rule takes over.
+
+**Context menus.** `initContext` opens `.glass-context__menu` on `contextmenu`, on a touch
+held `CONTEXT_HOLD` without moving more than `CONTEXT_SLOP`, and on the menu key or Shift F10
+(a `contextmenu` more than `CONTEXT_KEY_GAP` after the last press). It keeps the menu
+`CONTEXT_MARGIN` inside the box, springs `--glass-context` (`SPRING_CONTEXT_OPEN`, closing
+`SPRING_CONTEXT_CLOSE`), handles the arrow keys, Home, End, Enter, Space, Escape and Tab, fires
+`glass:select` (`{ value, item }`) and closes on a press outside, a scroll, a resize or blur.
 
 **Floating action buttons.** `initFab` toggles `is-open` on a `.glass-fab` (click, Escape, a
 press outside, focus leaving) and fires `glass:select` (`{ item, index }`) when an action is
@@ -219,11 +245,15 @@ selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlas
 | `radio.js` | `.glass-radio` | core |
 | `slider.js` | `input.glass-slider` | core |
 | `progress.js` | `.glass-progress` | core |
+| `stepper.js` | `.glass-stepper` | core |
 | `dock.js` | `.glass-dock` | core |
 | `nav-bar.js` | `.glass-nav-bar` | core |
+| `page-control.js` | `.glass-page-control` | core |
 | `reveal.js` | `.glass-btn--reveal` | core |
 | `tooltip.js` | `.glass-tooltip` | core |
 | `fab.js` | `.glass-fab` | core |
+| `badge.js` | `.glass-badge` | core |
+| `context-menu.js` | `.glass-context` | core |
 | `popup.js` | Adds the liquid popup (`createPopup`, `createGoo`, `paintGoo`, `placePanel`, `dismissOutside`, `typeahead`...) to `_core` | core |
 | `select.js` | `.glass-select` | popup |
 | `menu.js` | `.glass-menu` | popup |

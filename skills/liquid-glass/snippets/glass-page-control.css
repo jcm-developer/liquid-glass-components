@@ -1,0 +1,131 @@
+/**
+ * Page control: the dots of a carousel or a paged view. Between pages the current dot travels
+ * like a worm, its head first and its tail catching up.
+ *
+ * Liquid Glass Components v3.0.0. Requires tokens.css. Optional: liquid-glass.js (refraction, the travelling worm, arrow keys).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <nav class="glass-page-control" aria-label="Photos" data-refract>
+ *     <button class="glass-page-control__dot" type="button" aria-label="Photo 1" aria-current="true"></button>
+ *     <button class="glass-page-control__dot" type="button" aria-label="Photo 2"></button>
+ *     <button class="glass-page-control__dot" type="button" aria-label="Photo 3"></button>
+ *   </nav>
+ *
+ *   aria-current="true" marks the page on show. With liquid-glass.js a click (or the arrow
+ *   keys, with one tab stop for the whole control) moves it, and the dot travels as a worm;
+ *   it fires 'glass:change' ({ index }). To follow your carousel, move aria-current yourself:
+ *   the worm follows. Without it, move aria-current on click and the dots swap at once.
+ *   It floats over the content it pages through, so it is glass; the dots are flat fills.
+ */
+
+/* ── Base ── */
+
+.glass-page-control {
+  --glass-page-dot: 8px;
+  --glass-page-gap: 10px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--glass-page-gap);
+  padding: 8px 12px;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: var(--glass-text-primary);
+}
+
+/* Each dot keeps a touch target bigger than itself: the button is the gap around the dot */
+.glass-page-control__dot {
+  position: relative;
+  width: var(--glass-page-dot);
+  height: var(--glass-page-dot);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.38;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity var(--glass-duration-fast),
+    scale var(--glass-duration-spring) var(--glass-easing-spring);
+}
+
+.glass-page-control__dot::before {
+  content: "";
+  position: absolute;
+  inset: -8px calc(var(--glass-page-gap) / -2);
+}
+
+.glass-page-control__dot:hover { opacity: 0.6; }
+.glass-page-control__dot:active { scale: 1.3; }
+.glass-page-control__dot[aria-current="true"] { opacity: 1; }
+
+.glass-page-control__dot:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--glass-focus-ring);
+}
+
+/* ── Liquid: the worm ── */
+
+/* The engine adds .is-enhanced and a .glass-page-control__worm, and writes --glass-page-l
+   and --glass-page-r (px from the control's left edge) for its two ends. */
+.glass-page-control__worm {
+  position: absolute;
+  top: 50%;
+  left: var(--glass-page-l, 0px);
+  width: calc(var(--glass-page-r, 0px) - var(--glass-page-l, 0px));
+  height: var(--glass-page-dot);
+  margin-top: calc(var(--glass-page-dot) / -2);
+  border-radius: var(--glass-radius-pill);
+  background: currentColor;
+  pointer-events: none;
+}
+
+/* With the worm, the current dot looks like the others: the worm is its fill */
+.glass-page-control.is-enhanced .glass-page-control__dot[aria-current="true"] { opacity: 0.38; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-page-control {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline-color: var(--glass-solid-border);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass-page-control {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    outline: 2px solid currentColor;
+    box-shadow: none;
+  }
+  .glass-page-control__dot { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-page-control__dot { transition: none; }
+  .glass-page-control__dot:active { scale: 1; }
+}
+
+@media (forced-colors: active) {
+  .glass-page-control {
+    background: Canvas;
+    outline: 1px solid CanvasText;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+  }
+  .glass-page-control__dot { background: ButtonText; opacity: 0.5; }
+  .glass-page-control__dot[aria-current="true"],
+  .glass-page-control__worm { background: Highlight; opacity: 1; }
+}
