@@ -94,6 +94,7 @@ looks or behaves, check by hand:
   `prefers-reduced-motion` (Chrome DevTools, Rendering panel).
 - The landing at 390px wide: no horizontal scroll.
 - `site/test.html` (served, see Local preview): every component's static and animated copy,
-  each in an empty page with only `tokens.css`. The summary must read "All copies render
-  without errors"; `?only=<id>` shows one component. Open the menus, select, popover, dialogs
-  and toast in both copies.
+  each in the drawer's preview page (`page()` in `site/copy.js`, with only `tokens.css`). The
+  summary must read "All copies render without errors"; `?only=<id>` shows one component.
+  Open the menus, select, popover, dialogs and toast in both copies: no frame scrolls and
+  nothing is cut.

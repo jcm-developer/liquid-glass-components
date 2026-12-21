@@ -16,7 +16,7 @@
     figcaption a { color: inherit; }
     .ok { color: #4ade80; }
     .bad { color: #f87171; }
-    iframe { display: block; width: 100%; height: 300px; border: 0; }
+    iframe { display: block; width: 100%; height: 240px; border: 0; }
   </style>
 </head>
 <body>
@@ -61,25 +61,28 @@
     });
 
     /**
-     * Wraps a copy in the empty page it is tested in: tokens.css, a colourful backdrop for
-     * the glass, and a hook that reports the first error back to this page.
+     * Wraps a copy in the preview page (copy.js, page()) with a hook that reports the first
+     * error back to this page.
      *
      * @param {string} name - The frame name.
      * @param {string} copy - The copy, as Copy all gives it.
+     * @param {string} tokens - tokens.css, as text.
      * @return {string} The page.
      */
-    function page(name, copy) {
+    function page(name, copy, tokens) {
       const hook = 'const name = ' + JSON.stringify(name) + ';' +
         'addEventListener("error", (e) => parent.postMessage({ copyTest: name, error: e.message }, "*"));' +
         'addEventListener("unhandledrejection", (e) => parent.postMessage({ copyTest: name, error: String(e.reason) }, "*"));' +
         'addEventListener("load", () => setTimeout(() => parent.postMessage({ copyTest: name }, "*"), 800));';
-      return '<!DOCTYPE html><html lang="en" data-glass-scheme="dark"><head><meta charset="utf-8">' +
-        '<script>' + hook + '<\/script>' +
-        '<link rel="stylesheet" href="' + new URL(SNIPPETS + 'tokens.css', location.href) + '">' +
-        '<style>body{margin:0;min-height:100vh;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:24px;box-sizing:border-box;' +
-        'background:radial-gradient(circle at 20% 20%,#ff7a59,transparent 45%),radial-gradient(circle at 80% 70%,#3b82f6,transparent 50%),linear-gradient(135deg,#1e1b4b,#701a75);' +
-        'color:#fff;font-family:system-ui,sans-serif}</style></head><body>' + copy + '</body></html>';
+      return copier.page(copy, tokens, '<script>' + hook + '<\/script>');
     }
+
+    // Each frame grows to the height its copy covers once open, as the drawer's preview does.
+    window.addEventListener('message', (e) => {
+      if (!e.data || typeof e.data.previewHeight !== 'number') return;
+      const frame = [...document.querySelectorAll('iframe')].find((f) => f.contentWindow === e.source);
+      if (frame) frame.style.height = Math.max(e.data.previewHeight, 240) + 'px';
+    });
 
     copier.catalog().then((catalog) => {
       catalog.components.filter((c) => !only || c.id === only).forEach((entry) => {
@@ -101,7 +104,8 @@
           cells.set(name, cell);
           pending += 1;
           copier.build(entry, version)
-            .then((copy) => { frame.srcdoc = page(name, copy.all); })
+            .then((copy) => Promise.all([copy, copier.load('tokens.css')]))
+            .then(([copy, tokens]) => { frame.srcdoc = page(name, copy.all, tokens); })
             .catch((err) => report(name, err.message));
         });
       });

@@ -109,6 +109,7 @@
   gap: 12px;
   width: min(288px, calc(100vw - 16px));
   padding: 16px;
+  box-sizing: border-box;
   border-radius: calc(var(--glass-radius-lg) + 2px);
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));

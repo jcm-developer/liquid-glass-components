@@ -73,7 +73,12 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
    static copies (animated first, and shown by default), each as HTML, CSS and JS, and "Copy all"
    ([components.md](../domains/components.md#usage-files-and-the-two-copies)). Above the code,
    a sandboxed iframe (`#drawer-preview`, `showPreview`) renders the copy shown, so the visitor
-   sees what the snippet gives before pasting it.
+   sees what the snippet gives before pasting it. The page it renders is `page()` in
+   `site/copy.js`, shared with `site/test.html`: the copy in a plain page's flow (blocks stack,
+   inline controls share a row), links that do not navigate, and a script (`previewScript`)
+   that posts the height the copy covers once open. Closed panels keep their room in the
+   layout, so the frame grows to hold a select's list or a tooltip before it opens (from 240px
+   up to 60% of the window) and never shrinks while the copy is shown.
    Grid rules:
    - 3 columns from 1024px, 2 down to 641px, 1 below; every stage is 260px tall.
    - Every card is one cell, with no span class and no dense flow, so the DOM order is the

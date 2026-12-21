@@ -1934,12 +1934,19 @@
         // Offline: the preview shows the copy as a page without tokens.css would.
       }
       if (view.copy !== copy) return;
-      $('#drawer-preview').srcdoc = '<!DOCTYPE html><html lang="en" data-glass-scheme="dark"><head><meta charset="utf-8">' +
-        '<style>' + tokens.replace(/<\/(style)/gi, '<\\/$1') + '</style>' +
-        '<style>body{margin:0;min-height:100vh;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:24px;box-sizing:border-box;' +
-        'background:radial-gradient(circle at 20% 20%,#ff7a59,transparent 45%),radial-gradient(circle at 80% 70%,#3b82f6,transparent 50%),linear-gradient(135deg,#1e1b4b,#701a75);' +
-        'color:#fff;font-family:system-ui,sans-serif}</style></head><body>' + copy.all + '</body></html>';
+      const frame = $('#drawer-preview');
+      frame.style.height = '';
+      frame.srcdoc = copier.page(copy.all, tokens);
     }
+
+    // The preview page posts the height its copy covers once open (copy.js, previewScript);
+    // the frame grows to it, up to 60% of the window, past which it scrolls.
+    window.addEventListener('message', (e) => {
+      const frame = $('#drawer-preview');
+      if (e.source !== frame.contentWindow || !e.data || typeof e.data.previewHeight !== 'number') return;
+      const height = Math.min(Math.max(e.data.previewHeight, 240), Math.round(innerHeight * 0.6));
+      frame.style.height = height + 'px';
+    });
 
 
     /**

@@ -83,6 +83,7 @@
   display: block;
   width: min(calc(100% - var(--glass-padding-lg) * 2), 960px);
   padding: 6px 6px 6px 20px;
+  box-sizing: border-box;
 }
 
 .glass-toolbar__content {
