@@ -37,6 +37,8 @@
     { "id": "toast", "name": "Toast", "section": "overlays", "summary": "Piles up, then opens into a list", "css": ["glass-toast.css", "glass-button.css"], "js": ["toast.js"], "usage": ["toast.html", "toast.static.html", "toast.static.js", "toast.animated.js"], "static": true, "animated": true },
 
     { "id": "surface", "name": "Surface", "section": "effects", "summary": "The base material, as any shape or a padded panel", "css": ["glass-surface.css"], "js": [], "usage": ["surface.html"], "static": true, "animated": true },
+    { "id": "progress", "name": "Progress", "section": "effects", "summary": "The fill surges like liquid in a tube", "css": ["glass-progress.css"], "js": ["progress.js"], "usage": ["progress.html", "progress.static.js"], "static": true, "animated": true },
+    { "id": "spinner", "name": "Spinner", "section": "effects", "summary": "A drop that stretches as it runs the ring", "css": ["glass-spinner.css"], "js": [], "usage": ["spinner.html"], "static": true, "animated": true },
     { "id": "sweep", "name": "Sweep", "section": "effects", "summary": "The page turns behind a wave of colour", "css": ["glass-sweep.css", "glass-button.css"], "js": ["sweep.js"], "usage": ["sweep.html", "sweep.animated.js"], "static": false, "animated": true, "hidden": true }
   ]
 }

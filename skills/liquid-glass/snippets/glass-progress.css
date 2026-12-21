@@ -1,0 +1,116 @@
+/**
+ * Progress bar whose fill surges forward like liquid pushed through a tube.
+ *
+ * Liquid Glass Components v3.0.0. Requires tokens.css. Optional: liquid-glass.js (the fill follows aria-valuenow on a spring).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-progress" role="progressbar" aria-label="Upload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64">
+ *     <span class="glass-progress__fill"></span>
+ *   </div>
+ *
+ *   With liquid-glass.js, change aria-valuenow and the fill follows: it surges, its head
+ *   swells while it moves and it settles. Without it, also set the fill yourself:
+ *   style="--glass-progress: 0.64" (0 to 1); it moves with a CSS transition.
+ *   Leave aria-valuenow out while the amount is unknown: a drop runs along the track.
+ *   A flat fill, so it may sit inside a glass surface. Never give it glass of its own.
+ */
+
+/* ── Base ── */
+
+.glass-progress {
+  --glass-progress-h: 8px;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--glass-progress-h);
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-track);
+  outline: 1px solid transparent;
+}
+
+.glass-progress__fill {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: calc(clamp(0, var(--glass-progress, 0), 1) * 100%);
+  border-radius: inherit;
+  background: var(--glass-track-fill);
+  transition: width var(--glass-duration-normal) var(--glass-easing-smooth);
+}
+
+/* The head of the fill: a bead that swells while the fill moves (--glass-progress-surge) */
+.glass-progress__fill::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--glass-progress-h);
+  max-width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: inherit;
+  scale: calc(1 + var(--glass-progress-surge, 0) * 0.9);
+}
+
+/* ── Variants ── */
+
+.glass-progress--sm { --glass-progress-h: 4px; }
+.glass-progress--lg { --glass-progress-h: 12px; }
+
+/* ── States ── */
+
+/* The engine drives the width each frame */
+.glass-progress.is-liquid .glass-progress__fill {
+  transition: none;
+}
+
+/* Unknown amount: a drop runs along the track, long in the middle and short at the ends */
+.glass-progress:not([aria-valuenow]) {
+  overflow: hidden;
+}
+
+.glass-progress:not([aria-valuenow]) .glass-progress__fill {
+  width: auto;
+  animation: glass-progress-run 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.glass-progress:not([aria-valuenow]) .glass-progress__fill::after {
+  display: none;
+}
+
+@keyframes glass-progress-run {
+  0% { left: -25%; right: 100%; }
+  50% { left: 28%; right: 18%; }
+  100% { left: 100%; right: -25%; }
+}
+
+@keyframes glass-progress-pulse {
+  50% { opacity: 0.35; }
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-progress { background: var(--glass-solid-border); }
+}
+
+@media (prefers-contrast: more) {
+  .glass-progress { outline: 1px solid currentColor; }
+  .glass-progress__fill { background: currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-progress__fill { transition: none; }
+  .glass-progress__fill::after { scale: 1; }
+  /* Still says "working", without travelling: the whole track breathes slowly */
+  .glass-progress:not([aria-valuenow]) .glass-progress__fill {
+    left: 0;
+    right: 0;
+    animation: glass-progress-pulse 2.4s ease-in-out infinite;
+  }
+}
+
+@media (forced-colors: active) {
+  .glass-progress { background: Canvas; outline: 1px solid CanvasText; }
+  .glass-progress__fill { background: Highlight; }
+}

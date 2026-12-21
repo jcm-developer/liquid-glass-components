@@ -11,7 +11,7 @@
 [![Live demo](https://img.shields.io/badge/live_demo-open-7c5cff?style=flat-square)](https://jcm-developer.github.io/liquid-glass-components/)
 [![MIT License](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
 [![Version](https://img.shields.io/badge/version-3.0.0-4f7cff?style=flat-square)](docs/operations.md#versioning)
-[![Components](https://img.shields.io/badge/components-24-19c6e6?style=flat-square)](#components)
+[![Components](https://img.shields.io/badge/components-26-19c6e6?style=flat-square)](#components)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-ff6fae?style=flat-square)](#quick-start)
 [![CI](https://img.shields.io/github/actions/workflow/status/jcm-developer/liquid-glass-components/ci.yml?branch=main&label=docs%20check&style=flat-square)](.github/workflows/ci.yml)
 
@@ -89,6 +89,8 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 | Radio | `glass-radio.css` | Native radio whose fill flows from the old choice to the new one |
 | Chip | `glass-chip.css` | Filter chip that floods with colour from the point you pressed |
 | Slider | `glass-slider.css` | Capsule thumb that becomes a lens while dragged |
+| Progress | `glass-progress.css` | Bar whose fill surges like liquid in a tube; a running drop while the amount is unknown |
+| Spinner | `glass-spinner.css` | A drop that runs around a ring, stretching and gathering |
 | Input | `glass-input.css` | Text field with label, hint and error; focus brightens the glass |
 | Search | `glass-search.css` | Looks in several layers; they bud off its end as droplets, and it grows into its results |
 | Navigation Bar | `glass-nav-bar.css` | Glass button groups, a large title that collapses on scroll |
@@ -128,9 +130,9 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 `data-refract` opts an element into refraction. Glass needs something to look through: place
 it over photos, video, wallpapers or scrolling content.
 
-`liquid-glass.js` (about 235 KB unminified) holds every behaviour. To ship less, load
+`liquid-glass.js` (about 240 KB unminified) holds every behaviour. To ship less, load
 `js/core.js` (refraction, springs, press) and then only the modules you use, in this order:
-`indicator`, `toggle`, `radio`, `slider`, `dock`, `nav-bar`, `reveal`, `tooltip`, `fab`, `popup`, `select`, `menu`,
+`indicator`, `toggle`, `radio`, `slider`, `progress`, `dock`, `nav-bar`, `reveal`, `tooltip`, `fab`, `popup`, `select`, `menu`,
 `popover`, `sweep`, `toast`, `search`. The select, menus, popover and search also need
 `popup.js` before them.
 
@@ -148,6 +150,7 @@ Sizes at v3.0.0, unminified and gzipped:
 | `toggle.js` | 1 KB | 0.6 KB | Toggle |
 | `radio.js` | 4 KB | 1.7 KB | Radio |
 | `slider.js` | 1 KB | 0.7 KB | Slider |
+| `progress.js` | 3 KB | 1.3 KB | Progress |
 | `dock.js` | 2 KB | 1.1 KB | Dock |
 | `nav-bar.js` | 2 KB | 1.0 KB | Navigation Bar |
 | `reveal.js` | 4 KB | 1.4 KB | Reveal Button |
@@ -160,7 +163,7 @@ Sizes at v3.0.0, unminified and gzipped:
 | `sweep.js` | 49 KB | 15.4 KB | Sweep |
 | `toast.js` | 28 KB | 8.2 KB | Toast |
 | `search.js` | 31 KB | 9.4 KB | Search |
-| `liquid-glass.js` | 236 KB | 65 KB | All of the above in one file |
+| `liquid-glass.js` | 239 KB | 66 KB | All of the above in one file |
 
 > [!TIP]
 > Glass belongs on the chrome layer only, and never on top of other glass. Controls inside a

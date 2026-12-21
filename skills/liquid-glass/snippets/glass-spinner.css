@@ -1,0 +1,92 @@
+/**
+ * Spinner: a drop that runs around a ring, stretching as it speeds up and gathering as it slows.
+ *
+ * Liquid Glass Components v3.0.0. Requires tokens.css. No JavaScript.
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <span class="glass-spinner" role="status" aria-label="Loading">
+ *     <svg viewBox="0 0 24 24" aria-hidden="true">
+ *       <circle class="glass-spinner__track" cx="12" cy="12" r="9"/>
+ *       <circle class="glass-spinner__drop" cx="12" cy="12" r="9" pathLength="100"/>
+ *     </svg>
+ *   </span>
+ *
+ *   It takes the text colour. Sizes: .glass-spinner--sm (16px) and .glass-spinner--lg (40px).
+ *   Inside a button whose text already says what is happening ("Saving…"), drop the role and
+ *   the label and add aria-hidden="true" instead.
+ *   Use it when the wait has no measure; when it has one, use glass-progress.
+ *   A flat mark, so it may sit inside a glass surface.
+ */
+
+/* ── Base ── */
+
+.glass-spinner {
+  --glass-spinner-size: 24px;
+  display: inline-block;
+  flex: none;
+  width: var(--glass-spinner-size);
+  height: var(--glass-spinner-size);
+  color: inherit;
+  vertical-align: middle;
+}
+
+.glass-spinner svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  animation: glass-spinner-turn 1.8s linear infinite;
+}
+
+.glass-spinner__track {
+  opacity: 0.2;
+}
+
+/* pathLength="100" on the circle makes these numbers percentages of the ring */
+.glass-spinner__drop {
+  stroke-dasharray: 0.01 100;
+  animation: glass-spinner-drop 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* ── Variants ── */
+
+.glass-spinner--sm { --glass-spinner-size: 16px; }
+.glass-spinner--sm svg { stroke-width: 3.2; }
+.glass-spinner--lg { --glass-spinner-size: 40px; }
+.glass-spinner--lg svg { stroke-width: 2.2; }
+
+@keyframes glass-spinner-turn {
+  to { rotate: 1turn; }
+}
+
+/* The head runs ahead and the tail catches up: a bead, a long drop, a bead again */
+@keyframes glass-spinner-drop {
+  0% { stroke-dasharray: 0.01 100; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 58 100; stroke-dashoffset: -18; }
+  100% { stroke-dasharray: 0.01 100; stroke-dashoffset: -100; }
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-spinner__track { opacity: 0.35; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-spinner svg { stroke-width: 3.2; }
+  .glass-spinner__track { opacity: 0.5; }
+}
+
+/* A spinner that stands still says nothing, so it keeps turning: slowly, with a fixed arc */
+@media (prefers-reduced-motion: reduce) {
+  .glass-spinner svg { animation-duration: 3s; }
+  .glass-spinner__drop { stroke-dasharray: 28 100; animation: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-spinner svg { stroke: CanvasText; }
+}

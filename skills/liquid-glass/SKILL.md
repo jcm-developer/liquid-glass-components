@@ -282,6 +282,8 @@ The snippets show how each component is built. They are not finished screens to 
 | Filters over content that switch on and off (Open now, Nearby) | `glass-chip` in a `glass-chip-group`; inside a glass surface use `glass-checkbox` |
 | Several independent options to tick, or one to accept (terms, filters) | `glass-checkbox`; a setting that applies at once is `glass-toggle` |
 | One choice out of two to six, all visible | `glass-radio` in a `glass-radio-group`; more options go in `glass-select` |
+| A wait with a known amount (upload, steps done) | `glass-progress` with `aria-valuenow`; leave it out while the amount is unknown |
+| A short wait with no measure, or a busy button | `glass-spinner`; never both a spinner and a progress bar for one task |
 | A text field with a label, a hint or an error | `glass-input` inside `glass-field` |
 | A choice from a list of options, like `<select>` | `glass-select` |
 | A search over several kinds of thing (apps, files, people) with results under the field | `glass-search` with `LiquidGlass.search()`; a plain field is `glass-input` |
@@ -330,8 +332,10 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `glass-segmented.css` | Segmented control with sliding indicator |
 | `glass-chip.css` | Filter chip that floods with colour from the press point |
 | `glass-checkbox.css` | Native checkbox: the fill wells up and the tick draws itself |
+| `glass-progress.css` | Progress bar whose fill surges; indeterminate without `aria-valuenow` |
 | `glass-radio.css` | Native radio whose fill flows from the old choice to the new one |
 | `glass-select.css` | Select whose list stretches out of its button on a liquid neck |
+| `glass-spinner.css` | Spinner: a drop that stretches as it runs a ring |
 | `glass-sweep.css` | Sweep: the page turns behind a wave of colour (`LiquidGlass.sweep()`) |
 | `glass-sidebar.css` | Navigation sidebar with sliding indicator |
 | `glass-slider.css` | Range slider with lens thumb |

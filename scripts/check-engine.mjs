@@ -21,6 +21,7 @@ const MODULES = [
   'toggle.js',
   'radio.js',
   'slider.js',
+  'progress.js',
   'dock.js',
   'nav-bar.js',
   'reveal.js',

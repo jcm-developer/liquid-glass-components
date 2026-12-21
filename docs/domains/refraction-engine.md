@@ -44,7 +44,7 @@ physics that make controls feel liquid. It is optional; every snippet works with
    property change. A preference change calls `reevaluate`, which applies or removes every
    filter.
 
-Behaviours (`initIndicator`, `initToggle`, `initRadio`, `initSlider`, `initDock`, `initNavBar`,
+Behaviours (`initIndicator`, `initToggle`, `initRadio`, `initSlider`, `initProgress`, `initDock`, `initNavBar`,
 `bindPointer`) are wired
 by the same `init`, are idempotent, and announce changes with a bubbling `glass:change` event.
 `initNavBar` marks the bar `is-enhanced`, then on each scroll frame sets `is-scrolled` (any
@@ -83,6 +83,13 @@ and new `__mark`, sets `is-liquid` on the new one and springs one value from 0 t
 disc along the way (`RADIO_STRETCH`, `RADIO_SQUEEZE`) and `--glass-radio-dot` grows the dot
 back after `RADIO_DOT_FROM`. When it rests the class and the properties are removed. Without
 spring physics, or with no earlier choice, it does nothing and the CSS fills in place.
+
+**Progress bars.** `initProgress` watches `aria-valuenow`, `aria-valuemin` and
+`aria-valuemax` on a `.glass-progress` with a `MutationObserver`. `progressShare` turns them
+into 0..1 (null when `aria-valuenow` is absent, which leaves the bar to its CSS animation).
+A spring (`SPRING_PROGRESS`) moves `--glass-progress` there, clamped to 0..1, and its speed
+over `PROGRESS_SURGE_SPEED` becomes `--glass-progress-surge`; `is-liquid` is set while it
+runs. Without spring physics the value is written at once.
 
 **Floating action buttons.** `initFab` toggles `is-open` on a `.glass-fab` (click, Escape, a
 press outside, focus leaving) and fires `glass:select` (`{ item, index }`) when an action is
@@ -211,6 +218,7 @@ selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlas
 | `toggle.js` | `.glass-toggle` | core |
 | `radio.js` | `.glass-radio` | core |
 | `slider.js` | `input.glass-slider` | core |
+| `progress.js` | `.glass-progress` | core |
 | `dock.js` | `.glass-dock` | core |
 | `nav-bar.js` | `.glass-nav-bar` | core |
 | `reveal.js` | `.glass-btn--reveal` | core |

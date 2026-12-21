@@ -40,6 +40,7 @@
  *   .glass-toggle      aria-checked switching
  *   .glass-radio       the fill travels from the old choice to the new one
  *   .glass-slider      fill percentage and linked <output>
+ *   .glass-progress    the fill follows aria-valuenow on a spring and its head swells
  *   .glass-dock        proximity magnification
  *   .glass-nav-bar     scroll edge and collapsing title (is-scrolled, is-collapsed)
  *   .glass-sheen       pointer-reactive highlight

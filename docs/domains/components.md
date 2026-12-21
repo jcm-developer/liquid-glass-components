@@ -29,10 +29,12 @@ All under `skills/liquid-glass/snippets/`.
 | `glass-input.css` | Text field and textarea with label, hint and error |
 | `glass-chip.css` | Filter chip: native input in a glass pill, colour floods from the press point |
 | `glass-checkbox.css` | Native checkbox: drop fill and drawn tick, no script |
+| `glass-progress.css` | Progress bar: surging fill, running drop while indeterminate (spring in the engine) |
 | `glass-radio.css` | Native radio whose fill travels between choices (travel in the engine) |
 | `glass-search.css` | Search field, its droplets and results (behaviour in the engine) |
 | `glass-segmented.css` | Segmented control with sliding indicator |
 | `glass-select.css` | Select: list that stretches out of its button on a liquid neck (behaviour in the engine) |
+| `glass-spinner.css` | Spinner: SVG ring with a drop that stretches and gathers, pure CSS |
 | `glass-sweep.css` | Sweep: view transition and canvas of the wave a page turns behind (drawn by the engine) |
 | `glass-sidebar.css` | Navigation sidebar with sliding indicator |
 | `glass-slider.css` | Range slider with lens thumb |
@@ -149,6 +151,15 @@ Selection inside a glass surface uses `--glass-fill`; separators use `--glass-se
   writes on pointer move and press (`bindPointer`); without it the circle opens from the
   tick's side. Chips are glass, so they float over content and never sit inside another
   glass surface.
+- **Surging progress.** `.glass-progress` reads its fill from `--glass-progress` (0 to 1).
+  The engine derives it from `aria-valuenow` and springs it, and `--glass-progress-surge`
+  swells the bead at the head of the fill while it moves (`is-liquid` turns the CSS
+  transition off). Without the engine the author sets `--glass-progress` (or uses
+  `usage/progress.static.js`). No `aria-valuenow` means indeterminate: a CSS keyframe runs
+  a drop along the track.
+- **Waiting never stands still.** Under reduced motion the spinner keeps turning, slowly
+  and with a fixed arc, and the indeterminate bar breathes in place: an indicator that
+  stops would read as a frozen page.
 - **Sliding indicator.** Tab bars, segmented controls and sidebars get a `.glass-indicator`
   from the engine that springs and stretches between items. Without the engine the selected
   item keeps a static `--glass-fill` background (`:not(.is-enhanced)` rules). Each snippet
