@@ -19,6 +19,7 @@
     { "id": "toggle", "name": "Toggle", "section": "inputs", "summary": "The thumb turns to glass while pressed", "css": ["glass-toggle.css"], "js": ["toggle.js"], "usage": ["toggle.html", "toggle.static.js"], "static": true, "animated": true },
     { "id": "checkbox", "name": "Checkbox", "section": "inputs", "summary": "The fill wells up and the tick draws itself", "css": ["glass-checkbox.css"], "js": [], "usage": ["checkbox.html"], "static": true, "animated": true },
     { "id": "radio", "name": "Radio", "section": "inputs", "summary": "The fill flows to the new choice", "css": ["glass-radio.css"], "js": ["radio.js"], "usage": ["radio.html"], "static": true, "animated": true },
+    { "id": "chip", "name": "Chip", "section": "inputs", "summary": "Colour floods in from where you press", "css": ["glass-chip.css"], "js": [], "usage": ["chip.html"], "static": true, "animated": true },
     { "id": "slider", "name": "Slider", "section": "inputs", "summary": "The thumb becomes a lens while dragged", "css": ["glass-slider.css"], "js": ["slider.js"], "usage": ["slider.html", "slider.static.js"], "static": true, "animated": true },
     { "id": "segmented", "name": "Segmented Control", "section": "inputs", "summary": "The selection slides and stretches", "css": ["glass-segmented.css"], "js": ["indicator.js"], "usage": ["segmented.html", "segmented.static.js"], "static": true, "animated": true },
 

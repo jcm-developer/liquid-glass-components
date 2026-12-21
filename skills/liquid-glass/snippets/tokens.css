@@ -184,7 +184,7 @@
   .glass-select__list, .glass-select__goo, .glass-menu__trigger,
   .glass-menu__list, .glass-menu__goo, .glass-popover__trigger,
   .glass-popover__panel, .glass-popover__goo, .glass-toaster__button, .glass-tooltip__tip,
-  .glass-fab__trigger, .glass-fab__action
+  .glass-fab__trigger, .glass-fab__action, .glass-chip
 ) {
   --glass-bg: rgb(var(--glass-tint-rgb) / var(--glass-tint));
   --glass-bg-hover: rgb(var(--glass-tint-rgb) / calc(var(--glass-tint) + 0.06));

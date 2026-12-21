@@ -43,6 +43,7 @@
  *   .glass-dock        proximity magnification
  *   .glass-nav-bar     scroll edge and collapsing title (is-scrolled, is-collapsed)
  *   .glass-sheen       pointer-reactive highlight
+ *   .glass-chip        the colour floods in from the press point (--glass-mx, --glass-my)
  *   LiquidGlass.sweep({ change, work, from, control, colors })
  *       a page that turns behind a wave of colour, inside a view transition (glass-sweep.css;
  *       ported from Liquid Glass UI and Distortion Waves, MIT); returns false when nothing plays
@@ -625,19 +626,22 @@
   let pointerBound = false;
 
   /**
-   * Feeds the pointer position to sheen highlights and button press glows. One delegated
+   * Feeds the pointer position to sheen highlights, button press glows and chip floods. One delegated
    * listener serves every element, including ones added later.
    */
   function bindPointer() {
     if (pointerBound) return;
     pointerBound = true;
-    document.addEventListener('pointermove', (e) => {
-      const target = e.target instanceof Element ? e.target.closest('.glass-sheen, .glass-btn') : null;
+    const feed = (e) => {
+      const target = e.target instanceof Element ? e.target.closest('.glass-sheen, .glass-btn, .glass-chip') : null;
       if (!target) return;
       const r = target.getBoundingClientRect();
       target.style.setProperty('--glass-mx', (e.clientX - r.left) + 'px');
       target.style.setProperty('--glass-my', (e.clientY - r.top) + 'px');
-    }, { passive: true });
+    };
+    document.addEventListener('pointermove', feed, { passive: true });
+    // A tap moves nothing before it presses, so the press feeds the position too.
+    document.addEventListener('pointerdown', feed, { passive: true });
   }
 
   /** Controls that swell, stretch and wobble when pressed. */

@@ -1,0 +1,207 @@
+/**
+ * Filter chip: choosing it floods the pill with colour from the point you pressed.
+ *
+ * Liquid Glass Components v3.0.0. Requires tokens.css. Optional: liquid-glass.js (refraction, the flood starts at the pointer, liquid press).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-chip-group" role="group" aria-label="Filters">
+ *     <label class="glass-chip" data-refract data-glass-press>
+ *       <input class="glass-chip__input" type="checkbox" name="filter" value="open" checked>
+ *       <svg class="glass-chip__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.6"/></svg>
+ *       <span class="glass-chip__label">Open now</span>
+ *     </label>
+ *   </div>
+ *
+ *   The input is native: type="checkbox" for filters that combine, type="radio" (same name)
+ *   for one choice. Forms, the keyboard and screen readers work as usual, with no script.
+ *   Without liquid-glass.js the colour floods in from the tick's side.
+ *   Chips float over content (a map, a feed, a photo grid). Inside a glass surface use
+ *   glass-checkbox or glass-segmented instead: never glass on glass.
+ */
+
+/* ── Base ── */
+
+.glass-chip {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: var(--glass-text-primary);
+  text-shadow: var(--glass-text-shadow);
+  font: var(--glass-font-weight-heading) 0.875rem/1 var(--glass-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    background var(--glass-duration-fast) var(--glass-easing-smooth),
+    color var(--glass-duration-fast) var(--glass-easing-smooth);
+}
+
+/* The native control stays in place, invisible, so focus and forms keep working */
+.glass-chip__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+/* The radius of the flood. Registered so that it alone animates: the centre follows the
+   pointer at once. Where @property is missing the colour appears without the flood. */
+@property --glass-chip-flood {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+/* The colour: a circle that opens from the press point until it covers the pill
+   (liquid-glass.js feeds --glass-mx/--glass-my; without it, it opens from the tick's side) */
+.glass-chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgb(var(--glass-accent-rgb) / var(--glass-tint-prominent));
+  clip-path: circle(var(--glass-chip-flood) at var(--glass-mx, 22px) var(--glass-my, 50%));
+  pointer-events: none;
+  transition: --glass-chip-flood var(--glass-duration-normal) cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+.glass-chip__tick {
+  flex: none;
+  width: 0;
+  height: 16px;
+  margin-inline-end: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14;
+  stroke-dashoffset: 14;
+  transition:
+    width var(--glass-duration-fast) var(--glass-easing-smooth),
+    margin var(--glass-duration-fast) var(--glass-easing-smooth),
+    stroke-dashoffset var(--glass-duration-fast) var(--glass-easing-smooth);
+}
+
+/* ── States ── */
+
+.glass-chip:hover { background: var(--glass-bg-hover); }
+
+/* Liquid Glass controls swell when pressed instead of shrinking */
+.glass-chip:active { scale: var(--glass-press-scale); }
+
+.glass-chip:has(.glass-chip__input:checked) {
+  color: #ffffff;
+}
+
+.glass-chip:has(.glass-chip__input:checked)::before {
+  --glass-chip-flood: 150%;
+}
+
+/* The tick makes room for itself on a spring, then draws */
+.glass-chip:has(.glass-chip__input:checked) .glass-chip__tick {
+  width: 16px;
+  margin-inline-end: 6px;
+  stroke-dashoffset: 0;
+  transition:
+    width var(--glass-duration-spring) var(--glass-easing-spring),
+    margin var(--glass-duration-spring) var(--glass-easing-spring),
+    stroke-dashoffset var(--glass-duration-normal) var(--glass-easing-smooth) 120ms;
+}
+
+.glass-chip:has(.glass-chip__input:focus-visible) {
+  outline: 2px solid transparent;
+  outline-offset: var(--glass-focus-offset);
+  box-shadow: var(--glass-shadow-rim), var(--glass-focus-ring);
+}
+
+.glass-chip:has(.glass-chip__input:disabled) {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ── Group ── */
+
+.glass-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* One row that scrolls sideways, for a filter bar on a narrow screen */
+.glass-chip-group--scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 8px;
+  margin: -8px;
+  scrollbar-width: none;
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-chip {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline-color: var(--glass-solid-border);
+    text-shadow: none;
+  }
+  .glass-chip::before { background: var(--glass-accent); }
+  .glass-chip:has(.glass-chip__input:checked) { color: #ffffff; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-chip {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    outline: 2px solid currentColor;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  .glass-chip::before { background: var(--glass-accent); }
+  .glass-chip:has(.glass-chip__input:checked) { color: #ffffff; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-chip,
+  .glass-chip::before,
+  .glass-chip__tick,
+  .glass-chip:has(.glass-chip__input:checked)::before,
+  .glass-chip:has(.glass-chip__input:checked) .glass-chip__tick { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-chip {
+    background: ButtonFace;
+    color: ButtonText;
+    outline: 1px solid ButtonText;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+  }
+  .glass-chip::before { display: none; }
+  .glass-chip:has(.glass-chip__input:checked) { background: Highlight; color: HighlightText; }
+  .glass-chip:has(.glass-chip__input:focus-visible) { outline: 3px solid Highlight; }
+  .glass-chip:has(.glass-chip__input:disabled) { color: GrayText; opacity: 1; }
+}

@@ -27,6 +27,7 @@ All under `skills/liquid-glass/snippets/`.
 | `glass-tooltip.css` | Tooltip: a text tip that buds off its trigger on hover and focus (spring in the engine) |
 | `glass-fab.css` | Floating action button and its actions (opened by the engine or `usage/fab.static.js`) |
 | `glass-input.css` | Text field and textarea with label, hint and error |
+| `glass-chip.css` | Filter chip: native input in a glass pill, colour floods from the press point |
 | `glass-checkbox.css` | Native checkbox: drop fill and drawn tick, no script |
 | `glass-radio.css` | Native radio whose fill travels between choices (travel in the engine) |
 | `glass-search.css` | Search field, its droplets and results (behaviour in the engine) |
@@ -141,6 +142,13 @@ Selection inside a glass surface uses `--glass-fill`; separators use `--glass-se
   newly chosen `.glass-radio` gets `is-liquid` and `--glass-radio-x/y`, `-sx/sy` and `-dot`
   while the accent disc flies in from the old choice; those rules apply only while it is
   `:checked`, so a choice replaced mid flight empties at once.
+- **Flooding chip.** A `.glass-chip` is a glass pill around a native checkbox or radio; its
+  state comes from `:has(.glass-chip__input:checked)`, with no script. The colour is a
+  `::before` clipped to a circle that opens at `--glass-mx`/`--glass-my` (its radius is the
+  registered `--glass-chip-flood`, so only the radius animates), which the engine
+  writes on pointer move and press (`bindPointer`); without it the circle opens from the
+  tick's side. Chips are glass, so they float over content and never sit inside another
+  glass surface.
 - **Sliding indicator.** Tab bars, segmented controls and sidebars get a `.glass-indicator`
   from the engine that springs and stretches between items. Without the engine the selected
   item keeps a static `--glass-fill` background (`:not(.is-enhanced)` rules). Each snippet

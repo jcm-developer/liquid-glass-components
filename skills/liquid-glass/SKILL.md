@@ -279,6 +279,7 @@ The snippets show how each component is built. They are not finished screens to 
 | A small panel with a message and a few actions, opened from a button | `glass-popover` |
 | A short label for an icon-only control, shown on hover and focus | `glass-tooltip`; text only, never actions or links (that is a popover) |
 | One primary action that opens two to six related ones, floating over the page (Create: note, photo, folder) | `glass-fab`, one per screen |
+| Filters over content that switch on and off (Open now, Nearby) | `glass-chip` in a `glass-chip-group`; inside a glass surface use `glass-checkbox` |
 | Several independent options to tick, or one to accept (terms, filters) | `glass-checkbox`; a setting that applies at once is `glass-toggle` |
 | One choice out of two to six, all visible | `glass-radio` in a `glass-radio-group`; more options go in `glass-select` |
 | A text field with a label, a hint or an error | `glass-input` inside `glass-field` |
@@ -327,6 +328,7 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `glass-input.css` | Input: text field and textarea with label, hint and error |
 | `glass-search.css` | Search field that looks in several layers, buds them off as droplets and grows into its results (`LiquidGlass.search()`) |
 | `glass-segmented.css` | Segmented control with sliding indicator |
+| `glass-chip.css` | Filter chip that floods with colour from the press point |
 | `glass-checkbox.css` | Native checkbox: the fill wells up and the tick draws itself |
 | `glass-radio.css` | Native radio whose fill flows from the old choice to the new one |
 | `glass-select.css` | Select whose list stretches out of its button on a liquid neck |
