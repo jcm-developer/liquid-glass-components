@@ -110,10 +110,10 @@
 .glass-nav-bar__btn--text { padding: 0 12px; }
 
 .glass-nav-bar__btn svg {
-  width: 20px;
-  height: 20px;
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: var(--glass-icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;

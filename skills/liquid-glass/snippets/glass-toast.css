@@ -176,8 +176,8 @@
 /* The type's icon */
 .glass-toast__icon {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
   fill: none;
   stroke: currentColor;
   stroke-width: 2;

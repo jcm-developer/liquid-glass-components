@@ -77,8 +77,8 @@
 
 .glass-fab__trigger svg,
 .glass-fab__action svg {
-  width: 22px;
-  height: 22px;
+  width: var(--glass-icon-size-lg);
+  height: var(--glass-icon-size-lg);
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;

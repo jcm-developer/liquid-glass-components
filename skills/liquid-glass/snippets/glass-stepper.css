@@ -64,8 +64,8 @@
 }
 
 .glass-stepper__btn svg {
-  width: 18px;
-  height: 18px;
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
   fill: none;
   stroke: currentColor;
   stroke-width: 2;

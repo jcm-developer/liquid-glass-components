@@ -20,7 +20,7 @@
  *
  *   <textarea class="glass-input" rows="3" aria-label="Message" data-refract></textarea>
  *
- *   Sizes: .glass-input--sm (36px) and --lg (52px); the default is 44px, the minimum touch
+ *   Sizes: .glass-input--sm (36px) and --lg (56px); the default is --glass-control-height (48px), above the minimum touch
  *   target. No JavaScript: focus brightens the glass, as a text field shows focus even when
  *   clicked. For a search with results, use glass-search.
  */
@@ -55,7 +55,7 @@
 /* ── Input ── */
 
 .glass-input {
-  --glass-input-h: 44px;
+  --glass-input-h: var(--glass-control-height);
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
@@ -63,9 +63,9 @@
   min-width: 0;
   height: var(--glass-input-h);
   margin: 0;
-  padding: 0 16px;
+  padding: 0 var(--glass-control-padding);
   border: 0;
-  border-radius: var(--glass-radius-sm);
+  border-radius: var(--glass-control-radius);
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
@@ -83,6 +83,7 @@ textarea.glass-input {
   height: auto;
   min-height: calc(var(--glass-input-h) * 2);
   padding-block: 12px;
+  border-radius: var(--glass-radius-md);
   resize: vertical;
 }
 .glass-input::placeholder { color: var(--glass-text-secondary); opacity: 1; }
@@ -109,8 +110,8 @@ textarea.glass-input {
 
 /* ── Sizes ── */
 
-.glass-input--sm { --glass-input-h: 36px; padding-inline: 12px; font-size: 0.875rem; border-radius: var(--glass-radius-xs); }
-.glass-input--lg { --glass-input-h: 52px; padding-inline: 20px; font-size: 1rem; border-radius: var(--glass-radius-md); }
+.glass-input--sm { --glass-input-h: 36px; padding-inline: 14px; font-size: 0.875rem; }
+.glass-input--lg { --glass-input-h: 56px; padding-inline: 24px; font-size: 1rem; }
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {

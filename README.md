@@ -78,7 +78,7 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 |---|---|---|
 | Surface | `glass-surface.css` | Base material for custom glass elements |
 | Button | `glass-button.css` | Regular, prominent, small and plain variants |
-| Icon Button | `glass-button.css` | Round icon action with a 44px touch target |
+| Icon Button | `glass-button.css` | Round icon action, one control tall (48px) |
 | Reveal Button | `glass-button.css` | An icon that opens into its word under the pointer, a press or focus |
 | Tab Bar | `glass-tab-bar.css` | Icon and label tabs with a sliding indicator |
 | Toolbar | `glass-toolbar.css` | Floating pill of tools |
@@ -287,6 +287,12 @@ Every optical parameter is a CSS custom property. Override them globally or on o
   --glass-refraction: 48;      /* displacement strength in px */
   --glass-bezel: 22px;         /* width of the curved lens edge */
   --glass-chroma: 0.5;         /* chromatic dispersion, 0 to 1 */
+
+  --glass-accent-rgb: 0 113 227;    /* the one accent, AA with white text */
+  --glass-control-height: 48px;     /* buttons, fields, Search, Select, triggers */
+  --glass-control-radius: 9999px;   /* their shape */
+  --glass-control-padding: 20px;    /* their inline padding */
+  --glass-icon-size: 20px;          /* icons in controls and rows (24px: --glass-icon-size-lg) */
 }
 ```
 

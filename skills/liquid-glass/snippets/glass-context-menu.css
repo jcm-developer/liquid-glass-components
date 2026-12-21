@@ -111,12 +111,12 @@
 }
 
 .glass-context__item svg {
-  width: 18px;
-  height: 18px;
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
   flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: var(--glass-icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
 }

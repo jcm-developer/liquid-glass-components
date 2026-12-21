@@ -31,7 +31,7 @@
  *   its promise settles. Press a droplet or a chip to look in that layer alone (Backspace in the
  *   empty field lets it go). Tab or → takes the completion, ↑ ↓ and Enter run a result, Escape
  *   empties the field. Without the call it is a plain frosted field. Size it with
- *   --glass-search-width (default 320px); it is 48px tall and grows downward over the page.
+ *   --glass-search-width (default 320px); it is --glass-control-height (48px) tall and grows downward over the page.
  */
 
 /* ── The field ── */
@@ -41,7 +41,7 @@
   position: relative;
   width: var(--glass-search-width, 320px);
   max-width: 100%;
-  height: 48px;
+  height: var(--glass-control-height);
   color: var(--glass-text-primary);
   font-family: var(--glass-font-sans);
   font-size: 1rem;
@@ -51,14 +51,14 @@
 /* The parts the engine hides stay hidden, whatever their display */
 .glass-search [hidden] { display: none !important; }
 
-/* The glass, 48px tall at rest; liquid-glass.js grows it into its results on a spring */
+/* The glass, one control tall at rest; liquid-glass.js grows it into its results on a spring */
 .glass-search__field {
   position: absolute;
   inset-inline: 0;
   top: 0;
   isolation: isolate;
-  height: 48px;
-  border-radius: 24px;
+  height: var(--glass-control-height);
+  border-radius: calc(var(--glass-control-height) / 2);
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
@@ -82,7 +82,7 @@
   inset-inline: 0;
   top: 0;
   z-index: 2;
-  height: 48px;
+  height: var(--glass-control-height);
   overflow: hidden;
   border-radius: inherit;
 }
@@ -94,19 +94,19 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 48px;
-  padding: 0 14px 0 16px;
+  height: var(--glass-control-height);
+  padding: 0 14px 0 var(--glass-control-padding);
   box-sizing: border-box;
   transition: padding 248ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .glass-search__icon {
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: var(--glass-icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.6;
@@ -300,8 +300,8 @@
   z-index: 3;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: var(--glass-control-height);
+  height: var(--glass-control-height);
   padding: 0;
   border: 0;
   border-radius: 50%;

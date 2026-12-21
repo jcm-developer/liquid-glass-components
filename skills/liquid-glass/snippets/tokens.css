@@ -42,14 +42,15 @@
   --glass-fill-hover: rgb(255 255 255 / 0.14);   /* hovered item inside glass */
   --glass-separator: rgb(255 255 255 / 0.18);
   --glass-track: rgb(255 255 255 / 0.25);        /* slider track, switch off */
-  --glass-track-fill: #ffffff;                   /* slider fill */
+  --glass-track-fill: var(--glass-accent);       /* slider and progress fill */
   --glass-shadow-color: 0 0 0;
 
-  /* Accent */
-  --glass-accent-rgb: 10 132 255;
+  /* Accent: the one colour of prominent buttons, selection, fills and focus. #0071e3 keeps
+     white text at 4.7:1 (AA) and stays 3.6:1 against dark glass as a focus ring. */
+  --glass-accent-rgb: 0 113 227;
   --glass-accent: rgb(var(--glass-accent-rgb));
-  --glass-tint-prominent: 0.55;
-  --glass-switch-on: #30d158;
+  --glass-tint-prominent: 0.7;
+  --glass-switch-on: var(--glass-accent);       /* set it to #30d158 for the iOS green */
   --glass-danger: #ffb4b4;
 
   /* Geometry */
@@ -66,6 +67,16 @@
   --glass-padding-xl: 24px;
   --glass-gap: 8px;
   --glass-target: 44px;               /* minimum touch target */
+
+  /* Controls: buttons, fields and triggers share one height, shape and inline padding */
+  --glass-control-height: 48px;
+  --glass-control-radius: var(--glass-radius-pill);
+  --glass-control-padding: 20px;
+
+  /* Icons: one size in controls and rows; the large one for tab bars, docks and the FAB */
+  --glass-icon-size: 20px;
+  --glass-icon-size-lg: 24px;
+  --glass-icon-stroke: 1.8;
 
   /* Typography (system font first: SF Pro on Apple devices) */
   --glass-font-sans: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -117,7 +128,7 @@
     --glass-rim: 0.9;
     --glass-text-primary: #1d1d1f;
     --glass-text-secondary: rgb(0 0 0 / 0.6);
-    --glass-text-selected: #0a6cff;
+    --glass-text-selected: var(--glass-accent);
     --glass-text-shadow: none;
     --glass-fill: rgb(0 0 0 / 0.08);
     --glass-fill-hover: rgb(0 0 0 / 0.05);
@@ -143,7 +154,7 @@
   --glass-fill-hover: rgb(255 255 255 / 0.14);
   --glass-separator: rgb(255 255 255 / 0.18);
   --glass-track: rgb(255 255 255 / 0.25);
-  --glass-track-fill: #ffffff;
+  --glass-track-fill: var(--glass-accent);
   --glass-shadow-color: 0 0 0;
   --glass-danger: #ffb4b4;
   --glass-solid-bg: #1c1c1e;
@@ -156,7 +167,7 @@
   --glass-rim: 0.9;
   --glass-text-primary: #1d1d1f;
   --glass-text-secondary: rgb(0 0 0 / 0.6);
-  --glass-text-selected: #0a6cff;
+  --glass-text-selected: var(--glass-accent);
   --glass-text-shadow: none;
   --glass-fill: rgb(0 0 0 / 0.08);
   --glass-fill-hover: rgb(0 0 0 / 0.05);

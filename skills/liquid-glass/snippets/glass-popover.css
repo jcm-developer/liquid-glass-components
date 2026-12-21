@@ -52,10 +52,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 48px;
-  padding: 0 20px;
+  height: var(--glass-control-height);
+  padding: 0 var(--glass-control-padding);
   border: 0;
-  border-radius: var(--glass-radius-pill);
+  border-radius: var(--glass-control-radius);
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
@@ -84,11 +84,11 @@
 }
 
 .glass-popover__trigger svg {
-  width: 18px;
-  height: 18px;
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
   flex: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: var(--glass-icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;

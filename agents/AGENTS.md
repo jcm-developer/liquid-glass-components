@@ -9,7 +9,9 @@ Liquid Glass material on the web. Full rules: `.agents/skills/liquid-glass/SKILL
    toolbars, sidebars, docks, modals, popovers, toasts, floating buttons). NEVER on content
    (articles, feeds, table cells).
 2. **No glass on glass.** Controls inside a glass surface use flat fills
-   (`.glass-btn--plain`, `var(--glass-fill)`).
+   (`.glass-btn--plain`, `var(--glass-fill)`). Flat controls (toggle, checkbox, radio,
+   progress) sit inside a glass panel; controls with their own glass stand alone. Use one
+   `--glass-control-height`, one `--glass-accent` and one `--glass-icon-size`.
 3. **The material:** low frost (2px with refraction, 8px without), a faint tint, two specular
    rims (`--glass-shadow-rim`). Never a heavy blur of 20px or more.
 4. **Refraction is an enhancement.** Add `data-refract` and load `liquid-glass.js`; it only

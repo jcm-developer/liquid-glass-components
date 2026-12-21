@@ -134,6 +134,29 @@ Three layers, all driven by tokens (`tokens.css`, Primitives):
 
 Selection inside a glass surface uses `--glass-fill`; separators use `--glass-separator`.
 
+## One family
+
+What makes the components read as one set. A new component follows these before anything else.
+
+- **One control size.** Buttons, icon buttons, Input, Search, Select and the Menu and Popover
+  triggers take `--glass-control-height` (48px), `--glass-control-radius` (a pill) and
+  `--glass-control-padding` (20px). Smaller sizes (`--sm`, chips) are 36px; the FAB (56px) is
+  the one larger control. A textarea keeps a rounded rectangle, since a pill cannot grow.
+  The Search engine reads the height from the page, so changing the token resizes it too.
+- **One accent.** `--glass-accent` (#0071e3) is the colour of the prominent button, the
+  toggle (`--glass-switch-on`), the slider and progress fill (`--glass-track-fill`), checked
+  marks, chips, the selected text in the light scheme and the focus halo. It keeps white
+  text at 4.7:1 (AA) in both schemes. The only other colours are `--glass-danger` and the
+  badge red.
+- **One icon size.** Icons in controls and rows are `--glass-icon-size` (20px) drawn at
+  `--glass-icon-stroke` (1.8); tab bars, the dock and the FAB use `--glass-icon-size-lg`
+  (24px). Marks drawn by a control (ticks, chevrons, the radio dot) are sized by it.
+- **Bare or in a panel.** A control with glass of its own (Button, Segmented Control,
+  Stepper, Chip, Slider in its wrap, Search) stands on the content by itself and is never put
+  inside a glass panel. A control that is a flat fill (Toggle, Checkbox, Radio, Progress,
+  Spinner) always sits inside one, usually `glass-surface--panel`; on bare content it has
+  nothing to read against.
+
 ## Interaction
 
 - **Press grows.** Pressed controls scale to `--glass-press-scale` (1.08) and light up from the

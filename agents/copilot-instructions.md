@@ -12,7 +12,7 @@ When generating UI components with a glass aesthetic:
 2. Specular light from two inset rim shadows (`var(--glass-shadow-rim)`), not a `::before` mask border
 3. Real refraction: add `data-refract` and load `liquid-glass.js` (Chromium only); the component must look complete without it
 4. Glass ONLY on the navigation layer (tab bars, toolbars, sidebars, docks, modals, popovers, toasts, floating buttons), never on content
-5. Never stack glass on glass; controls inside glass use flat fills (`.glass-btn--plain`)
+5. Never stack glass on glass; controls inside glass use flat fills (`.glass-btn--plain`). Flat controls (toggle, checkbox, radio, progress) sit inside a glass panel; controls with their own glass stand alone. One `--glass-control-height`, one `--glass-accent`, one `--glass-icon-size`
 6. Include accessibility fallbacks for:
    - `prefers-reduced-transparency: reduce` (with `backdrop-filter: none !important`)
    - `prefers-reduced-motion: reduce`

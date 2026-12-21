@@ -36,11 +36,11 @@
   align-items: center;
   justify-content: center;
   gap: var(--glass-gap);
-  min-width: var(--glass-target);
-  min-height: var(--glass-target);
-  padding: 0 22px;
+  min-width: var(--glass-control-height);
+  min-height: var(--glass-control-height);
+  padding: 0 var(--glass-control-padding);
   border: 0;
-  border-radius: var(--glass-radius-pill);
+  border-radius: var(--glass-control-radius);
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
@@ -96,11 +96,11 @@
 }
 
 .glass-btn svg {
-  width: 20px;
-  height: 20px;
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
   flex: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: var(--glass-icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
@@ -108,8 +108,8 @@
 
 /* ── Variants ── */
 .glass-btn--icon {
-  width: var(--glass-target);
-  height: var(--glass-target);
+  width: var(--glass-control-height);
+  height: var(--glass-control-height);
   padding: 0;
   border-radius: 50%;
 }
@@ -130,7 +130,7 @@
 
 /* Reveal: square around its icon at rest; the gap and the word open together */
 .glass-btn--reveal {
-  --glass-reveal-pad: calc((var(--glass-target) - 20px) / 2);
+  --glass-reveal-pad: calc((var(--glass-control-height) - var(--glass-icon-size)) / 2);
   --glass-reveal-gap: 8px;
   --glass-reveal-ease: cubic-bezier(0.4, 0, 0.6, 1);
   gap: 0;
@@ -228,6 +228,8 @@
     box-shadow: none;
     text-shadow: none;
   }
+  /* The primary action keeps the accent, solid: white on it is AA */
+  .glass-btn--prominent { background: var(--glass-accent); color: #ffffff; }
 }
 
 @media (prefers-reduced-motion: reduce) {

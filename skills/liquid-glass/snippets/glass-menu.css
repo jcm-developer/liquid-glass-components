@@ -74,10 +74,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 48px;
-  padding: 0 20px;
+  height: var(--glass-control-height);
+  padding: 0 var(--glass-control-padding);
   border: 0;
-  border-radius: var(--glass-radius-pill);
+  border-radius: var(--glass-control-radius);
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
@@ -98,7 +98,7 @@
 
 /* A round button for a single icon (give it an aria-label) */
 .glass-menu__trigger--icon {
-  width: 48px;
+  width: var(--glass-control-height);
   padding: 0;
 }
 
@@ -118,11 +118,11 @@
 
 .glass-menu__icon,
 .glass-menu__chevron {
-  width: 18px;
-  height: 18px;
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
   flex: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: var(--glass-icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
@@ -290,9 +290,8 @@
 
 /* Stretch: the list stretches out of a text button as one body of glass, on a neck */
 .glass-menu--stretch .glass-menu__trigger {
-  height: 40px;
-  padding: 0 18px 0 20px;
-  font: var(--glass-font-weight-heading) 0.875rem/1 var(--glass-font-sans);
+  padding: 0 18px 0 var(--glass-control-padding);
+  font-weight: var(--glass-font-weight-heading);
 }
 .glass-menu__chevron {
   width: 16px;

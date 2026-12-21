@@ -263,3 +263,25 @@ Decision: one entry per thing a user picks, and a variant lives inside its entry
 Consequences: 21 entries shown (22 with Sweep). Pages written for 2.x must rename the four
 class families above. Aliases were rejected: they would keep the duplicate CSS and have the
 engine answer to two names.
+
+## D24. One family: shared control, accent and icon tokens (2026-12-21)
+
+Context: side by side the components did not read as one set. Input was a 44px rounded
+rectangle while Search, Select and the triggers were 48px pills; the toggle was green while
+everything else selected in blue, and the slider fill was white; icons were 18, 20, 22 or
+24px with two stroke widths (issue #9).
+
+Decision:
+- `--glass-control-height` (48px), `--glass-control-radius` (a pill) and
+  `--glass-control-padding` (20px) size buttons, icon buttons, Input, Search, Select and the
+  Menu and Popover triggers. The Search engine reads the height from the page.
+- One accent, `#0071e3`, in both schemes. Apple's `#0a84ff` gives white text 3.6:1; this
+  one gives 4.7:1 (AA) and still reaches 3.6:1 as a focus ring on dark glass. The toggle
+  (`--glass-switch-on`), the slider and progress fill (`--glass-track-fill`) and the light
+  scheme's selected text all take it; the prominent tint rises to 0.7 so its text holds.
+- `--glass-icon-size` (20px), `--glass-icon-size-lg` (24px: tab bars, dock, FAB) and
+  `--glass-icon-stroke` (1.8).
+- Flat controls sit inside a glass panel; controls with glass of their own stand alone.
+
+Consequences: buttons and icon buttons grow from 44px to 48px, so pages built on 3.0 get a
+little taller rows. The iOS green switch is one override away (`--glass-switch-on: #30d158`).

@@ -66,10 +66,10 @@
   justify-content: space-between;
   gap: var(--glass-gap);
   width: 100%;
-  min-height: 48px;
-  padding: 0 16px 0 20px;
+  min-height: var(--glass-control-height);
+  padding: 0 16px 0 var(--glass-control-padding);
   border: 0;
-  border-radius: var(--glass-radius-pill);
+  border-radius: var(--glass-control-radius);
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));

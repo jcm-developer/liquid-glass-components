@@ -50,6 +50,19 @@ the control so its content keeps WCAG AA contrast.
 Inner radius = Outer radius - Padding
 ```
 
+## One family
+
+Apple's controls read as one set because they share one height, one tint and one symbol
+scale. On the web the same comes from shared tokens: `--glass-control-height` (48px, a pill)
+for buttons, fields and triggers; `--glass-accent` for every prominent and selected state
+and for focus; `--glass-icon-size` (20px) for icons in controls, 24px in tab bars.
+
+Whether a control stands alone follows from the material. A control with glass of its own
+(a button, a segmented control, a chip) floats on the content by itself; putting it in a
+panel would be glass on glass. A control that is a flat fill (a switch, a checkbox, a
+progress bar) has nothing to read against on bare content, so it always sits in a panel,
+as in a Settings list.
+
 ## Focus
 
 Focus is drawn only when the keyboard put it there (`:focus-visible`), as a soft halo in the

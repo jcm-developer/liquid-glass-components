@@ -135,7 +135,8 @@
     if (!field || !row || !input) return null;
     const o = Object.assign({ layers: [], layersAfter: 2000, arrive: false, empty: 'No results', limit: 50, defaultLayer: null }, options);
     const layers = o.layers || [];
-    const H = SEARCH.height;
+    // The field's height at rest: the shared control height, read from the page.
+    const H = parseFloat(getComputedStyle(el).getPropertyValue('--glass-control-height')) || SEARCH.height;
     const uid = 'glass-search-' + (++searchUid);
     el.classList.add('is-enhanced');
 

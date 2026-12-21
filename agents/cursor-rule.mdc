@@ -9,6 +9,8 @@ alwaysApply: false
 ## Core principles
 - Glass belongs ONLY to the navigation/chrome layer; NEVER on content (articles, feeds, table cells)
 - NEVER stack glass on glass; controls inside glass use flat fills (`.glass-btn--plain`, `var(--glass-fill)`)
+- Flat controls (toggle, checkbox, radio, progress) sit inside a glass panel; controls with their own glass stand alone
+- One family: one `--glass-control-height`, one `--glass-accent`, one `--glass-icon-size`; never a second accent
 - Glass needs a backdrop worth seeing through (photos, video, wallpapers, scrolling content)
 - Concentric radii: inner radius = outer radius minus padding
 

@@ -9,7 +9,7 @@
   ],
   "components": [
     { "id": "button", "name": "Button", "section": "actions", "summary": "Swells on press and wobbles back like gel", "css": ["glass-button.css"], "js": [], "usage": ["button.html"], "static": true, "animated": true },
-    { "id": "icon-button", "name": "Icon Button", "section": "actions", "summary": "A round 44px action with the same liquid press", "css": ["glass-button.css"], "js": [], "usage": ["icon-button.html"], "static": true, "animated": true },
+    { "id": "icon-button", "name": "Icon Button", "section": "actions", "summary": "A round icon action with the same liquid press", "css": ["glass-button.css"], "js": [], "usage": ["icon-button.html"], "static": true, "animated": true },
     { "id": "reveal-button", "name": "Reveal Button", "section": "actions", "summary": "An icon that opens into its word", "css": ["glass-button.css"], "js": ["reveal.js"], "usage": ["reveal-button.html"], "static": true, "animated": true },
     { "id": "fab", "name": "Floating Action Button", "section": "actions", "summary": "Its actions bud off upward as a chain of droplets", "css": ["glass-fab.css"], "js": ["fab.js"], "usage": ["fab.html", "fab.static.js"], "static": true, "animated": true },
 

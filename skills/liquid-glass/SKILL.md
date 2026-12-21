@@ -58,6 +58,11 @@ JavaScript only.
 5. **Accessibility first.** Every component includes fallbacks for reduced transparency,
    increased contrast, reduced motion and forced colours.
 6. **Mobile budget.** At most 3 glass surfaces visible at once on mobile.
+7. **One family.** Flat controls (toggle, checkbox, radio, progress, spinner) sit inside a
+   glass panel; controls with glass of their own (buttons, segmented, stepper, chips, search)
+   stand on the content alone. Size and colour come from the shared tokens: one
+   `--glass-control-height`, one `--glass-accent`, one `--glass-icon-size`. Never a second
+   accent or a one-off size.
 
 ## The material
 
@@ -88,6 +93,15 @@ must look complete without it.
 | `--glass-refraction` | `48` | Displacement strength in px |
 | `--glass-bezel` | `22px` | Width of the curved lens edge |
 | `--glass-chroma` | `0.5` | Chromatic dispersion, 0 to 1 |
+| `--glass-accent-rgb` | `0 113 227` | The one accent: prominent buttons, selection, fills, focus (white text on it is AA) |
+| `--glass-switch-on` | `var(--glass-accent)` | Toggle on; `#30d158` for the iOS green |
+| `--glass-track-fill` | `var(--glass-accent)` | Slider and progress fill |
+| `--glass-control-height` | `48px` | Height of buttons, fields, Search, Select and triggers |
+| `--glass-control-radius` | `var(--glass-radius-pill)` | Their shape |
+| `--glass-control-padding` | `20px` | Their inline padding |
+| `--glass-icon-size` | `20px` | Icons in controls and rows |
+| `--glass-icon-size-lg` | `24px` | Icons in tab bars, the dock and the FAB |
+| `--glass-icon-stroke` | `1.8` | Stroke width of every outline icon |
 | `--glass-press-scale` | `1.08` | How much a pressed control swells |
 | `--glass-easing-spring` | `linear(...)` | Native CSS spring curve |
 | `--glass-duration-exit` | `180ms` | Exits: quicker than entrances |
