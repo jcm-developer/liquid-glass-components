@@ -30,12 +30,13 @@
     { "id": "menu", "name": "Menu", "section": "overlays", "summary": "The button's glass grows into the menu", "css": ["glass-menu.css"], "js": ["popup.js", "menu.js"], "usage": ["menu.html", "popup.static.js"], "static": true, "animated": true },
     { "id": "dropdown", "name": "Dropdown Menu", "section": "overlays", "summary": "The list stretches out on a neck", "css": ["glass-dropdown.css"], "js": ["popup.js", "menu.js"], "usage": ["dropdown.html", "popup.static.js"], "static": true, "animated": true },
     { "id": "popover", "name": "Popover", "section": "overlays", "summary": "The button unfolds into its panel", "css": ["glass-popover.css"], "js": ["popup.js", "popover.js"], "usage": ["popover.html", "popup.static.js"], "static": true, "animated": true },
+    { "id": "tooltip", "name": "Tooltip", "section": "overlays", "summary": "Buds off its trigger as a droplet", "css": ["glass-tooltip.css", "glass-button.css"], "js": ["tooltip.js"], "usage": ["tooltip.html", "tooltip.static.js"], "static": true, "animated": true },
     { "id": "modal", "name": "Modal", "section": "overlays", "summary": "A centred dialog that springs in", "css": ["glass-modal.css", "glass-button.css"], "js": [], "usage": ["modal.html", "dialog.js"], "static": true, "animated": true },
     { "id": "sheet", "name": "Sheet", "section": "overlays", "summary": "A panel that rises from the bottom edge", "css": ["glass-modal.css", "glass-button.css"], "js": [], "usage": ["sheet.html", "dialog.js"], "static": true, "animated": true },
     { "id": "toast", "name": "Toast", "section": "overlays", "summary": "Piles up, then opens into a list", "css": ["glass-toast.css", "glass-button.css"], "js": ["toast.js"], "usage": ["toast.html", "toast.static.html", "toast.static.js", "toast.animated.js"], "static": true, "animated": true },
 
     { "id": "surface", "name": "Surface", "section": "effects", "summary": "The base material for custom glass", "css": ["glass-surface.css"], "js": [], "usage": ["surface.html"], "static": true, "animated": true },
     { "id": "card", "name": "Card", "section": "effects", "summary": "A floating panel for players and widgets", "css": ["glass-card.css"], "js": [], "usage": ["card.html"], "static": true, "animated": true },
-    { "id": "sweep", "name": "Sweep", "section": "effects", "summary": "The page turns behind a wave of colour", "css": ["glass-sweep.css", "glass-button.css"], "js": ["sweep.js"], "usage": ["sweep.html", "sweep.animated.js"], "static": false, "animated": true }
+    { "id": "sweep", "name": "Sweep", "section": "effects", "summary": "The page turns behind a wave of colour", "css": ["glass-sweep.css", "glass-button.css"], "js": ["sweep.js"], "usage": ["sweep.html", "sweep.animated.js"], "static": false, "animated": true, "hidden": true }
   ]
 }

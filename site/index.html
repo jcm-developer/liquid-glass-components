@@ -49,6 +49,7 @@
   <link rel="stylesheet" href="../skills/liquid-glass/snippets/glass-sweep.css">
   <link rel="stylesheet" href="../skills/liquid-glass/snippets/glass-toggle.css">
   <link rel="stylesheet" href="../skills/liquid-glass/snippets/glass-toolbar.css">
+  <link rel="stylesheet" href="../skills/liquid-glass/snippets/glass-tooltip.css">
   <script src="../skills/liquid-glass/snippets/liquid-glass.js" defer></script>
   <script src="copy.js" defer></script>
 
@@ -439,12 +440,7 @@
     .filters > .glass-indicator.is-instant { transition: none; }
 
     /* Section links: sticky under the page nav while the gallery scrolls past. */
-    .g-jump { position: sticky; top: 76px; z-index: 5; display: flex; gap: 6px; width: max-content; max-width: 100%; margin: 0 auto 8px; padding: 4px; overflow-x: auto; scrollbar-width: none; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-2); }
-    .g-jump a { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; color: var(--muted); font: 500 0.86rem var(--font); text-decoration: none; white-space: nowrap; transition: color 0.2s, background 0.2s; }
-    .g-jump a:hover, .g-jump a[aria-current="true"] { color: var(--text); background: var(--card); }
-    .g-jump a span { color: var(--dim); font: 0.75rem var(--mono); }
-    .g-jump a:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
-    .g-section { scroll-margin-top: 140px; padding-top: 40px; }
+    .g-section { scroll-margin-top: 90px; padding-top: 40px; }
     .g-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; }
     .g-head h3 { font-size: 1.15rem; font-weight: 600; }
     .g-count { color: var(--dim); font: 0.8rem var(--mono); }
@@ -514,11 +510,6 @@
     .np-ctrl { display: flex; justify-content: center; gap: 26px; margin-top: 8px; }
     .np-ctrl .i { width: 22px; height: 22px; }
     .np-ctrl .fill { fill: currentColor; stroke: none; }
-    .sweep-demo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
-    .sweep-demo__price { margin: 0; font-size: 2.25rem; font-weight: 650; letter-spacing: -0.02em; color: #fff; font-variant-numeric: tabular-nums; }
-    .sweep-demo__note { margin: 0; min-height: 1.5em; font-size: 0.875rem; color: rgb(255 255 255 / 0.7); }
-    .sweep-demo__note button { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
-    .sweep-demo__note button:focus-visible { box-shadow: var(--glass-focus-ring); border-radius: 4px; }
 
     /* ── Playground ── */
     .play { display: grid; grid-template-columns: 360px 1fr; gap: 16px; }
@@ -661,7 +652,6 @@
       .bento .card, .bento .card.full-md { grid-column: span 12; }
       .gallery { grid-template-columns: 1fr; }
       .gallery > .g-card:last-child:nth-child(odd) { grid-column: auto; }
-      .g-jump { top: 64px; margin-inline: 0; mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
       /* The agent tabs scroll sideways; the fade says there is more. */
       .term .filters { overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
       .g-stage--side .glass-sidebar { width: 160px; }
@@ -965,14 +955,6 @@
         <p>Every component on its own wallpaper, grouped by what it does. "Code" gives you a static or an animated copy.</p>
       </div>
 
-      <nav class="g-jump" aria-label="Component sections">
-          <a href="#c-actions">Actions<span>4</span></a>
-          <a href="#c-inputs">Inputs<span>6</span></a>
-          <a href="#c-navigation">Navigation<span>6</span></a>
-          <a href="#c-overlays">Menus and overlays<span>6</span></a>
-          <a href="#c-effects">Surfaces and effects<span>3</span></a>
-      </nav>
-
       <div class="g-sections" id="gallery">
         <section class="g-section" id="c-actions" aria-labelledby="c-actions-title">
           <header class="g-head"><h3 id="c-actions-title">Actions</h3><span class="g-count">4</span></header>
@@ -1192,7 +1174,7 @@
           </div>
         </section>
         <section class="g-section" id="c-overlays" aria-labelledby="c-overlays-title">
-          <header class="g-head"><h3 id="c-overlays-title">Menus and overlays</h3><span class="g-count">6</span></header>
+          <header class="g-head"><h3 id="c-overlays-title">Menus and overlays</h3><span class="g-count">7</span></header>
           <div class="gallery">
             <article class="card spot g-card" data-component="menu">
               <div class="g-stage g-stage--drop wall-mini glass-demo" data-wall="mono" data-glass-scheme="dark">
@@ -1239,6 +1221,25 @@
               </div>
               <footer class="g-meta"><div><h4>Popover</h4><p>The button unfolds into its panel</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
+            <article class="card spot g-card" data-component="tooltip">
+              <div class="g-stage wall-mini glass-demo" data-wall="mono" data-glass-scheme="dark">
+                <div class="demo-row">
+                  <span class="glass-tooltip">
+                    <button class="glass-btn glass-btn--icon" type="button" aria-labelledby="tip-like" data-refract><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg></button>
+                    <span class="glass-tooltip__tip" role="tooltip" id="tip-like">Like</span>
+                  </span>
+                  <span class="glass-tooltip">
+                    <button class="glass-btn glass-btn--icon" type="button" aria-labelledby="tip-share" data-refract><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-share"/></svg></button>
+                    <span class="glass-tooltip__tip" role="tooltip" id="tip-share">Share</span>
+                  </span>
+                  <span class="glass-tooltip glass-tooltip--bottom">
+                    <button class="glass-btn glass-btn--icon" type="button" aria-labelledby="tip-add" data-refract><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                    <span class="glass-tooltip__tip" role="tooltip" id="tip-add">Add to library</span>
+                  </span>
+                </div>
+              </div>
+              <footer class="g-meta"><div><h4>Tooltip</h4><p>Buds off its trigger as a droplet</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
+            </article>
             <article class="card spot g-card" data-component="modal">
               <div class="g-stage wall-mini glass-demo" data-wall="mono" data-glass-scheme="dark">
                 <button class="glass-btn" type="button" id="modal-btn" data-refract>Open dialog</button>
@@ -1260,7 +1261,7 @@
           </div>
         </section>
         <section class="g-section" id="c-effects" aria-labelledby="c-effects-title">
-          <header class="g-head"><h3 id="c-effects-title">Surfaces and effects</h3><span class="g-count">3</span></header>
+          <header class="g-head"><h3 id="c-effects-title">Surfaces and effects</h3><span class="g-count">2</span></header>
           <div class="gallery">
             <article class="card spot g-card" data-component="surface">
               <div class="g-stage wall-mini glass-demo" data-wall="sunset" data-glass-scheme="dark">
@@ -1278,14 +1279,6 @@
                 </div>
               </div>
               <footer class="g-meta"><div><h4>Card</h4><p>A floating panel for players and widgets</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
-            </article>
-            <article class="card spot g-card" data-component="sweep">
-              <div class="g-stage wall-mini glass-demo sweep-demo" data-wall="mono" data-glass-scheme="dark">
-                <p class="sweep-demo__price" id="sweep-price">$48.00</p>
-                <button class="glass-btn glass-btn--prominent" type="button" id="sweep-pay" data-refract>Pay now</button>
-                <p class="sweep-demo__note" id="sweep-note">Two tickets, Friday at 20:00</p>
-              </div>
-              <footer class="g-meta"><div><h4>Sweep</h4><p>The page turns behind a wave of colour</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
           </div>
         </section>
@@ -1619,14 +1612,6 @@
     // The select demo dresses its own stage in the wallpaper it picks.
     $('#wall-select').addEventListener('glass:change', e => { $('#select-stage').dataset.wall = e.detail.value; });
 
-    // The section links mark the section that fills the middle of the screen.
-    const jumpLinks = $$('.g-jump a');
-    const sectionSpy = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      jumpLinks.forEach(a => a.setAttribute('aria-current', String(a.hash === '#' + entry.target.id)));
-    }), { rootMargin: '-45% 0px -50% 0px' });
-    $$('.g-section').forEach(section => sectionSpy.observe(section));
-
     // Demo links would jump the page to an anchor that does not exist.
     $$('[data-demo-link]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
 
@@ -1656,38 +1641,6 @@
     ];
     let toastTurn = 0;
     $('#toast-btn').addEventListener('click', () => { TOASTS[toastTurn++ % TOASTS.length](); });
-
-    // Sweep: the payment runs, then the whole page turns behind a green ring from the button.
-    const sweepPay = $('#sweep-pay');
-    const sweepPrice = $('#sweep-price');
-    const sweepNote = $('#sweep-note');
-    const SWEEP_GREEN = ['#009646', '#35ba00', '#8ceb5a', '#c4ff78'];
-
-    /**
-     * Shows the demo's order, unpaid or paid.
-     *
-     * @param {boolean} paid - Whether the order has been paid.
-     */
-    function showOrder(paid) {
-      sweepPrice.textContent = paid ? 'Paid' : '$48.00';
-      sweepPay.textContent = paid ? 'Paid' : 'Pay now';
-      sweepPay.disabled = paid;
-      sweepNote.textContent = paid ? '' : 'Two tickets, Friday at 20:00';
-      if (paid) {
-        const back = document.createElement('button');
-        back.type = 'button';
-        back.textContent = 'Back to the order';
-        back.addEventListener('click', () => { showOrder(false); sweepPay.focus(); });
-        sweepNote.append(back);
-      }
-    }
-    sweepPay.addEventListener('click', () => {
-      if (sweepPay.disabled) return;
-      sweepPay.textContent = 'Paying…';
-      const work = new Promise(done => setTimeout(done, 600));
-      const played = window.LiquidGlass && LiquidGlass.sweep({ control: sweepPay, from: 'center', colors: SWEEP_GREEN, work, change: () => showOrder(true) });
-      if (!played) work.then(() => showOrder(true));
-    });
 
     // Modal and sheet: the dialog fills the viewport, so a click that lands on it missed the panel.
     [['#modal-btn', '#modal-demo'], ['#sheet-btn', '#sheet']].forEach(([opener, id]) => {

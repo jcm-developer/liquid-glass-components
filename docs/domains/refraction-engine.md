@@ -68,6 +68,14 @@ two jelly springs with different X and Y so a release wobbles).
 Both stand down under reduced motion and with `<html data-glass-liquid="off">` (`liquidMotion`);
 the CSS transitions then do the work.
 
+**Tooltips.** `initTooltip` opens a `.glass-tooltip` under a pointer that rests
+(`TOOLTIP_DELAY`; at once within `TOOLTIP_WARM` of another tip closing), under
+`:focus-visible` focus, or a finger (held `TOOLTIP_TOUCH_HOLD` after it lifts). It toggles
+`is-open` and springs `--glass-tip` from 0 to 1 (`SPRING_TOOLTIP_OPEN` overshoots, closing
+does not) with `--glass-tip-o` held to 0..1; `is-closing` keeps the tip visible until the
+closing spring rests. One document listener closes every open tip on Escape, and the tip
+stays closed until the pointer or focus leaves. Without spring physics only `is-open` changes.
+
 **Reveal buttons.** `initReveal` opens a `.glass-btn--reveal` into its `__word` under the
 pointer, a press or keyboard focus. It measures the word (`--glass-word`) each time it opens and
 springs `--glass-reveal` from 0 to 1 (`SPRING_REVEAL_OPEN` overshoots a little, closing does
@@ -197,6 +205,7 @@ selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlas
 | `dock.js` | `.glass-dock` | core |
 | `nav-bar.js` | `.glass-nav-bar` | core |
 | `reveal.js` | `.glass-btn--reveal` | core |
+| `tooltip.js` | `.glass-tooltip` | core |
 | `button-group.js` | `.glass-btn-group` | core |
 | `popup.js` | Adds the liquid popup (`createPopup`, `createGoo`, `paintGoo`, `placePanel`, `dismissOutside`, `typeahead`...) to `_core` | core |
 | `select.js` | `.glass-select` | popup |

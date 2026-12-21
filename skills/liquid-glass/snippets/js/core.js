@@ -28,6 +28,7 @@
  *   .glass-btn, [data-glass-press]
  *       liquid press: swells, follows a drag like a rubber band, wobbles back like gel
  *   .glass-btn--reveal icon button that opens into its word on a spring; a finger keeps it a moment
+ *   .glass-tooltip     text tip that buds off its trigger as a droplet; Escape closes it
  *   .glass-btn-group   toolbar of flat actions in one body of glass: one tab stop, arrow keys,
  *       [data-reveal] icons open into their word (from Liquid Glass UI)
  *   .glass-select

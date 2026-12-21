@@ -277,6 +277,7 @@ The snippets show how each component is built. They are not finished screens to 
 | A dialog, or a panel from the bottom on mobile | `glass-modal`, `glass-modal--sheet` |
 | A menu of actions anchored to a button, or a `⋯` menu | `glass-menu`, or `glass-dropdown` for a text button |
 | A small panel with a message and a few actions, opened from a button | `glass-popover` |
+| A short label for an icon-only control, shown on hover and focus | `glass-tooltip`; text only, never actions or links (that is a popover) |
 | A text field with a label, a hint or an error | `glass-input` inside `glass-field` |
 | A choice from a list of options, like `<select>` | `glass-select` |
 | A search over several kinds of thing (apps, files, people) with results under the field | `glass-search` with `LiquidGlass.search()`; a plain field is `glass-input` |
@@ -321,6 +322,7 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `glass-dropdown.css` | Menu of actions that stretches out of its text button on a liquid neck |
 | `glass-menu.css` | Menu its button's glass grows into: icons, shortcuts, checkbox and radio rows |
 | `glass-popover.css` | Button that unfolds into a panel of text and actions |
+| `glass-tooltip.css` | Tooltip that buds off its trigger as a droplet on hover and focus |
 | `glass-input.css` | Input: text field and textarea with label, hint and error |
 | `glass-search.css` | Search field that looks in several layers, buds them off as droplets and grows into its results (`LiquidGlass.search()`) |
 | `glass-segmented.css` | Segmented control with sliding indicator |

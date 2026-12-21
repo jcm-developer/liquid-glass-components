@@ -57,8 +57,9 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
 4. **What's inside.** Bento of flat cards with small animated visuals.
 5. **Components.** Every component on its own mini wallpaper, in one section per catalogue
    section (Actions, Inputs, Navigation, Menus and overlays, Surfaces and effects), in
-   catalogue order, each with a heading and a count. A sticky row of section links sits above
-   them and marks the section in view. "Code" opens a drawer with the component's static and
+   catalogue order, each with a heading and a count. There is no in-page menu of the
+   sections: the headings are enough, and a second sticky bar under the nav crowded the page.
+   "Code" opens a drawer with the component's static and
    animated copies, each as HTML, CSS and JS, and "Copy all"
    ([components.md](../domains/components.md#usage-files-and-the-two-copies)).
    Grid rules:
@@ -71,7 +72,7 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
    - A component that opens downward uses `g-stage--drop`: its trigger sits near the top so the
      open panel stays inside the stage. The rest are centred.
    - One wallpaper per section (Actions sunset, Inputs ocean, Navigation aurora, Menus and
-     overlays mono, Surfaces and effects sunset; the Sweep keeps its night), and no watermark
+     overlays mono, Surfaces and effects sunset), and no watermark
      word behind the components.
    - A card's title and line are its catalogue `name` and `summary`, one line in one voice on
      what the motion or behaviour does; `check-docs.mjs` holds them equal.
@@ -101,9 +102,10 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
   its stage.
 - The Toast card's button sends the page's own toasts, the same toaster that confirms a copy;
   it stands at the bottom centre so it never covers the fixed header.
-- The Sweep card turns the whole page, not the card: that is the component. Its stage holds the
-  order it pays for (`showOrder`); any `view-transition-name` on the page is held off by the
-  engine for the length of the turn.
+- Sweep has no card for now: it is `hidden` in `catalog.json`
+  ([components.md](../domains/components.md#the-catalogue)). Its card and demo script are in
+  the git history of `site/index.html`.
+- The Tooltip card's tips are text only and name their buttons (`aria-labelledby`).
 
 ## Motion and performance
 

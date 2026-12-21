@@ -98,6 +98,7 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 | Menu | `glass-menu.css` | The button's glass grows into the menu: shortcuts, checkbox and radio rows |
 | Dropdown Menu | `glass-dropdown.css` | Menu that stretches out of its button on a liquid neck |
 | Popover | `glass-popover.css` | The button unfolds into a panel; its label returns letter by letter |
+| Tooltip | `glass-tooltip.css` | A text tip that buds off its trigger as a droplet, on hover and focus |
 | Sweep | `glass-sweep.css` | The page turns behind a wave of colour, from a button or an edge |
 | Sidebar | `glass-sidebar.css` | Navigation with a sliding current-page indicator |
 | Dock | `glass-dock.css` | Proximity magnification |
@@ -127,9 +128,9 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 `data-refract` opts an element into refraction. Glass needs something to look through: place
 it over photos, video, wallpapers or scrolling content.
 
-`liquid-glass.js` (about 220 KB unminified) holds every behaviour. To ship less, load
+`liquid-glass.js` (about 230 KB unminified) holds every behaviour. To ship less, load
 `js/core.js` (refraction, springs, press) and then only the modules you use, in this order:
-`indicator`, `toggle`, `slider`, `dock`, `nav-bar`, `reveal`, `button-group`, `popup`, `select`, `menu`,
+`indicator`, `toggle`, `slider`, `dock`, `nav-bar`, `reveal`, `tooltip`, `button-group`, `popup`, `select`, `menu`,
 `popover`, `sweep`, `toast`, `search`. The select, menus, popover and search also need
 `popup.js` before them.
 
@@ -149,6 +150,7 @@ Sizes at v2.1.0, unminified and gzipped:
 | `dock.js` | 2 KB | 0.9 KB | Dock |
 | `nav-bar.js` | 2 KB | 1.0 KB | Navigation Bar |
 | `reveal.js` | 4 KB | 1.4 KB | Reveal Button |
+| `tooltip.js` | 5 KB | 1.8 KB | Tooltip |
 | `button-group.js` | 4 KB | 1.7 KB | Button Group |
 | `popup.js` | 44 KB | 13.4 KB | Select, Menu, Dropdown Menu, Popover, Search |
 | `select.js` | 6 KB | 2.0 KB | Select |
@@ -157,7 +159,7 @@ Sizes at v2.1.0, unminified and gzipped:
 | `sweep.js` | 49 KB | 15.4 KB | Sweep |
 | `toast.js` | 28 KB | 8.2 KB | Toast |
 | `search.js` | 31 KB | 9.4 KB | Search |
-| `liquid-glass.js` | 225 KB | 63 KB | All of the above in one file |
+| `liquid-glass.js` | 230 KB | 64 KB | All of the above in one file |
 
 > [!TIP]
 > Glass belongs on the chrome layer only, and never on top of other glass. Controls inside a

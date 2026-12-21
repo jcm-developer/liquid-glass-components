@@ -1,0 +1,208 @@
+/**
+ * Tooltip that buds off its trigger as a droplet, on a neck that thins and snaps.
+ *
+ * Liquid Glass Components v2.1.0. Requires tokens.css. Optional: liquid-glass.js (js/tooltip.js).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <span class="glass-tooltip">
+ *     <button class="glass-btn glass-btn--icon" type="button" aria-labelledby="tip-share" data-refract>
+ *       <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+ *     </button>
+ *     <span class="glass-tooltip__tip" role="tooltip" id="tip-share">Share</span>
+ *   </span>
+ *
+ *   The tip names its trigger (aria-labelledby) or adds to its name (aria-describedby).
+ *   .glass-tooltip--bottom hangs it under the trigger.
+ *   Without the engine it opens on hover and keyboard focus with a CSS transition. With
+ *   liquid-glass.js it buds off on a spring, waits a moment under the pointer, opens at once
+ *   when another tip has just closed, stays a moment after a finger lifts and closes on Escape.
+ *   The tip does not flip at the edge of the viewport: pick the side that has room.
+ */
+
+/* ── Base ── */
+
+.glass-tooltip {
+  --glass-tooltip-gap: 10px;
+  /* How far the droplet travels from the trigger to its place */
+  --glass-tooltip-travel: calc(var(--glass-tooltip-gap) + 14px);
+  /* 1 when the tip stands above its trigger, -1 when it hangs below */
+  --glass-tooltip-dir: 1;
+  position: relative;
+  display: inline-flex;
+}
+
+.glass-tooltip__tip {
+  position: absolute;
+  bottom: calc(100% + var(--glass-tooltip-gap));
+  left: 50%;
+  z-index: 60;
+  isolation: isolate;
+  padding: 6px 12px;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: var(--glass-text-primary);
+  text-shadow: var(--glass-text-shadow);
+  font: var(--glass-font-weight-body) 0.8125rem/1.3 var(--glass-font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  translate: -50% calc(6px * var(--glass-tooltip-dir));
+  scale: 0.9;
+  transform-origin: 50% 100%;
+  /* Closing takes the exit timing; the open rule below carries the spring */
+  transition:
+    opacity var(--glass-duration-exit) var(--glass-easing-exit),
+    translate var(--glass-duration-exit) var(--glass-easing-exit),
+    scale var(--glass-duration-exit) var(--glass-easing-exit),
+    visibility 0s linear var(--glass-duration-exit);
+}
+
+/* Bridges the gap, so the pointer can cross from the trigger onto the tip without closing it */
+.glass-tooltip__tip::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: var(--glass-tooltip-gap);
+}
+
+/* The neck between droplet and trigger; only the engine draws it */
+.glass-tooltip__tip::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 50%;
+  z-index: -1;
+  width: 0;
+  height: 0;
+  border-radius: 0 0 3px 3px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.glass-tooltip.is-open > .glass-tooltip__tip,
+.glass-tooltip:not(.is-enhanced, .is-dismissed):has(:focus-visible) > .glass-tooltip__tip {
+  pointer-events: auto;
+  visibility: visible;
+  opacity: 1;
+  translate: -50% 0;
+  scale: 1;
+  transition:
+    opacity var(--glass-duration-fast) var(--glass-easing-smooth),
+    translate var(--glass-duration-spring) var(--glass-easing-spring),
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    visibility 0s;
+}
+
+@media (hover: hover) {
+  .glass-tooltip:not(.is-enhanced, .is-dismissed):hover > .glass-tooltip__tip {
+    pointer-events: auto;
+    visibility: visible;
+    opacity: 1;
+    translate: -50% 0;
+    scale: 1;
+    /* A pointer passing over does not open it; one that rests does */
+    transition:
+      opacity var(--glass-duration-fast) var(--glass-easing-smooth) 350ms,
+      translate var(--glass-duration-spring) var(--glass-easing-spring) 350ms,
+      scale var(--glass-duration-spring) var(--glass-easing-spring) 350ms,
+      visibility 0s 350ms;
+  }
+}
+
+/* Driven by liquid-glass.js: --glass-tip is a spring from 0 to 1 that may overshoot, and
+   --glass-tip-o the same held to 0..1. The droplet leaves the trigger, the neck thins as it
+   stretches and lets go before the droplet settles. */
+.glass-tooltip.is-liquid > .glass-tooltip__tip {
+  visibility: hidden;
+  opacity: min(1, var(--glass-tip-o, 0) * 3);
+  translate: -50% calc((1 - var(--glass-tip, 0)) * var(--glass-tooltip-travel) * var(--glass-tooltip-dir));
+  scale: calc(0.55 + 0.45 * var(--glass-tip, 0));
+  transition: none;
+}
+.glass-tooltip.is-liquid:is(.is-open, .is-closing) > .glass-tooltip__tip {
+  visibility: visible;
+}
+.glass-tooltip.is-liquid > .glass-tooltip__tip::after {
+  width: max(0px, 26px * (1 - var(--glass-tip-o, 0) * 1.15));
+  /* Gone once it has let go: a neck of no width would still leave a hairline */
+  opacity: clamp(0, (0.86 - var(--glass-tip-o, 0)) * 50, 1);
+  height: max(0px, var(--glass-tooltip-gap) + 3px - (1 - var(--glass-tip-o, 0)) * var(--glass-tooltip-travel));
+}
+
+/* ── Variants ── */
+
+.glass-tooltip--bottom {
+  --glass-tooltip-dir: -1;
+}
+.glass-tooltip--bottom > .glass-tooltip__tip {
+  top: calc(100% + var(--glass-tooltip-gap));
+  bottom: auto;
+  transform-origin: 50% 0;
+}
+.glass-tooltip--bottom > .glass-tooltip__tip::before {
+  top: auto;
+  bottom: 100%;
+}
+.glass-tooltip--bottom > .glass-tooltip__tip::after {
+  top: auto;
+  bottom: calc(100% - 1px);
+  border-radius: 3px 3px 0 0;
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-tooltip__tip,
+  .glass-tooltip__tip::after {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline-color: var(--glass-solid-border);
+    text-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass-tooltip__tip {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    outline: 2px solid currentColor;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  .glass-tooltip__tip::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-tooltip__tip {
+    translate: -50% 0;
+    scale: 1;
+    transition: none !important;
+  }
+  .glass-tooltip__tip::after { display: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-tooltip__tip {
+    background: Canvas;
+    color: CanvasText;
+    outline: 1px solid CanvasText;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  .glass-tooltip__tip::after { display: none; }
+}

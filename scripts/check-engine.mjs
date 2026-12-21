@@ -23,6 +23,7 @@ const MODULES = [
   'dock.js',
   'nav-bar.js',
   'reveal.js',
+  'tooltip.js',
   'button-group.js',
   'popup.js',
   'select.js',

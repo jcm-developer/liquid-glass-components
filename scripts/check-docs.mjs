@@ -221,8 +221,13 @@ if (catalog) {
       if (!usageFiles.includes(file)) errors.push(`catalog.json: ${c.id} lists usage/${file}, which does not exist`);
       usedUsage.add(file);
     }
-    if (!site.includes(`data-component="${c.id}"`)) errors.push(`site/index.html: no card with data-component="${c.id}"`);
     if (!readme.includes(`| ${c.name} | \``)) errors.push(`README.md: components table misses ${c.name}`);
+    // A hidden component keeps its files and its README row, but has no card and is not counted.
+    if (c.hidden) {
+      if (site.includes(`data-component="${c.id}"`)) errors.push(`site/index.html: ${c.id} is hidden in catalog.json but has a card`);
+      continue;
+    }
+    if (!site.includes(`data-component="${c.id}"`)) errors.push(`site/index.html: no card with data-component="${c.id}"`);
     if (!site.includes(`<h4>${c.name}</h4><p>${c.summary}</p>`)) errors.push(`site/index.html: the ${c.id} card's title and line must be its catalogue name and summary`);
   }
   for (const file of snippets.filter((f) => f.startsWith('glass-') && f.endsWith('.css'))) {
@@ -234,8 +239,8 @@ if (catalog) {
   for (const [, id] of site.matchAll(/data-component="([\w-]+)"/g)) {
     if (!ids.has(id)) errors.push(`site/index.html: card ${id} is not in catalog.json`);
   }
-  // Every stated count of components is the length of the catalogue.
-  const count = String(catalog.components.length);
+  // Every stated count of components is the number of components the catalogue shows.
+  const count = String(catalog.components.filter((c) => !c.hidden).length);
   const counts = [
     ['README.md badge', (readme.match(/badge\/components-(\d+)-/) || [])[1]],
     ['site/index.html hero', (site.match(/<strong>(\d+) accessible components/) || [])[1]],
@@ -264,10 +269,9 @@ if (catalog) {
     const end = starts.slice(i + 1).map((n) => n.at).find((n) => n > at) || site.indexOf('</section>\n      </div>', at);
     const block = site.slice(at, end);
     const found = [...block.matchAll(/data-component="([\w-]+)"/g)].map((m) => m[1]);
-    const want = catalog.components.filter((c) => c.section === s.id).map((c) => c.id);
+    const want = catalog.components.filter((c) => c.section === s.id && !c.hidden).map((c) => c.id);
     if (found.join() !== want.join()) errors.push(`site/index.html: section c-${s.id} shows ${found.join(', ')}; catalog.json says ${want.join(', ')}`);
     if (!block.includes(`<span class="g-count">${want.length}</span>`)) errors.push(`site/index.html: section c-${s.id} count is not ${want.length}`);
-    if (!site.includes(`<a href="#c-${s.id}">${s.name}<span>${want.length}</span></a>`)) errors.push(`site/index.html: section link to c-${s.id} missing or miscounted`);
   });
 }
 

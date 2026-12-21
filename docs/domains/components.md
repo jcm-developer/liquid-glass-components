@@ -27,6 +27,7 @@ All under `skills/liquid-glass/snippets/`.
 | `glass-dropdown.css` | Menu of actions that stretches out of its button (behaviour in the engine) |
 | `glass-menu.css` | Menu its button's glass grows into (behaviour in the engine) |
 | `glass-popover.css` | Button that unfolds into a panel of text and actions (behaviour in the engine) |
+| `glass-tooltip.css` | Tooltip: a text tip that buds off its trigger on hover and focus (spring in the engine) |
 | `glass-input.css` | Text field and textarea with label, hint and error |
 | `glass-search.css` | Search field, its droplets and results (behaviour in the engine) |
 | `glass-segmented.css` | Segmented control with sliding indicator |
@@ -55,6 +56,7 @@ Toolbar and Site Header share `glass-toolbar.css`. Each entry has:
 | `js` | The engine modules it needs after `js/core.js`, in load order (empty: the core only) |
 | `usage` | Its files in `usage/`: see below |
 | `static`, `animated` | Whether it has a version without the engine, and one with it |
+| `hidden` | Optional. `true` keeps the component out of the landing and out of every stated count; its files, its README row and its `SKILL.md` rows stay. Sweep is hidden for now |
 
 `check-docs.mjs` holds the catalogue, the snippet files, the engine modules, the `usage/` files,
 the landing cards, the README table and the component counts to each other.
@@ -135,6 +137,11 @@ Selection inside a glass surface uses `--glass-fill`; separators use `--glass-se
   item keeps a static `--glass-fill` background (`:not(.is-enhanced)` rules). Each snippet
   styles `.glass-indicator.is-lens`, the clear lens the engine shows while it is held or
   travelling.
+- **Budding tip.** A `.glass-tooltip` opens its `__tip` on hover and `:focus-visible` in CSS.
+  With the engine (`is-enhanced`) only `.is-open` opens it, so the engine owns the delay and
+  Escape; while it springs (`is-liquid`) the CSS reads `--glass-tip` and `--glass-tip-o` to
+  move the droplet and draw the neck (`__tip::after`). The tip holds text only, and its
+  `::before` bridges the gap so the pointer can reach it (WCAG 1.4.13).
 - **Liquid press.** The engine drives `scale` and `translate` inline while a `.glass-btn` is
   pressed and wobbling; the CSS `:active` scale is the fallback.
 - Springs use `--glass-easing-spring` over `--glass-duration-spring` (600ms); shorter
