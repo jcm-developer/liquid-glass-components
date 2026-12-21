@@ -68,6 +68,7 @@
   width: 100%;
   min-height: var(--glass-control-height);
   padding: 0 16px 0 var(--glass-control-padding);
+  box-sizing: border-box;
   border: 0;
   border-radius: var(--glass-control-radius);
   background: var(--glass-bg);

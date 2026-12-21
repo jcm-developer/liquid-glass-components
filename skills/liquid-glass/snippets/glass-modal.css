@@ -87,6 +87,8 @@
   max-height: none;
   margin: 0;
   padding: var(--glass-padding-lg);
+  /* The padding stays inside the viewport whether or not the page resets box-sizing */
+  box-sizing: border-box;
   border: 0;
   background: none;
   overflow: hidden;

@@ -278,6 +278,9 @@ What makes the components read as one set. A new component follows these before 
   control.
 - Selection lives in ARIA (`aria-selected`, `aria-checked`, `aria-current`).
 - Every component that uses derived tokens is listed in the `:where()` block of `tokens.css`.
+- A snippet never relies on the page's box-sizing reset. A part sized to its container
+  (`width: 100%`, `inset: 0`) that also has padding or a border sets `box-sizing: border-box`
+  itself; the landing resets it globally, so only a copy in a plain page shows the bug.
 
 ## Gotchas
 

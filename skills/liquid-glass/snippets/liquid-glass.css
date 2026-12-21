@@ -2571,6 +2571,8 @@ textarea.glass-input {
   max-height: none;
   margin: 0;
   padding: var(--glass-padding-lg);
+  /* The padding stays inside the viewport whether or not the page resets box-sizing */
+  box-sizing: border-box;
   border: 0;
   background: none;
   overflow: hidden;
@@ -4428,6 +4430,7 @@ textarea.glass-input {
   width: 100%;
   min-height: var(--glass-control-height);
   padding: 0 16px 0 var(--glass-control-padding);
+  box-sizing: border-box;
   border: 0;
   border-radius: var(--glass-control-radius);
   background: var(--glass-bg);
