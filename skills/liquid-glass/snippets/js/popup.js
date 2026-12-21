@@ -1002,6 +1002,8 @@
 
   /**
    * Places a panel on the side of its trigger with room for it, with the block's --up modifier.
+   * The room is what can show the panel: the viewport, narrowed by every ancestor that clips
+   * (a card or a scroller with overflow), since the panel is cut at their edges too.
    *
    * @param {HTMLElement} root - The component.
    * @param {HTMLElement} field - The box the trigger and the panel lie in.
@@ -1009,9 +1011,17 @@
    * @param {string} block - The component's BEM block.
    */
   function placePanel(root, field, panel, block) {
+    let top = 0;
+    let bottom = global.innerHeight;
+    for (let a = root.parentElement; a && a !== document.body; a = a.parentElement) {
+      if (getComputedStyle(a).overflowY === 'visible') continue;
+      const box = a.getBoundingClientRect();
+      top = Math.max(top, box.top);
+      bottom = Math.min(bottom, box.bottom);
+    }
     const r = field.getBoundingClientRect();
-    const below = global.innerHeight - r.bottom;
-    root.classList.toggle(block + '--up', below < panel.offsetHeight + 24 && r.top > below);
+    const below = bottom - r.bottom;
+    root.classList.toggle(block + '--up', below < panel.offsetHeight + 24 && r.top - top > below);
   }
 
   /**

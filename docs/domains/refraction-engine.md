@@ -195,7 +195,10 @@ the trigger fades its label (`--glass-label`) and the panel rides inside the sha
 `glass:select` ({ value, item, checked }); checkbox rows toggle and stay open, radio rows check
 themselves in their group. A popover closes on `[data-glass-close]`, Escape and outside presses;
 `data-from="top"` opens it downward from the trigger's top edge. While a popup closes it lets
-presses through (`is-leaving`), so the trigger reopens it mid-way.
+presses through (`is-leaving`), so the trigger reopens it mid-way. `placePanel` opens a select
+or menu list upward (`--up`) when it does not fit below; the room it measures is the viewport
+narrowed by every ancestor that clips (`overflow` other than `visible`), so a list inside a
+card that clips flips by the card's edges, not the window's.
 
 The `stretch` opening draws the trigger and the list as one body while they move:
 

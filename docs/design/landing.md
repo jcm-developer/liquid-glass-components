@@ -81,6 +81,10 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
      close it (the last one when two are left over; the first and last of the final four when
      one is). Any count works; `check-docs.mjs` fails on a span class, a dense flow, or a
      section whose cards or count differ from `catalog.json`.
+   - Nothing crosses a stage's edge, at rest or open, at any width: the stage clips, so a panel
+     that does not fit reads as cut. The stage's one grid column is `minmax(0, 1fr)`, so a
+     component's `max-width: 100%` holds. Check it at 1440, 1024, 820 and 390 after changing a
+     card.
    - A component that opens downward uses `g-stage--drop`: its trigger sits near the top so the
      open panel stays inside the stage. The rest are centred.
    - One wallpaper per section (Actions sunset, Inputs ocean, Navigation aurora, Surfaces and

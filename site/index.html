@@ -462,7 +462,8 @@
     .nb-grid i:nth-child(3n+2) { background: linear-gradient(200deg, var(--w3), var(--w1)); }
     .nb-grid i:nth-child(4n+3) { background: linear-gradient(30deg, var(--w4), var(--w2)); }
     .nb-grid i:nth-child(5n+1) { background: linear-gradient(90deg, var(--w2), var(--w3)); }
-    .g-stage { height: 260px; display: grid; place-items: center; }
+    /* One column no wider than the stage, so a component's max-width: 100% holds inside it. */
+    .g-stage { height: 260px; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
     .g-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 16px; }
     .g-meta h4 { font-size: 0.96rem; font-weight: 600; }
     .g-meta p { font-size: 0.8rem; color: var(--dim); }
@@ -502,8 +503,8 @@
     .li + .li { border-top: 1px solid var(--glass-separator); }
     .li .lab { display: flex; align-items: center; gap: 10px; }
     .g-stage .glass-slider-wrap { width: 270px; }
-    /* Components that open downward: the trigger sits higher so the open panel fits the stage. */
-    .g-stage--drop { place-items: start center; padding-top: 36px; }
+    /* Components that open downward: the trigger sits high so the open panel fits the stage. */
+    .g-stage--drop { place-items: start center; padding-top: 16px; }
     .g-stage--rise { place-items: end center; padding-bottom: 16px; }
     /* Contains the fixed site header demo: layout containment makes the stage its containing block. */
     .demo-fields { display: grid; gap: 12px; width: 280px; }
@@ -646,6 +647,8 @@
       .gallery > .g-card:last-child:nth-child(3n+4),
       .gallery > .g-card:nth-child(3n+1):nth-last-child(4) { grid-column: auto; }
       .gallery > .g-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      /* One stage cannot hold the bare surface and the panel side by side; the panel yields. */
+      [data-component="surface"] .np-card { display: none; }
     }
     @media (max-width: 760px) {
       .nav-links, .gh-stars, .nav-cta { display: none; }
@@ -676,8 +679,6 @@
       .gallery > .g-card:last-child:nth-child(odd) { grid-column: auto; }
       /* The agent tabs scroll sideways; the fade says there is more. */
       .term .filters { overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
-      /* One stage cannot hold the bare surface and the panel stacked; the panel yields. */
-      [data-component="surface"] .np-card { display: none; }
       .play-stage { min-height: 440px; }
       .cta { height: 460px; margin-top: 110px; border-radius: 24px; }
     }
@@ -1349,7 +1350,7 @@
               <div class="g-stage wall-mini glass-demo" data-wall="mono" data-glass-scheme="dark">
                 <div class="glass-context ctx-demo">
                   <div class="glass-context__target ctx-photo" tabindex="0" aria-haspopup="menu" aria-label="Photo. Right click, long press or Shift F10 for its actions"><span>Right click or hold</span></div>
-                  <div class="glass-context__menu is-open" role="menu" aria-label="Photo actions" style="--glass-context-x: 46%; --glass-context-y: 30%" data-refract>
+                  <div class="glass-context__menu is-open" role="menu" aria-label="Photo actions" style="--glass-context-x: min(46%, 100% - 232px); --glass-context-y: 30%" data-refract>
                     <div class="glass-context__item" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copy</div>
                     <div class="glass-context__item" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Share</div>
                     <div class="glass-context__separator" role="separator"></div>
