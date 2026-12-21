@@ -1,7 +1,7 @@
 /**
  * Liquid Glass design tokens.
  *
- * Liquid Glass Components v2.1.0. Load before any component snippet.
+ * Liquid Glass Components v3.0.0. Load before any component snippet.
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * The material has three layers:
@@ -177,14 +177,13 @@
    (e.g. style="--glass-tint: .2") changes that element only.
  */
 :where(
-  .glass-surface, .glass-btn, .glass-card, .glass-tabs, .glass-toolbar,
+  .glass-surface, .glass-btn, .glass-tabs, .glass-toolbar,
   .glass-segmented, .glass-input, .glass-search__field, .glass-search__goo, .glass-sidebar, .glass-dock,
   .glass-toast, .glass-modal__panel, .glass-slider-wrap,
   .glass-toggle, .glass-nav-bar__group, .glass-select__trigger,
-  .glass-select__list, .glass-select__goo, .glass-dropdown__trigger,
-  .glass-dropdown__list, .glass-dropdown__goo, .glass-menu__trigger,
+  .glass-select__list, .glass-select__goo, .glass-menu__trigger,
   .glass-menu__list, .glass-menu__goo, .glass-popover__trigger,
-  .glass-popover__panel, .glass-popover__goo, .glass-btn-group, .glass-toaster__button, .glass-tooltip__tip
+  .glass-popover__panel, .glass-popover__goo, .glass-toaster__button, .glass-tooltip__tip
 ) {
   --glass-bg: rgb(var(--glass-tint-rgb) / var(--glass-tint));
   --glass-bg-hover: rgb(var(--glass-tint-rgb) / calc(var(--glass-tint) + 0.06));

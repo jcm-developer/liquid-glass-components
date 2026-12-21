@@ -239,3 +239,27 @@ markup with a few lines of script rather than switching to native elements, so t
 share their HTML and CSS.
 Consequences: a new component needs its usage file; `check-docs.mjs` enforces it. The landing's
 demos stay as they are; the copies come from `usage/`.
+
+## D23. Variants are not catalogue entries; 3.0 removes the duplicates (2026-12-21)
+
+Context: several of the 25 entries overlapped. Button Group was a solid pill that did the
+job of Toolbar; Dropdown Menu was Menu with another opening; Site Header was the fixed Toolbar
+listed twice; Card was Surface with padding. A visitor could not tell them apart, and each
+duplicate carried its own CSS file, tokens entry and docs rows.
+
+Decision: one entry per thing a user picks, and a variant lives inside its entry.
+- `glass-btn-group` and `js/button-group.js` are removed; related actions use `glass-toolbar`.
+  This reverses the part of D21 that kept the group as a static grouping.
+- `glass-dropdown` becomes `glass-menu glass-menu--stretch`; `initMenu` picks the opening from
+  the class. This reverses the part of D15 that gave it its own block.
+- Site Header stays `glass-toolbar--fixed`, as a variant of Toolbar, not an entry of its own
+  (the issue proposed moving it under Navigation Bar; its markup is the toolbar's, so it stays).
+- `glass-card` becomes `glass-surface glass-surface--panel`, with `glass-surface__title`,
+  `glass-surface__body` and `glass-surface--elevated`.
+- Reveal Button keeps its entry: its motion is its own.
+- The old class names are removed without aliases, so the library is 3.0.0.
+- Sweep stays in `liquid-glass.js`, `hidden` in the catalogue.
+
+Consequences: 21 entries shown (22 with Sweep). Pages written for 2.x must rename the four
+class families above. Aliases were rejected: they would keep the duplicate CSS and have the
+engine answer to two names.

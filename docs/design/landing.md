@@ -105,6 +105,9 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
 - Sweep has no card for now: it is `hidden` in `catalog.json`
   ([components.md](../domains/components.md#the-catalogue)). Its card and demo script are in
   the git history of `site/index.html`.
+- A card shows its component's variants together: Menu holds the stretch menu and the icon
+  menu, Surface the bare shape and the panel (below 640px only the bare shape, which is all one
+  stage holds).
 - The Tooltip card's tips are text only and name their buttons (`aria-labelledby`).
 
 ## Motion and performance

@@ -3,7 +3,7 @@
  * lands a little past it and settles; the label goes and the rows come into focus under the
  * glass. Closing, it shrinks back into the button.
  *
- * Liquid Glass Components v2.1.0. Requires tokens.css, liquid-glass.js (behaviour and motion).
+ * Liquid Glass Components v3.0.0. Requires tokens.css, liquid-glass.js (behaviour and motion).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Motion ported from Liquid Glass UI (GlassMenu), MIT License, Copyright (c) 2026 Bilal
  * Abdullah Gürşen. https://github.com/bilalgursen/liquid-glass
@@ -37,6 +37,22 @@
  *   moves (a __goo element it adds draws it). Under reduced motion, or when a solid fallback
  *   applies, the menu simply fades in and out. Align it to the button's right edge with
  *   .glass-menu--end; it opens upwards (--up) when there is no room below.
+ *
+ *   <!-- Stretch: a text button whose list stretches out of it on a neck that thins and snaps -->
+ *   <div class="glass-menu glass-menu--stretch">
+ *     <button class="glass-menu__trigger" type="button" id="file-btn"
+ *             aria-haspopup="menu" aria-expanded="false" aria-controls="file-menu" data-refract>
+ *       Options
+ *       <svg class="glass-menu__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+ *     </button>
+ *     <div class="glass-menu__list" id="file-menu" role="menu" aria-labelledby="file-btn" data-refract data-refract-bezel="18">
+ *       <div class="glass-menu__item" role="menuitem" data-value="rename">Rename</div>
+ *     </div>
+ *   </div>
+ *
+ *   .glass-menu--stretch keeps the button's glass and centres the list under it; it does not
+ *   combine with --end. Its motion is ported from Liquid Glass UI (GlassDropdownMenu), same
+ *   licence and author as above.
  */
 
 /* ── Base ── */
@@ -100,7 +116,8 @@
   pointer-events: none;
 }
 
-.glass-menu__icon {
+.glass-menu__icon,
+.glass-menu__chevron {
   width: 18px;
   height: 18px;
   flex: none;
@@ -232,14 +249,14 @@
 /* ── The growing glass (liquid-glass.js) ── */
 
 /* While open the button's glass is the menu: the button steps aside, its label fading with the glass */
-.glass-menu.is-open .glass-menu__trigger {
+.glass-menu:not(.glass-menu--stretch).is-open .glass-menu__trigger {
   background: transparent;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   box-shadow: none;
   scale: 1;
 }
-.glass-menu.is-open .glass-menu__trigger > * {
+.glass-menu:not(.glass-menu--stretch).is-open .glass-menu__trigger > * {
   opacity: var(--glass-label, 0);
   filter: blur(var(--glass-label-blur, 0px));
 }
@@ -268,6 +285,74 @@
 
 /* On its way back in, presses go through to the trigger, which reopens it */
 .glass-menu.is-leaving .glass-menu__list { pointer-events: none; }
+
+/* ── Variants ── */
+
+/* Stretch: the list stretches out of a text button as one body of glass, on a neck */
+.glass-menu--stretch .glass-menu__trigger {
+  height: 40px;
+  padding: 0 18px 0 20px;
+  font: var(--glass-font-weight-heading) 0.875rem/1 var(--glass-font-sans);
+}
+.glass-menu__chevron {
+  width: 16px;
+  height: 16px;
+  opacity: 0.6;
+}
+
+/* Centred under its button, as wide as its longest row */
+.glass-menu--stretch .glass-menu__list {
+  top: calc(100% + 12px);
+  left: 50%;
+  min-width: 176px;
+  translate: -50% 0;
+  transform-origin: top center;
+}
+.glass-menu--stretch.glass-menu--up .glass-menu__list {
+  top: auto;
+  bottom: calc(100% + 12px);
+  transform-origin: bottom center;
+}
+
+/* Rows rise one after another: --glass-items is seconds since the list began to show (99 at rest) */
+.glass-menu--stretch .glass-menu__list > * {
+  --glass-in: clamp(0, calc((var(--glass-items, 99) - min(var(--glass-i, 0), 7) * 0.06) / 0.22), 1);
+  opacity: calc(var(--glass-base, 1) * var(--glass-in));
+  translate: 0 calc((1 - var(--glass-in)) * 6px);
+}
+.glass-menu--stretch .glass-menu__list > [aria-disabled="true"] { --glass-base: 0.4; }
+
+/* While one body, the trigger too hands its glass to __goo and keeps its content */
+.glass-menu--stretch.is-melting .glass-menu__trigger {
+  background: transparent;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none;
+}
+.glass-menu--stretch.is-melting .glass-menu__list { overflow: hidden; }
+
+.glass-menu--stretch .glass-menu__goo {
+  top: 0;
+  left: 0;
+  box-shadow: none;
+  /* liquid-glass.js writes the melted outline as mask-image every frame */
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Its rim and shadow follow the melted outline, so they are drawn in SVG, not box-shadow */
+.glass-menu__goo svg,
+.glass-menu__goo-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.glass-menu__goo-shadow { z-index: 0; display: none; }
+.glass-menu.is-melting .glass-menu__goo-shadow { display: block; }
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
@@ -313,5 +398,6 @@
   .glass-menu__item:focus,
   .glass-menu__item.is-active { background: Highlight; color: HighlightText; forced-color-adjust: none; }
   .glass-menu__separator { background: CanvasText; }
-  .glass-menu__goo { display: none !important; }
+  .glass-menu__goo,
+  .glass-menu__goo-shadow { display: none !important; }
 }

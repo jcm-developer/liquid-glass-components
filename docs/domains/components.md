@@ -13,19 +13,16 @@ All under `skills/liquid-glass/snippets/`.
 | File | Component |
 |---|---|
 | `tokens.css` | Design tokens, schemes, derived tokens, accessibility overrides |
-| `glass-surface.css` | Base material (`.glass-surface`), `.glass-sheen`, clear and prominent variants |
+| `glass-surface.css` | Base material (`.glass-surface`), `.glass-sheen`, clear, prominent and elevated variants, and the padded panel (`--panel`) |
 | `liquid-glass.js` | Refraction engine and behaviours ([refraction-engine.md](refraction-engine.md)) |
 | `js/` | The engine's modules; `liquid-glass.js` is them joined ([refraction-engine.md](refraction-engine.md#modules)) |
 | `usage/` | Paste-ready markup and scripts per component ([usage files](#usage-files-and-the-two-copies)) |
 | `catalog.json` | The catalogue: one entry per component (see below) |
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
-| `glass-button-group.css` | Button group: one body of glass for related actions (behaviour in the engine) |
-| `glass-card.css` | Floating panel |
 | `glass-dock.css` | Dock with proximity magnification |
 | `glass-nav-bar.css` | Screen navigation bar with glass groups, collapsing title and scroll edge |
 | `glass-modal.css` | Modal and bottom sheet on `<dialog>` |
-| `glass-dropdown.css` | Menu of actions that stretches out of its button (behaviour in the engine) |
-| `glass-menu.css` | Menu its button's glass grows into (behaviour in the engine) |
+| `glass-menu.css` | Menu its button's glass grows into, or stretches out of with `--stretch` (behaviour in the engine) |
 | `glass-popover.css` | Button that unfolds into a panel of text and actions (behaviour in the engine) |
 | `glass-tooltip.css` | Tooltip: a text tip that buds off its trigger on hover and focus (spring in the engine) |
 | `glass-input.css` | Text field and textarea with label, hint and error |
@@ -38,13 +35,14 @@ All under `skills/liquid-glass/snippets/`.
 | `glass-tab-bar.css` | Tab bar with sliding indicator |
 | `glass-toast.css` | Toasts: the toaster's stack, list header and motion (built by the engine) |
 | `glass-toggle.css` | Switch with lens thumb |
-| `glass-toolbar.css` | Tool pill and fixed website header |
+| `glass-toolbar.css` | Tool pill and its fixed variant, the website header |
 
 ## The catalogue
 
 `catalog.json` is the one list of components. A component is what a user picks, not a file:
-Button, Icon Button and Reveal Button share `glass-button.css`, Modal and Sheet share `glass-modal.css`,
-Toolbar and Site Header share `glass-toolbar.css`. Each entry has:
+Button, Icon Button and Reveal Button share `glass-button.css`, Modal and Sheet share `glass-modal.css`.
+A variant is not an entry: the stretch menu belongs to Menu, the fixed header to Toolbar, the
+panel to Surface ([../decisions.md](../decisions.md), D23). Each entry has:
 
 | Field | Meaning |
 |---|---|
@@ -180,7 +178,7 @@ Selection inside a glass surface uses `--glass-fill`; separators use `--glass-se
   `overflow-y` is `auto` or `scroll`, else the window, and looks for
   `.glass-nav-bar__large-title` inside it. A bar inside a custom scroller that is not its
   ancestor never updates. The scroll edge is a fade, not glass ([../decisions.md](../decisions.md), D11).
-- **Popups need room, not clipping.** The select, dropdown, menu and popover panels, and the
+- **Popups need room, not clipping.** The select, menu and popover panels, and the
   search's results, are
   absolute children of their root and grow past it; an `overflow: hidden` ancestor cuts them.
   Their root (the select's field) rises to `z-index: 50` while open, so give it a stacking context that can sit

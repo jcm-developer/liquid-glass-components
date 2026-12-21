@@ -1,8 +1,8 @@
 /**
- * Toolbar and Site Header (two catalogue entries, one file): a floating pill of tools, and a
- * fixed website header with brand and actions. Both hold flat buttons.
+ * Toolbar: a floating pill of tools, and its fixed variant, a website header with brand and
+ * actions. Both hold flat buttons.
  *
- * Liquid Glass Components v2.1.0. Requires tokens.css. Optional: liquid-glass.js (refraction).
+ * Liquid Glass Components v3.0.0. Requires tokens.css. Optional: liquid-glass.js (refraction).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:
@@ -14,7 +14,7 @@
  *     <button class="glass-toolbar__btn" type="button" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true">…</svg></button>
  *   </div>
  *
- *   <!-- Fixed navbar -->
+ *   <!-- Fixed: a website header -->
  *   <header class="glass-toolbar glass-toolbar--fixed" data-refract>
  *     <nav class="glass-toolbar__content" aria-label="Main">
  *       <a class="glass-toolbar__brand" href="/">Brand</a>

@@ -42,7 +42,7 @@ the landing and the README use it verbatim.
 /**
  * Switch whose thumb swells into a clear lens while pressed.
  *
- * Liquid Glass Components v2.1.0. Requires tokens.css. Optional: liquid-glass.js (toggles aria-checked).
+ * Liquid Glass Components v3.0.0. Requires tokens.css. Optional: liquid-glass.js (toggles aria-checked).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:

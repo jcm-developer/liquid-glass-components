@@ -5,7 +5,7 @@
  * modules in js/ add themselves to. liquid-glass.js is core.js followed by every module, so
  * one file still does everything; load the modules on their own to ship only what you use.
  *
- * Liquid Glass Components v2.1.0. Zero dependencies. MIT.
+ * Liquid Glass Components v3.0.0. Zero dependencies. MIT.
  * https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:
@@ -29,13 +29,11 @@
  *       liquid press: swells, follows a drag like a rubber band, wobbles back like gel
  *   .glass-btn--reveal icon button that opens into its word on a spring; a finger keeps it a moment
  *   .glass-tooltip     text tip that buds off its trigger as a droplet; Escape closes it
- *   .glass-btn-group   toolbar of flat actions in one body of glass: one tab stop, arrow keys,
- *       [data-reveal] icons open into their word (from Liquid Glass UI)
  *   .glass-select
  *       listbox whose list stretches out of its button as one body of liquid glass, on a
  *       neck that thins and snaps (ported from Liquid Glass UI, MIT); keyboard and typeahead
- *   .glass-dropdown    menu that stretches out of its button the same way
- *   .glass-menu        menu its button's glass grows into, thrown past its place and settled
+ *   .glass-menu        menu its button's glass grows into, thrown past its place and settled;
+ *       .glass-menu--stretch stretches out of its button like the select
  *   .glass-popover     button that unfolds into its panel; the label comes back letter by letter
  *       (menus: arrow keys, Home and End, typeahead, checkbox and radio rows)
  *   .glass-toggle      aria-checked switching
@@ -70,7 +68,7 @@
   if (typeof document === 'undefined') return;
 
   /** Library version, kept in step with the snippet headers. */
-  const VERSION = '2.1.0';
+  const VERSION = '3.0.0';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const html = document.documentElement;
   const mq = (query) => global.matchMedia(query);
@@ -843,7 +841,7 @@
  * Selection indicator: tabs, segmented controls and sidebars whose
  * selection slides, stretches and turns into a lens.
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1168,7 +1166,7 @@
 /**
  * Toggle: aria-checked switching for .glass-toggle.
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1201,7 +1199,7 @@
 /**
  * Slider: fill percentage and linked <output> for input.glass-slider.
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1240,7 +1238,7 @@
 /**
  * Dock: proximity magnification for .glass-dock.
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1290,7 +1288,7 @@
 /**
  * Navigation bar: scroll edge and collapsing title for .glass-nav-bar.
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1355,7 +1353,7 @@
  * Reveal button: an icon .glass-btn--reveal that opens into its word on a spring, and keeps it a
  * moment after a finger lifts.
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1447,7 +1445,7 @@
 /**
  * Tooltip: a .glass-tooltip whose tip buds off its trigger as a droplet on a spring.
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1577,106 +1575,10 @@
 })(typeof window !== 'undefined' ? window : this);
 
 /**
- * Button group: keys and words that open for .glass-btn-group.
- *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
- * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
- * module in order.
- */
-(function (global) {
-  'use strict';
-  const C = global.LiquidGlass && global.LiquidGlass._core;
-  if (!C) return;
-
-  /* ── Button group ── */
-
-  /** How long a word a finger brought stays after the finger has lifted (ms). */
-  const REVEAL_TOUCH_HOLD = 1200;
-
-  /**
-   * Turns a .glass-btn-group into a toolbar: one tab stop, the arrow keys (Home and End too)
-   * between its items, nested groups as groups of it, and [data-reveal] items that open into
-   * their word under the pointer or keyboard focus. Only the outermost group is the toolbar.
-   *
-   * @param {HTMLElement} el - The .glass-btn-group.
-   */
-  function initButtonGroup(el) {
-    if (el.__glassGroup || (el.parentElement && el.parentElement.closest('.glass-btn-group'))) return;
-    el.__glassGroup = true;
-    if (!el.hasAttribute('role')) el.setAttribute('role', 'toolbar');
-    el.querySelectorAll('.glass-btn-group').forEach((inner) => {
-      if (!inner.hasAttribute('role')) inner.setAttribute('role', 'group');
-    });
-    const vertical = el.classList.contains('glass-btn-group--vertical');
-    if (vertical) el.setAttribute('aria-orientation', 'vertical');
-    const items = () => Array.from(el.querySelectorAll('.glass-btn-group__item'));
-    const all = items();
-    all.forEach((item, i) => { item.tabIndex = i === 0 ? 0 : -1; });
-
-    el.addEventListener('focusin', (e) => {
-      const item = e.target.closest('.glass-btn-group__item');
-      if (!item) return;
-      items().forEach((other) => { other.tabIndex = other === item ? 0 : -1; });
-    });
-    el.addEventListener('keydown', (e) => {
-      const list = items();
-      const at = list.indexOf(document.activeElement);
-      if (at < 0) return;
-      const back = vertical ? 'ArrowUp' : 'ArrowLeft';
-      const next = vertical ? 'ArrowDown' : 'ArrowRight';
-      const rtl = !vertical && getComputedStyle(el).direction === 'rtl';
-      let to = -1;
-      if (e.key === (rtl ? back : next)) to = (at + 1) % list.length;
-      else if (e.key === (rtl ? next : back)) to = (at - 1 + list.length) % list.length;
-      else if (e.key === 'Home') to = 0;
-      else if (e.key === 'End') to = list.length - 1;
-      if (to < 0) return;
-      e.preventDefault();
-      list[to].focus();
-    });
-
-    all.filter((item) => item.hasAttribute('data-reveal')).forEach((item) => {
-      const text = item.getAttribute('data-reveal');
-      if (!item.hasAttribute('aria-label')) item.setAttribute('aria-label', text);
-      let word = item.querySelector('.glass-btn-group__word');
-      if (!word) {
-        word = document.createElement('span');
-        word.className = 'glass-btn-group__word';
-        word.setAttribute('aria-hidden', 'true');
-        const inner = document.createElement('span');
-        inner.textContent = text;
-        word.append(inner);
-        item.append(word);
-      }
-      // The word's own width, so it opens at an even pace (the style's width: a pressed body is scaled).
-      const measure = () => {
-        const w = word.firstElementChild ? word.firstElementChild.offsetWidth : 0;
-        if (w > 0) word.style.setProperty('--glass-word', w + 'px');
-      };
-      measure();
-      if (global.ResizeObserver && word.firstElementChild) new ResizeObserver(measure).observe(word.firstElementChild);
-      let timer = 0;
-      const turn = (on, after) => {
-        global.clearTimeout(timer);
-        const go = () => item.style.setProperty('--glass-shown', on ? '1' : '0');
-        if (after) timer = global.setTimeout(go, after);
-        else go();
-      };
-      item.addEventListener('pointerenter', () => turn(true, 0));
-      item.addEventListener('pointerleave', (e) => turn(false, e.pointerType === 'touch' ? REVEAL_TOUCH_HOLD : 0));
-      item.addEventListener('focus', () => { if (item.matches(':focus-visible')) turn(true, 0); });
-      item.addEventListener('blur', () => turn(false, 0));
-    });
-  }
-
-  C.register('.glass-btn-group', initButtonGroup);
-})(typeof window !== 'undefined' ? window : this);
-
-/**
  * Liquid popups: the melting, growing and morphing openings shared by the
  * select, the menus, the popover and the search.
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1882,7 +1784,7 @@
   // Ported from Liquid Glass UI's GlassPopup (glass-popup.tsx) and its tuning (engine.ts: MORPH,
   // MENU). MIT License, Copyright (c) 2026 Bilal Abdullah Gürşen.
   // https://github.com/bilalgursen/liquid-glass
-  // Three ways out of a control: 'stretch' (Select, Dropdown Menu: the list swells out on a neck),
+  // Three ways out of a control: 'stretch' (Select, the stretch Menu: the list swells out on a neck),
   // 'morph' (Popover: the control becomes the surface) and 'grow' (Menu: the control's outline
   // grows into the menu). The original draws them in WebGL; here a glass element takes the shape.
 
@@ -2726,7 +2628,7 @@
 /**
  * Select: a listbox whose list stretches out of its button.
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, popup.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -2875,9 +2777,9 @@
 })(typeof window !== 'undefined' ? window : this);
 
 /**
- * Menus: the dropdown that stretches out and the menu that grows.
+ * Menus: the menu its button grows into, and the one that stretches out of it.
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, popup.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -2893,16 +2795,16 @@
   const MENU_ITEMS = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
 
   /**
-   * Turns a .glass-dropdown (the list stretches out of its button on a neck) or a .glass-menu
-   * (the button's glass grows into the menu) into a menu button: keyboard, typeahead,
-   * checkbox and radio rows, and 'glass:select' when a row is chosen.
+   * Turns a .glass-menu into a menu button: keyboard, typeahead, checkbox and radio rows, and
+   * 'glass:select' when a row is chosen. The button's glass grows into the menu, or, with
+   * .glass-menu--stretch, the list stretches out of the button on a neck.
    *
-   * @param {HTMLElement} el - The .glass-dropdown or .glass-menu.
-   * @param {string} block - 'glass-dropdown' or 'glass-menu'.
-   * @param {string} opening - 'stretch' or 'grow'.
+   * @param {HTMLElement} el - The .glass-menu.
    */
-  function initMenu(el, block, opening) {
+  function initMenu(el) {
     if (el.__glassPopup) return;
+    const block = 'glass-menu';
+    const opening = el.classList.contains('glass-menu--stretch') ? 'stretch' : 'grow';
     const trigger = el.querySelector('.' + block + '__trigger');
     const list = el.querySelector('.' + block + '__list');
     if (!trigger || !list) return;
@@ -3023,14 +2925,13 @@
     dismissOutside(el, popup, () => closeMenu(false));
   }
 
-  C.register('.glass-dropdown', (el) => initMenu(el, 'glass-dropdown', 'stretch'));
-  C.register('.glass-menu', (el) => initMenu(el, 'glass-menu', 'grow'));
+  C.register('.glass-menu', initMenu);
 })(typeof window !== 'undefined' ? window : this);
 
 /**
  * Popover: a button that unfolds into its panel.
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, popup.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -3122,7 +3023,7 @@
 /**
  * Sweep: a page that turns behind a wave of colour.
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -4310,7 +4211,7 @@
 /**
  * Toasts: the toaster behind LiquidGlass.toast().
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -4933,7 +4834,7 @@
  * Search: a field that looks in layers, buds them off as droplets
  * and grows into its results.
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, popup.js, or use liquid-glass.js, which holds every
  * module in order.
  */

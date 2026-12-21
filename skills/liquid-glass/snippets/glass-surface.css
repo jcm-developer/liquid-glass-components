@@ -1,7 +1,7 @@
 /**
  * Base Liquid Glass material: tint, frost, specular rims and an optional pointer sheen.
  *
- * Liquid Glass Components v2.1.0. Requires tokens.css.
+ * Liquid Glass Components v3.0.0. Requires tokens.css.
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:
@@ -15,6 +15,15 @@
  *   <!-- Variants -->
  *   <div class="glass-surface glass-surface--clear">…</div>
  *   <div class="glass-surface glass-surface--prominent">…</div>
+ *
+ *   <!-- Panel: a padded floating panel for players, widgets and inspectors -->
+ *   <div class="glass-surface glass-surface--panel glass-sheen" role="region" aria-label="Now playing" data-refract data-refract-bezel="22">
+ *     <h3 class="glass-surface__title">Now Playing</h3>
+ *     <p class="glass-surface__body">Floating panels belong to the chrome layer.</p>
+ *   </div>
+ *
+ *   .glass-surface--elevated lifts a surface with a deeper shadow.
+ *   Use panels above content. Do NOT use them for content lists or feeds.
  */
 
 /* ── Base ── */
@@ -46,6 +55,31 @@
   --glass-tint-rgb: var(--glass-accent-rgb);
   --glass-tint: var(--glass-tint-prominent);
   --glass-text-primary: #ffffff;
+  --glass-text-secondary: rgb(255 255 255 / 0.85);
+}
+
+/* Panel: padding and a larger radius, with a title and a body. */
+.glass-surface--panel {
+  padding: 18px 20px;
+  border-radius: var(--glass-radius-xl);
+}
+
+.glass-surface__title {
+  margin: 0 0 6px;
+  font-size: 1.0625rem;
+  font-weight: var(--glass-font-weight-heading);
+  letter-spacing: -0.01em;
+}
+
+.glass-surface__body {
+  margin: 0;
+  color: var(--glass-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.glass-surface--elevated {
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow-elevated);
 }
 
 /* Pointer-reactive specular sheen. liquid-glass.js feeds --glass-mx / --glass-my. */

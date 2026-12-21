@@ -10,8 +10,8 @@
 
 [![Live demo](https://img.shields.io/badge/live_demo-open-7c5cff?style=flat-square)](https://jcm-developer.github.io/liquid-glass-components/)
 [![MIT License](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.1.0-4f7cff?style=flat-square)](docs/operations.md#versioning)
-[![Components](https://img.shields.io/badge/components-25-19c6e6?style=flat-square)](#components)
+[![Version](https://img.shields.io/badge/version-3.0.0-4f7cff?style=flat-square)](docs/operations.md#versioning)
+[![Components](https://img.shields.io/badge/components-21-19c6e6?style=flat-square)](#components)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-ff6fae?style=flat-square)](#quick-start)
 [![CI](https://img.shields.io/github/actions/workflow/status/jcm-developer/liquid-glass-components/ci.yml?branch=main&label=docs%20check&style=flat-square)](.github/workflows/ci.yml)
 
@@ -80,11 +80,8 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 | Button | `glass-button.css` | Regular, prominent, small and plain variants |
 | Icon Button | `glass-button.css` | Round icon action with a 44px touch target |
 | Reveal Button | `glass-button.css` | An icon that opens into its word under the pointer, a press or focus |
-| Button Group | `glass-button-group.css` | Related actions as flat items in one body of glass |
-| Card | `glass-card.css` | Floating panel for players, widgets and inspectors |
 | Tab Bar | `glass-tab-bar.css` | Icon and label tabs with a sliding indicator |
 | Toolbar | `glass-toolbar.css` | Floating pill of tools |
-| Site Header | `glass-toolbar.css` | Fixed website header with brand and actions |
 | Segmented Control | `glass-segmented.css` | Selection that slides and stretches |
 | Select | `glass-select.css` | List that stretches out of its button on a liquid neck |
 | Toggle | `glass-toggle.css` | Thumb that becomes a lens while pressed |
@@ -96,7 +93,6 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 | Sheet | `glass-modal.css` | Panel that rises from the bottom edge (`glass-modal--sheet`) |
 | Toast | `glass-toast.css` | Arrives on a spring, piles up, opens into a list; swipe to dismiss |
 | Menu | `glass-menu.css` | The button's glass grows into the menu: shortcuts, checkbox and radio rows |
-| Dropdown Menu | `glass-dropdown.css` | Menu that stretches out of its button on a liquid neck |
 | Popover | `glass-popover.css` | The button unfolds into a panel; its label returns letter by letter |
 | Tooltip | `glass-tooltip.css` | A text tip that buds off its trigger as a droplet, on hover and focus |
 | Sweep | `glass-sweep.css` | The page turns behind a wave of colour, from a button or an edge |
@@ -128,9 +124,9 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 `data-refract` opts an element into refraction. Glass needs something to look through: place
 it over photos, video, wallpapers or scrolling content.
 
-`liquid-glass.js` (about 230 KB unminified) holds every behaviour. To ship less, load
+`liquid-glass.js` (about 225 KB unminified) holds every behaviour. To ship less, load
 `js/core.js` (refraction, springs, press) and then only the modules you use, in this order:
-`indicator`, `toggle`, `slider`, `dock`, `nav-bar`, `reveal`, `tooltip`, `button-group`, `popup`, `select`, `menu`,
+`indicator`, `toggle`, `slider`, `dock`, `nav-bar`, `reveal`, `tooltip`, `popup`, `select`, `menu`,
 `popover`, `sweep`, `toast`, `search`. The select, menus, popover and search also need
 `popup.js` before them.
 
@@ -139,7 +135,7 @@ it over photos, video, wallpapers or scrolling content.
 <script src="js/indicator.js" defer></script>
 ```
 
-Sizes at v2.1.0, unminified and gzipped:
+Sizes at v3.0.0, unminified and gzipped:
 
 | Module | Size | Gzip | Needed by |
 |---|---|---|---|
@@ -151,15 +147,14 @@ Sizes at v2.1.0, unminified and gzipped:
 | `nav-bar.js` | 2 KB | 1.0 KB | Navigation Bar |
 | `reveal.js` | 4 KB | 1.4 KB | Reveal Button |
 | `tooltip.js` | 5 KB | 1.8 KB | Tooltip |
-| `button-group.js` | 4 KB | 1.7 KB | Button Group |
-| `popup.js` | 44 KB | 13.4 KB | Select, Menu, Dropdown Menu, Popover, Search |
+| `popup.js` | 44 KB | 13.4 KB | Select, Menu, Popover, Search |
 | `select.js` | 6 KB | 2.0 KB | Select |
-| `menu.js` | 6 KB | 2.0 KB | Menu, Dropdown Menu |
+| `menu.js` | 6 KB | 2.0 KB | Menu |
 | `popover.js` | 3 KB | 1.3 KB | Popover |
 | `sweep.js` | 49 KB | 15.4 KB | Sweep |
 | `toast.js` | 28 KB | 8.2 KB | Toast |
 | `search.js` | 31 KB | 9.4 KB | Search |
-| `liquid-glass.js` | 230 KB | 64 KB | All of the above in one file |
+| `liquid-glass.js` | 226 KB | 63 KB | All of the above in one file |
 
 > [!TIP]
 > Glass belongs on the chrome layer only, and never on top of other glass. Controls inside a

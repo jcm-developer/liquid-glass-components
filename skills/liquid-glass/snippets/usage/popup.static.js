@@ -1,7 +1,7 @@
 // Static menus and popover: the button opens and closes its panel (is-open); a menu row or a
 // [data-glass-close] button closes it, so do Escape and a press outside. Menu rows take the
 // arrow keys. The animated copy grows, stretches or unfolds the glass instead.
-document.querySelectorAll('.glass-menu, .glass-dropdown, .glass-popover').forEach((root) => {
+document.querySelectorAll('.glass-menu, .glass-popover').forEach((root) => {
   const trigger = root.querySelector('[aria-expanded]');
   const panel = document.getElementById(trigger.getAttribute('aria-controls'));
   const items = [...panel.querySelectorAll('[role^="menuitem"]')];

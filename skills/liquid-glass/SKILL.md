@@ -11,7 +11,7 @@ description: >-
   motion and forced colors fallbacks.
 license: MIT
 metadata:
-  version: "2.1.0"
+  version: "3.0.0"
   author: "jcm-developer"
   repo: "https://github.com/jcm-developer/liquid-glass-components"
 ---
@@ -271,11 +271,11 @@ The snippets show how each component is built. They are not finished screens to 
 | Side navigation with many sections | `glass-sidebar` |
 | A floating group of tools or formatting actions | `glass-toolbar` |
 | One icon action whose word appears on hover or focus (Back, Share) | `glass-btn--reveal` |
-| Related actions in one body of glass, or several bodies side by side (Archive and Report, More) | `glass-btn-group` |
+| Related tools or actions in one pill (formatting, Archive and Report) | `glass-toolbar` |
 | A launcher of apps or shortcuts | `glass-dock` |
 | A choice between two to five views in place | `glass-segmented` |
 | A dialog, or a panel from the bottom on mobile | `glass-modal`, `glass-modal--sheet` |
-| A menu of actions anchored to a button, or a `⋯` menu | `glass-menu`, or `glass-dropdown` for a text button |
+| A menu of actions anchored to a button, or a `⋯` menu | `glass-menu`, with `glass-menu--stretch` for a text button |
 | A small panel with a message and a few actions, opened from a button | `glass-popover` |
 | A short label for an icon-only control, shown on hover and focus | `glass-tooltip`; text only, never actions or links (that is a popover) |
 | A text field with a label, a hint or an error | `glass-input` inside `glass-field` |
@@ -314,12 +314,9 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `usage/` | A working example per component: `<id>.html`, and `.static.js` or `.animated.js` scripts where needed |
 | `catalog.json` | Every component: its section, CSS files, engine behaviour and whether it has static and animated versions |
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
-| `glass-button-group.css` | Button group: related actions as flat items in one body of glass |
-| `glass-card.css` | Floating panel |
 | `glass-dock.css` | Dock with proximity magnification |
 | `glass-nav-bar.css` | App screen bar (iOS style): back and action groups, collapsing large title, scroll edge. Not a website header |
 | `glass-modal.css` | Modal and bottom sheet on `<dialog>` |
-| `glass-dropdown.css` | Menu of actions that stretches out of its text button on a liquid neck |
 | `glass-menu.css` | Menu its button's glass grows into: icons, shortcuts, checkbox and radio rows |
 | `glass-popover.css` | Button that unfolds into a panel of text and actions |
 | `glass-tooltip.css` | Tooltip that buds off its trigger as a droplet on hover and focus |

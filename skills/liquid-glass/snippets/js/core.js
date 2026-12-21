@@ -5,7 +5,7 @@
  * modules in js/ add themselves to. liquid-glass.js is core.js followed by every module, so
  * one file still does everything; load the modules on their own to ship only what you use.
  *
- * Liquid Glass Components v2.1.0. Zero dependencies. MIT.
+ * Liquid Glass Components v3.0.0. Zero dependencies. MIT.
  * https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:
@@ -29,13 +29,11 @@
  *       liquid press: swells, follows a drag like a rubber band, wobbles back like gel
  *   .glass-btn--reveal icon button that opens into its word on a spring; a finger keeps it a moment
  *   .glass-tooltip     text tip that buds off its trigger as a droplet; Escape closes it
- *   .glass-btn-group   toolbar of flat actions in one body of glass: one tab stop, arrow keys,
- *       [data-reveal] icons open into their word (from Liquid Glass UI)
  *   .glass-select
  *       listbox whose list stretches out of its button as one body of liquid glass, on a
  *       neck that thins and snaps (ported from Liquid Glass UI, MIT); keyboard and typeahead
- *   .glass-dropdown    menu that stretches out of its button the same way
- *   .glass-menu        menu its button's glass grows into, thrown past its place and settled
+ *   .glass-menu        menu its button's glass grows into, thrown past its place and settled;
+ *       .glass-menu--stretch stretches out of its button like the select
  *   .glass-popover     button that unfolds into its panel; the label comes back letter by letter
  *       (menus: arrow keys, Home and End, typeahead, checkbox and radio rows)
  *   .glass-toggle      aria-checked switching
@@ -70,7 +68,7 @@
   if (typeof document === 'undefined') return;
 
   /** Library version, kept in step with the snippet headers. */
-  const VERSION = '2.1.0';
+  const VERSION = '3.0.0';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const html = document.documentElement;
   const mq = (query) => global.matchMedia(query);

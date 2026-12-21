@@ -1,7 +1,7 @@
 /**
- * Menus: the dropdown that stretches out and the menu that grows.
+ * Menus: the menu its button grows into, and the one that stretches out of it.
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, popup.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -17,16 +17,16 @@
   const MENU_ITEMS = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
 
   /**
-   * Turns a .glass-dropdown (the list stretches out of its button on a neck) or a .glass-menu
-   * (the button's glass grows into the menu) into a menu button: keyboard, typeahead,
-   * checkbox and radio rows, and 'glass:select' when a row is chosen.
+   * Turns a .glass-menu into a menu button: keyboard, typeahead, checkbox and radio rows, and
+   * 'glass:select' when a row is chosen. The button's glass grows into the menu, or, with
+   * .glass-menu--stretch, the list stretches out of the button on a neck.
    *
-   * @param {HTMLElement} el - The .glass-dropdown or .glass-menu.
-   * @param {string} block - 'glass-dropdown' or 'glass-menu'.
-   * @param {string} opening - 'stretch' or 'grow'.
+   * @param {HTMLElement} el - The .glass-menu.
    */
-  function initMenu(el, block, opening) {
+  function initMenu(el) {
     if (el.__glassPopup) return;
+    const block = 'glass-menu';
+    const opening = el.classList.contains('glass-menu--stretch') ? 'stretch' : 'grow';
     const trigger = el.querySelector('.' + block + '__trigger');
     const list = el.querySelector('.' + block + '__list');
     if (!trigger || !list) return;
@@ -147,6 +147,5 @@
     dismissOutside(el, popup, () => closeMenu(false));
   }
 
-  C.register('.glass-dropdown', (el) => initMenu(el, 'glass-dropdown', 'stretch'));
-  C.register('.glass-menu', (el) => initMenu(el, 'glass-menu', 'grow'));
+  C.register('.glass-menu', initMenu);
 })(typeof window !== 'undefined' ? window : this);

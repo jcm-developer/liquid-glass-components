@@ -2,7 +2,7 @@
  * Liquid popups: the melting, growing and morphing openings shared by the
  * select, the menus, the popover and the search.
  *
- * Liquid Glass Components v2.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -208,7 +208,7 @@
   // Ported from Liquid Glass UI's GlassPopup (glass-popup.tsx) and its tuning (engine.ts: MORPH,
   // MENU). MIT License, Copyright (c) 2026 Bilal Abdullah Gürşen.
   // https://github.com/bilalgursen/liquid-glass
-  // Three ways out of a control: 'stretch' (Select, Dropdown Menu: the list swells out on a neck),
+  // Three ways out of a control: 'stretch' (Select, the stretch Menu: the list swells out on a neck),
   // 'morph' (Popover: the control becomes the surface) and 'grow' (Menu: the control's outline
   // grows into the menu). The original draws them in WebGL; here a glass element takes the shape.
 

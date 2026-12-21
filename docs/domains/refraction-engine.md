@@ -83,19 +83,12 @@ not), with `--glass-reveal-o` held to 0..1 for the gap and opacity; `is-liquid` 
 widths to those values. A touch keeps the word for `REVEAL_TOUCH_HOLD` after the finger lifts.
 Without spring physics it only toggles `is-revealed` and the CSS transition shows the word.
 
-**Button groups.** The body of a button group (port of Liquid Glass UI's GlassButtonGroup)
-stays still: it does not swell under the pointer or a press (D21). `initButtonGroup` runs on the
-outermost group only: it becomes the toolbar with one tab stop (roving `tabindex`, arrows, Home
-and End, RTL aware) and inner groups become `role="group"`. A `[data-reveal]` item gets a
-`__word` span and an `aria-label`; its measured width (`--glass-word`) and `--glass-shown` open it
-under the pointer, under keyboard focus, and for `REVEAL_TOUCH_HOLD` after a touch.
-
 **Popups.** `createPopup` is a port of Liquid Glass UI's GlassPopup (MIT, credited in the
-code) and drives the select, dropdown, menu and popover. Each picks one of its three openings:
+code) and drives the select, menu and popover. Each picks one of its three openings:
 
 | Opening | Used by | Motion |
 |---|---|---|
-| `stretch` | `initSelect`, `initMenu` for `.glass-dropdown` | The list stretches out of the trigger on a neck, steps below |
+| `stretch` | `initSelect`, `initMenu` for `.glass-menu--stretch` | The list stretches out of the trigger on a neck, steps below |
 | `grow` | `initMenu` for `.glass-menu` | The trigger's glass grows into the menu, each axis on its own spring (`GROW`) |
 | `morph` | `initPopover` | The trigger's glass is thrown past the panel and settles; the label comes back letter by letter (`MORPH`, `spellOut`) |
 
@@ -206,10 +199,9 @@ selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlas
 | `nav-bar.js` | `.glass-nav-bar` | core |
 | `reveal.js` | `.glass-btn--reveal` | core |
 | `tooltip.js` | `.glass-tooltip` | core |
-| `button-group.js` | `.glass-btn-group` | core |
 | `popup.js` | Adds the liquid popup (`createPopup`, `createGoo`, `paintGoo`, `placePanel`, `dismissOutside`, `typeahead`...) to `_core` | core |
 | `select.js` | `.glass-select` | popup |
-| `menu.js` | `.glass-dropdown`, `.glass-menu` | popup |
+| `menu.js` | `.glass-menu` | popup |
 | `popover.js` | `.glass-popover` | popup |
 | `sweep.js` | `sweep()` | core |
 | `toast.js` | `toast()`, `toaster()` | core |
