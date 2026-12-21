@@ -11,6 +11,7 @@
     { "id": "button", "name": "Button", "section": "actions", "summary": "Swells on press and wobbles back like gel", "css": ["glass-button.css"], "js": [], "usage": ["button.html"], "static": true, "animated": true },
     { "id": "icon-button", "name": "Icon Button", "section": "actions", "summary": "A round 44px action with the same liquid press", "css": ["glass-button.css"], "js": [], "usage": ["icon-button.html"], "static": true, "animated": true },
     { "id": "reveal-button", "name": "Reveal Button", "section": "actions", "summary": "An icon that opens into its word", "css": ["glass-button.css"], "js": ["reveal.js"], "usage": ["reveal-button.html"], "static": true, "animated": true },
+    { "id": "fab", "name": "Floating Action Button", "section": "actions", "summary": "Its actions bud off upward as a chain of droplets", "css": ["glass-fab.css"], "js": ["fab.js"], "usage": ["fab.html", "fab.static.js"], "static": true, "animated": true },
 
     { "id": "input", "name": "Input", "section": "inputs", "summary": "Focus brightens the glass; errors show inside it", "css": ["glass-input.css"], "js": [], "usage": ["input.html"], "static": true, "animated": true },
     { "id": "search", "name": "Search", "section": "inputs", "summary": "Looks in layers that bud off as droplets", "css": ["glass-search.css"], "js": ["popup.js", "search.js"], "usage": ["search.html", "search.animated.js"], "static": true, "animated": true },
@@ -23,7 +24,7 @@
     { "id": "toolbar", "name": "Toolbar", "section": "navigation", "summary": "A floating pill of tools, or a fixed site header", "css": ["glass-toolbar.css"], "js": [], "usage": ["toolbar.html"], "static": true, "animated": true },
     { "id": "sidebar", "name": "Sidebar", "section": "navigation", "summary": "The current page indicator slides", "css": ["glass-sidebar.css"], "js": ["indicator.js"], "usage": ["sidebar.html"], "static": true, "animated": true },
     { "id": "nav-bar", "name": "Navigation Bar", "section": "navigation", "summary": "The large title collapses into the bar", "css": ["glass-nav-bar.css"], "js": ["nav-bar.js"], "usage": ["nav-bar.html"], "static": true, "animated": true },
-    { "id": "dock", "name": "Dock", "section": "navigation", "summary": "Icons swell as the pointer nears", "css": ["glass-dock.css"], "js": ["dock.js"], "usage": ["dock.html"], "static": true, "animated": true },
+    { "id": "dock", "name": "Dock", "section": "navigation", "summary": "Icons swell as the pointer nears", "css": ["glass-dock.css"], "js": ["dock.js"], "usage": ["dock.html"], "static": true, "animated": true, "hidden": true },
 
     { "id": "menu", "name": "Menu", "section": "overlays", "summary": "The button's glass grows into the menu, or stretches out", "css": ["glass-menu.css"], "js": ["popup.js", "menu.js"], "usage": ["menu.html", "popup.static.js"], "static": true, "animated": true },
     { "id": "popover", "name": "Popover", "section": "overlays", "summary": "The button unfolds into its panel", "css": ["glass-popover.css"], "js": ["popup.js", "popover.js"], "usage": ["popover.html", "popup.static.js"], "static": true, "animated": true },

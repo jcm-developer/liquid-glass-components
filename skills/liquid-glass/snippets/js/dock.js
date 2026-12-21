@@ -22,13 +22,23 @@
     if (el.__glassDock) return;
     el.__glassDock = true;
     const items = [...el.querySelectorAll('.glass-dock__item')];
+    /** Each item's centre at rest, from the dock's centre: magnified items move, these do not. */
+    let rest = null;
     el.addEventListener('pointermove', (e) => {
       if (reducedMotion.matches || e.pointerType === 'touch') return;
+      const dock = el.getBoundingClientRect();
+      const middle = dock.left + dock.width / 2;
+      if (!rest) {
+        rest = items.map((item) => {
+          const r = item.getBoundingClientRect();
+          return r.left + r.width / 2 - middle;
+        });
+      }
       el.classList.add('is-magnifying');
-      items.forEach((item) => {
-        const r = item.getBoundingClientRect();
-        // Items scale from their bottom centre, so the centre is stable while magnified.
-        const d = Math.min(1, Math.abs(e.clientX - (r.left + r.width / 2)) / 140);
+      items.forEach((item, i) => {
+        // Measured against the resting places: the icons make room as they grow, and a
+        // distance to where they are now would chase its own result.
+        const d = Math.min(1, Math.abs(e.clientX - (middle + rest[i])) / 140);
         // Cosine falloff: flat at the pointer and at the edge of its reach, so neighbours
         // grow in a smooth wave instead of a tent.
         const k = (1 + Math.cos(Math.PI * d)) / 2;
@@ -37,6 +47,7 @@
       });
     });
     el.addEventListener('pointerleave', () => {
+      rest = null;
       el.classList.remove('is-magnifying');
       items.forEach((item) => {
         item.style.removeProperty('--glass-dock-scale');

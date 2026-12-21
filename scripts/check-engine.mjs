@@ -24,6 +24,7 @@ const MODULES = [
   'nav-bar.js',
   'reveal.js',
   'tooltip.js',
+  'fab.js',
   'popup.js',
   'select.js',
   'menu.js',

@@ -95,6 +95,7 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 | Menu | `glass-menu.css` | The button's glass grows into the menu: shortcuts, checkbox and radio rows |
 | Popover | `glass-popover.css` | The button unfolds into a panel; its label returns letter by letter |
 | Tooltip | `glass-tooltip.css` | A text tip that buds off its trigger as a droplet, on hover and focus |
+| Floating Action Button | `glass-fab.css` | A round button whose actions bud off upward as a chain of droplets |
 | Sweep | `glass-sweep.css` | The page turns behind a wave of colour, from a button or an edge |
 | Sidebar | `glass-sidebar.css` | Navigation with a sliding current-page indicator |
 | Dock | `glass-dock.css` | Proximity magnification |
@@ -124,9 +125,9 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 `data-refract` opts an element into refraction. Glass needs something to look through: place
 it over photos, video, wallpapers or scrolling content.
 
-`liquid-glass.js` (about 225 KB unminified) holds every behaviour. To ship less, load
+`liquid-glass.js` (about 230 KB unminified) holds every behaviour. To ship less, load
 `js/core.js` (refraction, springs, press) and then only the modules you use, in this order:
-`indicator`, `toggle`, `slider`, `dock`, `nav-bar`, `reveal`, `tooltip`, `popup`, `select`, `menu`,
+`indicator`, `toggle`, `slider`, `dock`, `nav-bar`, `reveal`, `tooltip`, `fab`, `popup`, `select`, `menu`,
 `popover`, `sweep`, `toast`, `search`. The select, menus, popover and search also need
 `popup.js` before them.
 
@@ -143,10 +144,11 @@ Sizes at v3.0.0, unminified and gzipped:
 | `indicator.js` | 12 KB | 4.0 KB | Tab Bar, Segmented Control, Sidebar |
 | `toggle.js` | 1 KB | 0.6 KB | Toggle |
 | `slider.js` | 1 KB | 0.7 KB | Slider |
-| `dock.js` | 2 KB | 0.9 KB | Dock |
+| `dock.js` | 2 KB | 1.1 KB | Dock |
 | `nav-bar.js` | 2 KB | 1.0 KB | Navigation Bar |
 | `reveal.js` | 4 KB | 1.4 KB | Reveal Button |
 | `tooltip.js` | 5 KB | 1.8 KB | Tooltip |
+| `fab.js` | 5 KB | 2.0 KB | Floating Action Button |
 | `popup.js` | 44 KB | 13.4 KB | Select, Menu, Popover, Search |
 | `select.js` | 6 KB | 2.0 KB | Select |
 | `menu.js` | 6 KB | 2.0 KB | Menu |
@@ -154,7 +156,7 @@ Sizes at v3.0.0, unminified and gzipped:
 | `sweep.js` | 49 KB | 15.4 KB | Sweep |
 | `toast.js` | 28 KB | 8.2 KB | Toast |
 | `search.js` | 31 KB | 9.4 KB | Search |
-| `liquid-glass.js` | 226 KB | 63 KB | All of the above in one file |
+| `liquid-glass.js` | 231 KB | 64 KB | All of the above in one file |
 
 > [!TIP]
 > Glass belongs on the chrome layer only, and never on top of other glass. Controls inside a

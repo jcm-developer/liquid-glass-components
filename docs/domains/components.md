@@ -25,6 +25,7 @@ All under `skills/liquid-glass/snippets/`.
 | `glass-menu.css` | Menu its button's glass grows into, or stretches out of with `--stretch` (behaviour in the engine) |
 | `glass-popover.css` | Button that unfolds into a panel of text and actions (behaviour in the engine) |
 | `glass-tooltip.css` | Tooltip: a text tip that buds off its trigger on hover and focus (spring in the engine) |
+| `glass-fab.css` | Floating action button and its actions (opened by the engine or `usage/fab.static.js`) |
 | `glass-input.css` | Text field and textarea with label, hint and error |
 | `glass-search.css` | Search field, its droplets and results (behaviour in the engine) |
 | `glass-segmented.css` | Segmented control with sliding indicator |
@@ -54,7 +55,7 @@ panel to Surface ([../decisions.md](../decisions.md), D23). Each entry has:
 | `js` | The engine modules it needs after `js/core.js`, in load order (empty: the core only) |
 | `usage` | Its files in `usage/`: see below |
 | `static`, `animated` | Whether it has a version without the engine, and one with it |
-| `hidden` | Optional. `true` keeps the component out of the landing and out of every stated count; its files, its README row and its `SKILL.md` rows stay. Sweep is hidden for now |
+| `hidden` | Optional. `true` keeps the component out of the landing and out of every stated count; its files, its README row and its `SKILL.md` rows stay. Sweep and Dock are hidden for now |
 
 `check-docs.mjs` holds the catalogue, the snippet files, the engine modules, the `usage/` files,
 the landing cards, the README table and the component counts to each other.
@@ -140,6 +141,16 @@ Selection inside a glass surface uses `--glass-fill`; separators use `--glass-se
   Escape; while it springs (`is-liquid`) the CSS reads `--glass-tip` and `--glass-tip-o` to
   move the droplet and draw the neck (`__tip::after`). The tip holds text only, and its
   `::before` bridges the gap so the pointer can reach it (WCAG 1.4.13).
+- **Budding actions.** A `.glass-fab` shows its `__action` buttons while `.is-open`, which a
+  script must set (the engine, or `usage/fab.static.js`): in CSS they fade in one after
+  another by `--glass-fab-i`. While the engine springs (`is-liquid`) each action reads its own
+  `--glass-fab-p` and `--glass-fab-o`: it leaves the droplet before it by one
+  `--glass-fab-step`, and its `::after` is the neck between them. The trigger and each action
+  are separate glass, never one inside another; labels are plain text.
+- **Dock magnification.** `--glass-dock-scale` scales an item and also gives it
+  `margin-inline` for the room it grows into, so neighbours step aside and the dock widens;
+  icons never overlap. The engine measures the pointer against the items' resting centres
+  (`rest` in `initDock`), because their live positions move with the magnification.
 - **Liquid press.** The engine drives `scale` and `translate` inline while a `.glass-btn` is
   pressed and wobbling; the CSS `:active` scale is the fallback.
 - Springs use `--glass-easing-spring` over `--glass-duration-spring` (600ms); shorter

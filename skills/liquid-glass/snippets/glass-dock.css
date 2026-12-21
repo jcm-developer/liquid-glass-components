@@ -26,8 +26,8 @@
   isolation: isolate;
   display: inline-flex;
   align-items: flex-end;
-  gap: 8px;
-  padding: 9px 10px;
+  gap: 10px;
+  padding: 10px 12px;
   border-radius: var(--glass-radius-lg);
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
@@ -57,10 +57,14 @@
   transform-origin: bottom center;
   scale: var(--glass-dock-scale);
   translate: 0 var(--glass-dock-lift);
+  /* A magnified icon takes the room it grows into, so its neighbours step aside and the
+     dock widens instead of the icons overlapping (44px is the icon box) */
+  margin-inline: calc((var(--glass-dock-scale) - 1) * 22px);
   /* Settling back after the pointer leaves is a spring, so the icons bounce into place */
   transition:
     scale var(--glass-duration-spring) var(--glass-easing-spring),
-    translate var(--glass-duration-spring) var(--glass-easing-spring);
+    translate var(--glass-duration-spring) var(--glass-easing-spring),
+    margin var(--glass-duration-spring) var(--glass-easing-spring);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -121,6 +125,9 @@
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
+  /* The label sits inside the magnified item; this keeps its own size */
+  scale: calc(1 / var(--glass-dock-scale));
+  transform-origin: bottom center;
   transition: opacity var(--glass-duration-fast), translate var(--glass-duration-fast);
 }
 .glass-dock__item:hover::after,

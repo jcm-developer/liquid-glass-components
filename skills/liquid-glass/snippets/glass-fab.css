@@ -1,0 +1,280 @@
+/**
+ * Floating action button whose actions bud off upward as a chain of droplets.
+ *
+ * Liquid Glass Components v3.0.0. Requires tokens.css and a script that sets is-open: liquid-glass.js (js/fab.js) or usage/fab.static.js.
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-fab">
+ *     <button class="glass-fab__trigger" type="button" aria-expanded="false" aria-controls="create-actions" aria-label="Create" data-refract data-glass-press>
+ *       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+ *     </button>
+ *     <div class="glass-fab__actions" id="create-actions" role="group" aria-label="Create">
+ *       <button class="glass-fab__action" type="button" data-refract>
+ *         <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+ *         <span class="glass-fab__label">New note</span>
+ *       </button>
+ *       …
+ *     </div>
+ *   </div>
+ *
+ *   The first action is the one nearest the trigger. Each action is named by its __label,
+ *   which shows beside it; up to six actions.
+ *   .glass-fab--fixed pins it to the bottom corner of the viewport; .glass-fab--start puts it
+ *   on the left, with the labels on the right.
+ *   liquid-glass.js opens and closes it (click, Escape, a press outside, focus leaving), moves
+ *   between actions with the arrow keys and fires 'glass:select' ({ item, index }) when an
+ *   action is chosen. Each droplet leaves the one before it on a neck that thins and snaps.
+ *   Under reduced motion, or without the engine, the actions fade in one after another.
+ */
+
+/* ── Base ── */
+
+.glass-fab {
+  --glass-fab-size: 56px;
+  --glass-fab-gap: 12px;
+  /* From one droplet's place to the next */
+  --glass-fab-step: calc(var(--glass-target) + var(--glass-fab-gap));
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  font-family: var(--glass-font-sans);
+}
+.glass-fab.is-open { z-index: 50; }
+
+.glass-fab__trigger,
+.glass-fab__action {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow-elevated);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: var(--glass-text-primary);
+  text-shadow: var(--glass-text-shadow);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.glass-fab__trigger {
+  z-index: 2;
+  width: var(--glass-fab-size);
+  height: var(--glass-fab-size);
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    background var(--glass-duration-fast) var(--glass-easing-smooth);
+}
+.glass-fab__trigger:hover,
+.glass-fab__action:hover { background: var(--glass-bg-hover); }
+.glass-fab__trigger:active { scale: var(--glass-press-scale); }
+
+.glass-fab__trigger svg,
+.glass-fab__action svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+/* The plus turns into a cross while open */
+.glass-fab__trigger svg {
+  transition: rotate var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-fab.is-open .glass-fab__trigger svg { rotate: 45deg; }
+
+.glass-fab__actions {
+  position: absolute;
+  bottom: calc(100% + var(--glass-fab-gap));
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--glass-fab-gap);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.glass-fab__action {
+  --glass-fab-i: 0;
+  width: var(--glass-target);
+  height: var(--glass-target);
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 12px;
+  scale: 0.8;
+  transform-origin: 50% 100%;
+  /* Closing takes the exit timing; the open rule below carries the spring */
+  transition:
+    opacity var(--glass-duration-exit) var(--glass-easing-exit),
+    translate var(--glass-duration-exit) var(--glass-easing-exit),
+    scale var(--glass-duration-exit) var(--glass-easing-exit),
+    background var(--glass-duration-fast) var(--glass-easing-smooth),
+    visibility 0s linear var(--glass-duration-exit);
+}
+.glass-fab__action:nth-child(2) { --glass-fab-i: 1; }
+.glass-fab__action:nth-child(3) { --glass-fab-i: 2; }
+.glass-fab__action:nth-child(4) { --glass-fab-i: 3; }
+.glass-fab__action:nth-child(5) { --glass-fab-i: 4; }
+.glass-fab__action:nth-child(6) { --glass-fab-i: 5; }
+
+.glass-fab.is-open .glass-fab__action {
+  pointer-events: auto;
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  /* One after another, the nearest first */
+  transition:
+    opacity var(--glass-duration-fast) var(--glass-easing-smooth) calc(var(--glass-fab-i) * 45ms),
+    translate var(--glass-duration-spring) var(--glass-easing-spring) calc(var(--glass-fab-i) * 45ms),
+    scale var(--glass-duration-spring) var(--glass-easing-spring) calc(var(--glass-fab-i) * 45ms),
+    background var(--glass-duration-fast) var(--glass-easing-smooth),
+    visibility 0s;
+}
+
+/* The action's name, beside it: plain text over the page, not glass */
+.glass-fab__label {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 12px);
+  translate: 0 -50%;
+  color: var(--glass-text-primary);
+  text-shadow: var(--glass-text-shadow);
+  font-size: 0.8125rem;
+  font-weight: var(--glass-font-weight-heading);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* The neck to the droplet before it; only the engine draws it */
+.glass-fab__action::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 50%;
+  z-index: -1;
+  width: 0;
+  height: 0;
+  border-radius: 0 0 4px 4px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.glass-fab__trigger:focus-visible,
+.glass-fab__action:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: var(--glass-focus-offset);
+  box-shadow: var(--glass-shadow-rim), var(--glass-focus-ring);
+}
+
+/* Driven by liquid-glass.js: on each action --glass-fab-p is a spring from 0 to 1 that may
+   overshoot, and --glass-fab-o the same held to 0..1; --glass-fab-turn does the same for the
+   trigger's icon. A droplet leaves the one before it, and the neck between them thins as it
+   stretches and lets go before the droplet settles. */
+.glass-fab.is-liquid .glass-fab__trigger svg {
+  rotate: calc(var(--glass-fab-turn, 0) * 45deg);
+  transition: none;
+}
+.glass-fab.is-liquid .glass-fab__action {
+  visibility: hidden;
+  opacity: min(1, var(--glass-fab-o, 0) * 3);
+  translate: 0 calc((1 - var(--glass-fab-p, 0)) * var(--glass-fab-step));
+  scale: calc(0.5 + 0.5 * var(--glass-fab-p, 0));
+  transition: background var(--glass-duration-fast) var(--glass-easing-smooth);
+}
+.glass-fab.is-liquid:is(.is-open, .is-closing) .glass-fab__action { visibility: visible; }
+.glass-fab.is-liquid .glass-fab__action::after {
+  width: max(0px, 34px * (1 - var(--glass-fab-o, 0) * 1.08));
+  height: max(0px, var(--glass-fab-gap) + 3px - (1 - var(--glass-fab-o, 0)) * var(--glass-fab-step));
+  /* Gone once it has let go: a neck of no width would still leave a hairline */
+  opacity: clamp(0, (0.9 - var(--glass-fab-o, 0)) * 50, 1);
+}
+.glass-fab.is-liquid .glass-fab__label { opacity: var(--glass-fab-o, 0); }
+
+/* ── Variants ── */
+
+.glass-fab--fixed {
+  position: fixed;
+  right: max(var(--glass-padding-lg), env(safe-area-inset-right));
+  bottom: max(var(--glass-padding-lg), env(safe-area-inset-bottom));
+  z-index: 40;
+}
+.glass-fab--fixed.is-open { z-index: 50; }
+
+.glass-fab--start.glass-fab--fixed {
+  right: auto;
+  left: max(var(--glass-padding-lg), env(safe-area-inset-left));
+}
+.glass-fab--start .glass-fab__label {
+  right: auto;
+  left: calc(100% + 12px);
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-fab__trigger,
+  .glass-fab__action {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline-color: var(--glass-solid-border);
+    text-shadow: none;
+  }
+  .glass-fab__action::after { display: none; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-fab__trigger,
+  .glass-fab__action {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    outline: 2px solid currentColor;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  .glass-fab__action::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-fab__trigger,
+  .glass-fab__trigger svg,
+  .glass-fab__action,
+  .glass-fab.is-open .glass-fab__action {
+    translate: 0 0;
+    scale: 1;
+    transition: none;
+  }
+  .glass-fab__action::after { display: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-fab__trigger,
+  .glass-fab__action {
+    background: ButtonFace;
+    color: ButtonText;
+    outline: 1px solid ButtonText;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  .glass-fab__trigger:focus-visible,
+  .glass-fab__action:focus-visible { outline: 2px solid Highlight; }
+  .glass-fab__label { color: CanvasText; text-shadow: none; }
+  .glass-fab__action::after { display: none; }
+}

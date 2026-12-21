@@ -102,8 +102,8 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
   its stage.
 - The Toast card's button sends the page's own toasts, the same toaster that confirms a copy;
   it stands at the bottom centre so it never covers the fixed header.
-- Sweep has no card for now: it is `hidden` in `catalog.json`
-  ([components.md](../domains/components.md#the-catalogue)). Its card and demo script are in
+- Sweep and Dock have no card for now: they are `hidden` in `catalog.json`
+  ([components.md](../domains/components.md#the-catalogue)). Their cards and the Sweep demo script are in
   the git history of `site/index.html`.
 - A card shows its component's variants together: Menu holds the stretch menu and the icon
   menu, Surface the bare shape and the panel (below 640px only the bare shape, which is all one

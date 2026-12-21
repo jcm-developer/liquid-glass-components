@@ -29,6 +29,7 @@
  *       liquid press: swells, follows a drag like a rubber band, wobbles back like gel
  *   .glass-btn--reveal icon button that opens into its word on a spring; a finger keeps it a moment
  *   .glass-tooltip     text tip that buds off its trigger as a droplet; Escape closes it
+ *   .glass-fab         floating button whose actions bud off upward as a chain of droplets
  *   .glass-select
  *       listbox whose list stretches out of its button as one body of liquid glass, on a
  *       neck that thins and snaps (ported from Liquid Glass UI, MIT); keyboard and typeahead
@@ -61,7 +62,8 @@
  *   data-glass-auto="off"        skips auto-init; call LiquidGlass.init() yourself
  *
  * Events: 'glass:change' bubbles from indicators ({ item, value, index }), toggles
- * ({ checked }) and selects ({ value, item }); 'glass:select' from menus ({ value, item, checked }).
+ * ({ checked }) and selects ({ value, item }); 'glass:select' from menus ({ value, item, checked })
+ * and floating action buttons ({ item, index }).
  */
 (function (global) {
   'use strict';

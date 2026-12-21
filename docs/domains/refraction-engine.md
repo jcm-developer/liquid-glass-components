@@ -76,6 +76,13 @@ does not) with `--glass-tip-o` held to 0..1; `is-closing` keeps the tip visible 
 closing spring rests. One document listener closes every open tip on Escape, and the tip
 stays closed until the pointer or focus leaves. Without spring physics only `is-open` changes.
 
+**Floating action buttons.** `initFab` toggles `is-open` on a `.glass-fab` (click, Escape, a
+press outside, focus leaving) and fires `glass:select` (`{ item, index }`) when an action is
+chosen. One spring per action, started `FAB_STAGGER_OPEN` apart from the nearest (closing,
+`FAB_STAGGER_CLOSE` apart from the farthest), writes `--glass-fab-p` and `--glass-fab-o` on
+that action; another writes `--glass-fab-turn` on the root for the trigger's icon. All run in
+one `animate` loop, and `is-closing` keeps the actions visible until it rests.
+
 **Reveal buttons.** `initReveal` opens a `.glass-btn--reveal` into its `__word` under the
 pointer, a press or keyboard focus. It measures the word (`--glass-word`) each time it opens and
 springs `--glass-reveal` from 0 to 1 (`SPRING_REVEAL_OPEN` overshoots a little, closing does
@@ -199,6 +206,7 @@ selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlas
 | `nav-bar.js` | `.glass-nav-bar` | core |
 | `reveal.js` | `.glass-btn--reveal` | core |
 | `tooltip.js` | `.glass-tooltip` | core |
+| `fab.js` | `.glass-fab` | core |
 | `popup.js` | Adds the liquid popup (`createPopup`, `createGoo`, `paintGoo`, `placePanel`, `dismissOutside`, `typeahead`...) to `_core` | core |
 | `select.js` | `.glass-select` | popup |
 | `menu.js` | `.glass-menu` | popup |
