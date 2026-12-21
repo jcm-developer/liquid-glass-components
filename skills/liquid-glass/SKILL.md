@@ -11,7 +11,7 @@ description: >-
   motion and forced colors fallbacks.
 license: MIT
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
   author: "jcm-developer"
   repo: "https://github.com/jcm-developer/liquid-glass-components"
 ---

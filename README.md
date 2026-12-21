@@ -10,7 +10,7 @@
 
 [![Live demo](https://img.shields.io/badge/live_demo-open-7c5cff?style=flat-square)](https://jcm-developer.github.io/liquid-glass-components/)
 [![MIT License](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.0.0-4f7cff?style=flat-square)](docs/operations.md#versioning)
+[![Version](https://img.shields.io/badge/version-3.1.0-4f7cff?style=flat-square)](docs/operations.md#versioning)
 [![Components](https://img.shields.io/badge/components-31-19c6e6?style=flat-square)](#components)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-ff6fae?style=flat-square)](#quick-start)
 [![CI](https://img.shields.io/github/actions/workflow/status/jcm-developer/liquid-glass-components/ci.yml?branch=main&label=docs%20check&style=flat-square)](.github/workflows/ci.yml)
@@ -147,33 +147,36 @@ it over photos, video, wallpapers or scrolling content.
 <script src="js/indicator.js" defer></script>
 ```
 
-Sizes at v3.0.0, unminified and gzipped:
+Sizes at v3.1.0, unminified and gzipped:
 
 | Module | Size | Gzip | Needed by |
 |---|---|---|---|
-| `core.js` | 32 KB | 10.5 KB | Everything: refraction, springs, the liquid press |
-| `indicator.js` | 12 KB | 4.0 KB | Tab Bar, Segmented Control, Sidebar |
+| `core.js` | 34 KB | 11.4 KB | Everything: refraction, springs, the liquid press |
+| `indicator.js` | 16 KB | 5.2 KB | Tab Bar, Segmented Control, Sidebar |
 | `toggle.js` | 1 KB | 0.6 KB | Toggle |
+| `input.js` | 5 KB | 1.8 KB | Input |
 | `radio.js` | 4 KB | 1.7 KB | Radio |
 | `slider.js` | 1 KB | 0.7 KB | Slider |
 | `progress.js` | 3 KB | 1.3 KB | Progress |
-| `stepper.js` | 6 KB | 2.4 KB | Stepper |
-| `dock.js` | 2 KB | 1.1 KB | Dock |
-| `nav-bar.js` | 2 KB | 1.0 KB | Navigation Bar |
+| `stepper.js` | 6 KB | 2.3 KB | Stepper |
+| `dock.js` | 2 KB | 1.0 KB | Dock |
+| `nav-bar.js` | 2 KB | 0.8 KB | Navigation Bar |
 | `page-control.js` | 5 KB | 2.0 KB | Page Control |
 | `reveal.js` | 4 KB | 1.4 KB | Reveal Button |
 | `tooltip.js` | 5 KB | 1.8 KB | Tooltip |
 | `fab.js` | 5 KB | 2.0 KB | Floating Action Button |
 | `badge.js` | 3 KB | 1.3 KB | Badge |
-| `context-menu.js` | 9 KB | 3.0 KB | Context Menu |
-| `popup.js` | 44 KB | 13.4 KB | Select, Menu, Popover, Search |
-| `select.js` | 6 KB | 2.0 KB | Select |
+| `context-menu.js` | 9 KB | 2.9 KB | Context Menu |
+| `modal.js` | 14 KB | 4.5 KB | Modal, Sheet |
+| `toolbar.js` | 6 KB | 2.3 KB | Toolbar |
+| `popup.js` | 45 KB | 13.6 KB | Select, Menu, Popover, Search |
+| `select.js` | 6 KB | 1.9 KB | Select |
 | `menu.js` | 6 KB | 2.0 KB | Menu |
-| `popover.js` | 3 KB | 1.3 KB | Popover |
-| `sweep.js` | 49 KB | 15.4 KB | Sweep |
-| `toast.js` | 28 KB | 8.2 KB | Toast |
-| `search.js` | 31 KB | 9.4 KB | Search |
-| `liquid-glass.js` | 263 KB | 71 KB | All of the above in one file |
+| `popover.js` | 3 KB | 1.2 KB | Popover |
+| `sweep.js` | 49 KB | 15.5 KB | Sweep |
+| `toast.js` | 27 KB | 8.2 KB | Toast |
+| `search.js` | 31 KB | 9.5 KB | Search |
+| `liquid-glass.js` | 293 KB | 79 KB | All of the above in one file |
 
 > [!TIP]
 > Glass belongs on the chrome layer only, and never on top of other glass. Controls inside a

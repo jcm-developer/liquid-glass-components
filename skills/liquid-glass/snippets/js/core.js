@@ -5,7 +5,7 @@
  * modules in js/ add themselves to. liquid-glass.js is core.js followed by every module, so
  * one file still does everything; load the modules on their own to ship only what you use.
  *
- * Liquid Glass Components v3.0.0. Zero dependencies. MIT.
+ * Liquid Glass Components v3.1.0. Zero dependencies. MIT.
  * https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:
@@ -86,7 +86,7 @@
   if (typeof document === 'undefined') return;
 
   /** Library version, kept in step with the snippet headers. */
-  const VERSION = '3.0.0';
+  const VERSION = '3.1.0';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const html = document.documentElement;
   const mq = (query) => global.matchMedia(query);

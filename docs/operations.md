@@ -63,6 +63,16 @@ Semantic versioning for the whole library: every snippet header, `VERSION` in
 `liquid-glass.js` and `metadata.version` in `SKILL.md` carry the same number. A visual change
 to a component is at least a minor bump; a removed class or token is a major bump.
 
+The number also appears in `catalog.json`, the README version badge and its module sizes
+heading, and the header of every adapter in `agents/`. To release:
+
+1. Change every one of those (`docs/decisions.md` keeps the numbers of its time), then
+   `node scripts/check-engine.mjs --write`; `check-docs.mjs` fails on any file left behind.
+2. Refresh the README module sizes table (unminified, gzipped) and, if the components in the
+   banner changed, the README images (below).
+3. Commit (`chore: release X.Y.Z`), push, then tag `vX.Y.Z` on that commit and publish a GitHub
+   release from the tag whose notes list what changed since the last one.
+
 ## README images
 
 `.github/assets/banner.png` (README header) and `.github/assets/social-preview.png` (the
@@ -79,7 +89,10 @@ chrome --headless=new --hide-scrollbars --window-size=1280,640 --virtual-time-bu
   --screenshot=.github/assets/social-preview.png "file://$PWD/.github/assets/banner.html"
 ```
 
-Headless Chrome reports the Chromium brand, so refraction renders. The deploy publishes the
+Headless Chrome reports the Chromium brand, so refraction renders. Another Chromium browser
+gives the same image, but Brave's `--screenshot` run does not exit: with it, take the same
+capture (1280 × 640, the scale and background above, 6s to settle) over the DevTools
+protocol. The deploy publishes the
 social preview as the landing's `og:image`; for the repository card it is uploaded by hand:
 repository Settings, General, Social preview.
 

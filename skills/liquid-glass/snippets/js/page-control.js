@@ -1,7 +1,7 @@
 /**
  * Page control: the current dot of a .glass-page-control travels like a worm.
  *
- * Liquid Glass Components v3.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
