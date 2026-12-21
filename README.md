@@ -112,7 +112,8 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 
 ## Quick start
 
-1. Copy `skills/liquid-glass/snippets/tokens.css` and the component files you need.
+1. Copy `skills/liquid-glass/snippets/tokens.css` and the component files you need, or
+   `liquid-glass.css`, which holds the tokens and every component in one file.
 2. Optionally copy `liquid-glass.js` for refraction and behaviours, or only the modules you
    use from `snippets/js/` (`core.js` first, see below).
 3. Use the markup from the docblock at the top of each CSS file.

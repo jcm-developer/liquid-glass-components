@@ -335,6 +335,7 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `tokens.css` | Design tokens, schemes and accessibility overrides |
 | `glass-surface.css` | Base material, sheen, clear and prominent variants |
 | `liquid-glass.js` | Refraction engine and behaviours (optional): every file in `js/`, joined |
+| `liquid-glass.css` | `tokens.css` and every component stylesheet, joined: one `<link>` for everything |
 | `js/` | The same engine one behaviour per file: `core.js` first, then only the modules the page uses |
 | `usage/` | A working example per component: `<id>.html`, and `.static.js` or `.animated.js` scripts where needed |
 | `catalog.json` | Every component: its section, CSS files, engine behaviour and whether it has static and animated versions |

@@ -3,9 +3,9 @@
 > Page recipe. Component styles live in the snippets ([../domains/components.md](../domains/components.md));
 > this file only holds what is specific to the page.
 
-`site/index.html` is the public page: one static file, no build step. It links every snippet
-from `../skills/liquid-glass/snippets/` and `liquid-glass.js`, so each demo is the shipped
-component, not a copy ([../decisions.md](../decisions.md), D7). The page adds layout, stages
+`site/index.html` is the public page: one static file, no build step. It loads
+`liquid-glass.css` (every snippet joined, one request) and `liquid-glass.js` from
+`../skills/liquid-glass/snippets/`, so each demo is the shipped component, not a copy ([../decisions.md](../decisions.md), D7). The page adds layout, stages
 and copy around them; it never restyles a component.
 
 ## Look
@@ -49,19 +49,31 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
      first row opens with the tallest tile, so at every width it rests where no glass does.
    - The feed holds still until the first pointer, key or input on the stage (`.is-live`),
      then scrolls slowly (120s a loop). The "New" pill points at the latest addition.
-3. **Stats strip.** Facts a visitor checks: components, agents, the gzip size of the snippet
-   CSS and of `liquid-glass.js`, and the licence. The sizes are measured at runtime from the
+3. **Stats strip.** Facts a visitor checks: components, agents, the gzip size of
+   `liquid-glass.css` and of `liquid-glass.js`, and the licence. The sizes are measured at runtime from the
    files the page loaded (`gzipSize`, `CompressionStream`), so they never drift; without
    `fetch` (`file://`) those two stay hidden. GitHub stars show only on the nav button, from
    ten up.
-4. **What's inside.** Bento of flat cards with small animated visuals.
+4. **What's inside.** Three flat cards: the comparison across the full width, then spring
+   physics and accessibility side by side.
+   - The comparison (`#compare`) shows the same toolbar twice over diagonal stripes, blur on
+     the left and refraction on the right, split by a divider the visitor drags (a range input,
+     `#compare-range`, that sets `--split`; the refraction half is clipped with `clip-path`).
+     Diagonal stripes cross every edge of the bezel, so the bend reads all round. The scene is
+     `inert` and hidden from assistive technology; only the range is focusable.
+   - Beside it, a row per browser family says where refraction runs and where the blur
+     fallback does. When the engine is off (`html:not(.glass-refraction)`) a note says the
+     visitor is seeing the fallback on both sides.
 5. **Components.** Every component on its own mini wallpaper, in one section per catalogue
    section (Actions, Inputs, Navigation, Menus and overlays, Surfaces and effects), in
-   catalogue order, each with a heading and a count. There is no in-page menu of the
-   sections: the headings are enough, and a second sticky bar under the nav crowded the page.
+   catalogue order. Each section opens with a ruled heading (`.g-head`): the name, a count and
+   one line on what its components have in common. There is no in-page menu of the sections:
+   the headings are enough, and a second sticky bar under the nav crowded the page.
    "Code" opens a drawer with the component's static and
    animated copies, each as HTML, CSS and JS, and "Copy all"
-   ([components.md](../domains/components.md#usage-files-and-the-two-copies)).
+   ([components.md](../domains/components.md#usage-files-and-the-two-copies)). Above the code,
+   a sandboxed iframe (`#drawer-preview`, `showPreview`) renders the copy shown, so the visitor
+   sees what the snippet gives before pasting it.
    Grid rules:
    - 3 columns from 1024px, 2 down to 641px, 1 below; every stage is 260px tall.
    - Every card is one cell, with no span class and no dense flow, so the DOM order is the
@@ -71,9 +83,10 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
      section whose cards or count differ from `catalog.json`.
    - A component that opens downward uses `g-stage--drop`: its trigger sits near the top so the
      open panel stays inside the stage. The rest are centred.
-   - One wallpaper per section (Actions sunset, Inputs ocean, Navigation aurora, Menus and
-     overlays mono, Surfaces and effects sunset), and no watermark
-     word behind the components.
+   - One wallpaper per section (Actions sunset, Inputs ocean, Navigation aurora, Surfaces and
+     effects sunset), and no watermark word behind the components. Menus and overlays is the
+     exception: its cards alternate wallpapers, since eight panels on one backdrop read as
+     one, and Popover sits on `paper`, the one light wallpaper, to show the light scheme.
    - A card's title and line are its catalogue `name` and `summary`, one line in one voice on
      what the motion or behaviour does; `check-docs.mjs` holds them equal.
 6. **Playground.** Sliders write `--glass-*` tokens on the preview elements (`.pg-glass`) and
@@ -88,7 +101,8 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
 ## Demo rules
 
 - Every stage sets `data-glass-scheme="dark"`: the wallpapers are dark and saturated, so the
-  dark scheme is right regardless of the page theme. Page-level glass (toast, sheet) follows
+  dark scheme is right regardless of the page theme. The `paper` stage is the exception and
+  sets `light`. Page-level glass (toast, sheet) follows
   the page theme through `data-glass-scheme` on `<html>`.
 - Demo markup is the usage markup from the snippet's docblock. Demo sidebar links carry
   `data-demo-link` so they do not jump the page. Shortcuts in demos are written for macOS
@@ -104,6 +118,13 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
   steps, the Badge card's count (a press on the button clears it) and the Page Control card,
   which also waits while the pointer or focus is on it. The Page Control card pages a strip of
   photos (`.pc-track`, page CSS) so the worm has something to follow.
+- Overlays show their open state at rest, so a visitor sees the panel before pressing
+  anything. Modal, Sheet and Alert put the panel itself on the stage with
+  `glass-modal--inline` (a plain `<div>`, never a second dialog); its button opens the real
+  dialog. The Context Menu card renders its menu open (`is-open`, placed with
+  `--glass-context-x` and `--glass-context-y`). The engine only tracks a menu it opened, so
+  the page script removes that `is-open` on the first press anywhere; from then on the engine
+  owns it.
 - The Alert card opens the page's alert and action sheet dialogs; its press-outside wobble
   is wired in the page script, like the Modal and Sheet cards.
 - The Toast card's button sends the page's own toasts, the same toaster that confirms a copy;

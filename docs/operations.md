@@ -42,15 +42,18 @@ workflow runs the same two checks before it publishes.
   - an em dash (U+2014) in any tracked text file;
   - a relative Markdown link or anchor that does not resolve;
   - a snippet missing from the `SKILL.md` table, `docs/domains/components.md` or the
-    `<link>` list in `site/index.html`, or a listed snippet that does not exist;
+    landing (which loads `liquid-glass.css`, so every stylesheet counts as loaded), or a
+    listed snippet that does not exist;
   - a component missing from the derived-token `:where()` list in `tokens.css`;
   - a snippet, engine module, `liquid-glass.js` or `SKILL.md` version that differs from the
     others;
   - a universal prompt that differs between `README.md` and `site/index.html`.
 
 - `engine`: `node scripts/check-engine.mjs`. It fails when `liquid-glass.js` is not exactly
-  the modules in `snippets/js/` joined in load order, or when a module is missing from that
-  order. After editing a module, `node scripts/check-engine.mjs --write` rewrites the bundle.
+  the modules in `snippets/js/` joined in load order, when a module is missing from that
+  order, or when `liquid-glass.css` is not exactly its banner, `tokens.css`,
+  `glass-surface.css`, `glass-button.css` and the other `glass-*.css` in name order. After
+  editing a module or a stylesheet, `node scripts/check-engine.mjs --write` rewrites both.
 
 Both need Node 18 or later and no dependencies.
 

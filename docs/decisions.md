@@ -285,3 +285,18 @@ Decision:
 
 Consequences: buttons and icon buttons grow from 44px to 48px, so pages built on 3.0 get a
 little taller rows. The iOS green switch is one override away (`--glass-switch-on: #30d158`).
+
+## D25. One stylesheet bundle, checked like the engine (2026-12-21)
+
+Context: the landing loaded 31 stylesheets, one per snippet, and a page using many components
+had to list each one (issue #10).
+
+Decision: `liquid-glass.css` is a banner followed by `tokens.css`, `glass-surface.css`,
+`glass-button.css` and every other `glass-*.css` in name order, each file as it is.
+`scripts/check-engine.mjs` writes it with `--write` and fails CI when it differs, as for
+`liquid-glass.js` (D20's pattern). The separate files stay the source and stay copyable; the
+landing loads the bundle. No build step for users (D1 holds).
+
+Consequences: one request for all the CSS (212 KB, about 39 KB gzipped). Editing a stylesheet
+now needs `--write` before the checks pass. Snippets must not depend on the order between
+component files beyond the three that go first.

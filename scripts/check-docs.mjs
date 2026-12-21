@@ -132,13 +132,16 @@ const skill = read('skills/liquid-glass/SKILL.md');
 const componentsDoc = read('docs/domains/components.md');
 const site = read('site/index.html');
 
+// The landing loads the CSS bundle, which check-engine holds equal to every stylesheet.
+const loadsCssBundle = site.includes('snippets/liquid-glass.css"');
 for (const file of snippets) {
   if (!skill.includes('`' + file + '`')) errors.push(`SKILL.md: snippet table misses ${file}`);
   if (!componentsDoc.includes('`' + file + '`')) errors.push(`docs/domains/components.md: table misses ${file}`);
-  if (!site.includes(`snippets/${file}"`)) errors.push(`site/index.html: does not load ${file}`);
+  const covered = file.endsWith('.css') && loadsCssBundle;
+  if (!covered && !site.includes(`snippets/${file}"`)) errors.push(`site/index.html: does not load ${file}`);
 }
 for (const [doc, text] of [['SKILL.md', skill], ['docs/domains/components.md', componentsDoc]]) {
-  for (const [, file] of text.matchAll(/`((?:glass-[\w-]+|tokens)\.css|liquid-glass\.js)`/g)) {
+  for (const [, file] of text.matchAll(/`((?:glass-[\w-]+|tokens|liquid-glass)\.css|liquid-glass\.js)`/g)) {
     if (!snippets.includes(file)) errors.push(`${doc}: lists ${file}, which does not exist`);
   }
 }
@@ -245,7 +248,6 @@ if (catalog) {
     ['README.md badge', (readme.match(/badge\/components-(\d+)-/) || [])[1]],
     ['site/index.html hero', (site.match(/<strong>(\d+) accessible components/) || [])[1]],
     ['site/index.html stat', (site.match(/<b>(\d+)<\/b><span>Components/) || [])[1]],
-    ['site/index.html bento', (site.match(/<h3>(\d+) chrome-layer components/) || [])[1]],
   ];
   for (const [where, n] of counts) {
     if (n !== count) errors.push(`${where}: says ${n || 'nothing'} components, catalog.json has ${count}`);

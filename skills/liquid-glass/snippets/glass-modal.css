@@ -50,6 +50,10 @@
  *     dialog.classList.remove('is-refusing'); void dialog.offsetWidth; dialog.classList.add('is-refusing');
  *   }
  *
+ *   Inline: .glass-modal--inline on a <div> (not a <dialog>) shows the panel open and still,
+ *   in the page flow: a preview, or a confirmation that belongs to a section of the page.
+ *   It is not modal: no backdrop, no focus trap.
+ *
  *   Action sheet: a sheet whose actions stack, one per row: add .glass-modal__actions--stack.
  *   .glass-modal__danger marks the destructive action in either.
  */
@@ -213,6 +217,24 @@
   20% { scale: 1.05 0.97; }
   45% { scale: 0.98 1.035; }
   70% { scale: 1.015 0.99; }
+}
+
+/* Inline: the panel in the page flow, open and still */
+.glass-modal--inline {
+  position: static;
+  display: flex;
+  width: auto;
+  height: auto;
+  padding: 0;
+  overflow: visible;
+}
+.glass-modal--inline .glass-modal__panel,
+.glass-modal--inline.glass-modal--sheet .glass-modal__panel {
+  max-height: none;
+  opacity: 1;
+  translate: none;
+  scale: 1;
+  animation: none;
 }
 
 /* Stacked actions, one per row: the action sheet, or an alert with three answers */

@@ -41,12 +41,17 @@
     let current = Math.max(0, dots.findIndex((d) => d.getAttribute('aria-current') === 'true'));
 
     /**
-     * Returns the left and right edge of a dot, in pixels from the control's left edge.
+     * Returns the left and right edge of a dot (drawn in the middle of its button), in pixels
+     * from the control's left edge.
      *
      * @param {number} i - The dot's index.
      * @return {number[]} Its left and right edge.
      */
-    const edges = (i) => [dots[i].offsetLeft, dots[i].offsetLeft + dots[i].offsetWidth];
+    const edges = (i) => {
+      const size = parseFloat(getComputedStyle(el).getPropertyValue('--glass-page-dot')) || 8;
+      const middle = dots[i].offsetLeft + dots[i].offsetWidth / 2;
+      return [middle - size / 2, middle + size / 2];
+    };
 
     const render = () => {
       el.style.setProperty('--glass-page-l', st.l.x.toFixed(2) + 'px');

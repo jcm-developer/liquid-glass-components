@@ -16,11 +16,11 @@ Thank you for your interest in contributing.
    `Base` section, optional `Variants` and the full `Accessibility` section.
 2. Use tokens (`var(--glass-*)`) for every colour, blur and timing.
 3. Add the component to the `:where()` list in `tokens.css`, the snippet table in
-   `SKILL.md`, the table in `docs/domains/components.md`, the `<link>` list and a gallery card
-   in `site/index.html`.
+   `SKILL.md`, the table in `docs/domains/components.md` and a gallery card in
+   `site/index.html`.
 4. Run `node scripts/check-docs.mjs` and `node scripts/check-engine.mjs`. Engine changes go
    in `skills/liquid-glass/snippets/js/`; `node scripts/check-engine.mjs --write` rebuilds
-   `liquid-glass.js` from them.
+   `liquid-glass.js` from them and `liquid-glass.css` from the stylesheets.
 5. Do the visual release checks in [docs/operations.md](docs/operations.md).
 
 ## Principles
