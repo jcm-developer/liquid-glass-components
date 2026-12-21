@@ -144,8 +144,8 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
   ([components.md](../domains/components.md#the-catalogue)). Their cards and the Sweep demo script are in
   the git history of `site/index.html`.
 - A card shows its component's variants together: Menu holds the stretch menu and the icon
-  menu, Surface the bare shape and the panel (below 640px only the bare shape, which is all one
-  stage holds).
+  menu, Surface the bare shape and the panel (below 1024px only the bare shape, which is all
+  one stage holds).
 - The Tooltip card's tips are text only and name their buttons (`aria-labelledby`).
 - Cards whose motion needs a page to scroll hold a small phone screen that scrolls (`.nb-phone`;
   `.tb-phone` is the wider one): Navigation Bar, Tab Bar (`glass-tabs--minimize` pinned to the
@@ -179,3 +179,6 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
   its label and becomes an icon action like the theme and menu buttons.
 - Below 640px: 16px gutters, stacked CTAs, one-column gallery, smaller lens; the hero's corner
   buttons hide. The page never scrolls horizontally (`overflow-x: clip` on `body` as a guard).
+  The install block's agent tabs and commands scroll sideways behind a fade on their right
+  edge. The code drawer gives its title a row of its own and puts the actions on the next one,
+  in DOM order, with GitHub as an icon (`.drawer-gh-label` keeps its name for screen readers).

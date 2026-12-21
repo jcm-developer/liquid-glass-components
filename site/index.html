@@ -680,6 +680,15 @@
       .gallery > .g-card:last-child:nth-child(odd) { grid-column: auto; }
       /* The agent tabs scroll sideways; the fade says there is more. */
       .term .filters { overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+      /* The commands scroll sideways too; the same fade says they go on. */
+      .term pre { mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+      /* The drawer's title takes the first row, so the name stays readable; the actions follow
+         in DOM order on the second, with GitHub as an icon (its label stays for screen readers). */
+      .drawer-head { flex-wrap: wrap; row-gap: 12px; }
+      .drawer-head h3 { flex-basis: 100%; }
+      #drawer-close { margin-left: auto; }
+      #drawer-gh { width: 32px; padding: 0; justify-content: center; }
+      .drawer-gh-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       .play-stage { min-height: 440px; }
       .cta { height: 460px; margin-top: 110px; border-radius: 24px; }
     }
@@ -1568,7 +1577,7 @@
       <h3 id="drawer-title">Button</h3>
       <button class="code-btn" type="button" id="drawer-copy"><svg class="i ic-copy"><use href="#i-copy"/></svg><svg class="i ic-check"><use href="#i-check"/></svg>Copy</button>
       <button class="code-btn" type="button" id="drawer-all"><svg class="i ic-copy"><use href="#i-copy"/></svg><svg class="i ic-check"><use href="#i-check"/></svg>Copy all</button>
-      <a class="code-btn" id="drawer-gh" href="#" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-github"/></svg>GitHub</a>
+      <a class="code-btn" id="drawer-gh" href="#" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-github"/></svg><span class="drawer-gh-label">GitHub</span></a>
       <button class="icon-btn icon-btn-sm" type="button" id="drawer-close" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     <div class="drawer-bar">
