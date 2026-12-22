@@ -12,7 +12,7 @@ references, the per-agent adapters, the install paths and the universal prompt.
 | `skills/liquid-glass/SKILL.md` | Claude Code, Gemini CLI, Codex (as a skill) | The full rule set and snippet index |
 | `skills/liquid-glass/references/design-principles.md` | The skill, on demand | Optical background and variant table |
 | `skills/liquid-glass/snippets/*` | The skill, and humans copying code | The components ([components.md](components.md)) |
-| `agents/AGENTS.md` | Codex, and any agent reading `AGENTS.md` in the user's repo | Condensed rules |
+| `agents/AGENTS.md` | Codex, and any agent reading `AGENTS.md` in the user's repo | Condensed rules as one `##` section, appended to the user's `AGENTS.md`; points to the skill in `.agents/skills/` |
 | `agents/cursor-rule.mdc` | Cursor (`.cursor/rules/`) | Condensed rules with globs; points to the skill in `.cursor/skills/` |
 | `agents/copilot-instructions.md` | Copilot (`.github/instructions/`) | Condensed rules with `applyTo`; points to the skill in `.github/skills/` |
 | `agents/windsurf-rule.md` | Windsurf (`.windsurf/rules/`) | Condensed rules; points to the skill in `.windsurf/skills/` |
@@ -53,7 +53,10 @@ agents developing this repository. They are unrelated.
 
 - An adapter alone is not enough: rules without the skill folder leave the agent no class
   contract, so it hand-writes the glass. Install blocks copy both.
-
+- `AGENTS.md` usually already exists in the user's project. The Codex block appends the
+  adapter (`cat >> AGENTS.md`) and the universal prompt says to append, never replace; so
+  `agents/AGENTS.md` is written as one `##` section with `###` subsections and says nothing
+  about the user's own build.
 - Agents follow instructions literally. Wording such as "use it as written" made them paste
   the docblock placeholders ("Library", "Edit") and pick `glass-nav-bar` for a website
   header. Keep the reference framing and the component chooser in `SKILL.md`.

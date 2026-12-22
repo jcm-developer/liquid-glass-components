@@ -192,7 +192,7 @@ Copy this prompt into any AI coding agent:
 Install the "liquid-glass" skill from https://github.com/jcm-developer/liquid-glass-components and use it in this project.
 
 1. Detect which agent/environment you are (Claude Code, Cursor, Codex, Gemini CLI, Windsurf, Copilot) and choose the corresponding installation method from the repo's README.
-2. Copy the `skills/liquid-glass` folder to the appropriate skills/rules location for your agent (project-level unless told otherwise). If your agent uses a proprietary format (.mdc, .instructions.md, AGENTS.md), use the corresponding adapter from the `agents/` folder.
+2. Copy the `skills/liquid-glass` folder to the appropriate skills/rules location for your agent (project-level unless told otherwise). If your agent uses a proprietary format (.mdc, .instructions.md, AGENTS.md), use the corresponding adapter from the `agents/` folder; if that file already exists, append the adapter to it instead of replacing it.
 3. Read SKILL.md and the files in `references/` and `snippets/` before writing code.
 4. Review the current project stack (framework, styling system, existing tokens) and integrate the skill's tokens without breaking existing styles.
 5. Confirm the installation path and give me a 3-line summary of the main rules.
@@ -252,11 +252,12 @@ rm -rf /tmp/lgc
 <summary><strong>OpenAI Codex</strong></summary>
 
 ```bash
-# Configure Codex project skills
+# Copy the skill and append the Codex instructions to AGENTS.md
 git clone https://github.com/jcm-developer/liquid-glass-components /tmp/lgc
 mkdir -p .agents/skills
 cp -r /tmp/lgc/skills/liquid-glass .agents/skills/
-cp /tmp/lgc/agents/AGENTS.md ./AGENTS.md
+[ -s AGENTS.md ] && echo >> AGENTS.md
+cat /tmp/lgc/agents/AGENTS.md >> AGENTS.md
 rm -rf /tmp/lgc
 ```
 </details>

@@ -1,9 +1,10 @@
-# Liquid Glass Components: agent instructions
+## Liquid Glass Components
 
 This project uses Liquid Glass Components (v3.1.0), a design system that implements Apple's
-Liquid Glass material on the web. Full rules: `.agents/skills/liquid-glass/SKILL.md`.
+Liquid Glass material on the web. The skill is installed at `.agents/skills/liquid-glass/`;
+its `SKILL.md` holds the component chooser and the full rules.
 
-## Key rules
+### Key rules
 
 1. **Layer separation.** Glass belongs ONLY to the navigation/chrome layer (tab bars,
    toolbars, sidebars, docks, modals, popovers, toasts, floating buttons). NEVER on content
@@ -38,17 +39,20 @@ Liquid Glass material on the web. Full rules: `.agents/skills/liquid-glass/SKILL
 11. **Website header:** `glass-toolbar--fixed`. `glass-nav-bar` is an app screen bar (back
     button, collapsing large title), not a website header.
 
-## Design tokens
+### Where the files are
 
-`snippets/tokens.css` holds every `--glass-*` custom property, the schemes
-(`data-glass-scheme="dark|light"`) and the accessibility overrides.
+Before writing a component:
 
-## Component snippets
+1. Read `.agents/skills/liquid-glass/SKILL.md`: the component chooser and the full rules.
+2. Find the component in `.agents/skills/liquid-glass/snippets/catalog.json`: `css` lists its
+   stylesheets, `js` the engine modules its animated copy uses, `usage` its example files in
+   `snippets/usage/`.
+3. Read its stylesheet (example markup in the top docblock) and its `usage` files.
+4. Copy `.agents/skills/liquid-glass/snippets/tokens.css` into the project's styles first: it
+   holds every `--glass-*` custom property, the schemes (`data-glass-scheme="dark|light"`)
+   and the accessibility overrides. Then copy the component's stylesheets and, for
+   refraction and behaviours, `snippets/liquid-glass.js`. `snippets/glass-surface.css` is the
+   base for custom glass elements. Never hand-write the material.
 
-`snippets/` holds one CSS file per component, with example markup in the top docblock, plus
-`glass-surface.css` for custom glass elements and `liquid-glass.js` for refraction and
-behaviours. `SKILL.md` has the component chooser and the recipe for building new ones.
-
-## Build and test
-
-No build step. Components are plain CSS and one optional vanilla JS file.
+The components need no build step: they are plain CSS plus one optional, dependency-free
+JavaScript file, so they fit whatever build the project already has.
