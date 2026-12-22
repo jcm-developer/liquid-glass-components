@@ -137,6 +137,11 @@ tint). Pin a scheme on any container: `data-glass-scheme="dark"` or `"light"`.
 }
 ```
 
+`--glass-bg`, `--glass-bg-hover`, `--glass-bg-prominent`, `--glass-shadow-rim`, `--glass-shadow`
+and `--glass-shadow-elevated` are derived per element, so they are defined only on glass
+elements: a snippet's root, `.glass-surface`, or any element with `data-glass`. On a custom
+root without one of those they resolve to nothing (no tint, no rim).
+
 `--glass-shadow-rim` is the specular light: two inset highlights and a faint inner glow. Do
 not draw rims with `border-image` (incompatible with `border-radius`).
 
@@ -318,7 +323,8 @@ The snippets show how each component is built. They are not finished screens to 
 
 Every snippet follows the same recipe. Follow it to adapt one or to build a new one:
 
-1. **Root carries the material block** in this order: `position: relative`,
+1. **Root carries the material block** in this order (a root of your own also carries
+   `data-glass`, or the `glass-surface` class: the derived tokens below exist only there): `position: relative`,
    `isolation: isolate`, `background: var(--glass-bg)`, the paired `-webkit-backdrop-filter`
    and `backdrop-filter` with `blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation))`,
    `box-shadow: var(--glass-shadow-rim), var(--glass-shadow)`, the transparent 1px outline,

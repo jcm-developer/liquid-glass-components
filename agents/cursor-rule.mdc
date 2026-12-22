@@ -32,7 +32,7 @@ alwaysApply: false
   color: #fff;
 }
 ```
-Prefer the tokens in `tokens.css` (`var(--glass-bg)`, `var(--glass-shadow-rim)`) over these literals.
+Prefer the tokens in `tokens.css` (`var(--glass-bg)`, `var(--glass-shadow-rim)`) over these literals. They exist only on glass elements: give a custom glass root `data-glass` (or the `glass-surface` class).
 
 ## Refraction
 - Add `data-refract` and load `liquid-glass.js` for real refraction (Chromium desktop only)

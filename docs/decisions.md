@@ -350,3 +350,21 @@ everywhere. Changing the type, size or gradient means regenerating the files
 (`docs/operations.md`, "Brand assets"), then the README banner and the social preview, which
 show the same wordmark.
 
+## D28. Custom glass roots join the derived tokens with `data-glass` (2026-12-22)
+
+Status: accepted
+
+Context: `--glass-bg`, `--glass-shadow-rim` and the other derived tokens are computed on each
+glass element through the `:where()` list in `tokens.css`, so a primitive overridden on one
+element changes that element only (D5). The recipe in `SKILL.md` tells agents to build custom
+components from those tokens, but a custom root is not in the list, so it got no tint and no
+rim.
+
+Decision: the list also matches `[data-glass]`. A custom root carries `data-glass`, or the
+`glass-surface` class when it wants that file's radius and variants too. Declaring the tokens
+on `:root` instead was rejected: they would resolve once there, and a local `--glass-tint` or
+a `data-glass-scheme` container would stop reaching them.
+
+Consequences: `SKILL.md`, the adapters and the `tokens.css` comment say that the derived tokens
+exist only on glass elements. `data-glass` adds no style of its own; the root still writes the
+material block.

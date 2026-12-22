@@ -303,9 +303,11 @@ What makes the components read as one set. A new component follows these before 
 ## Gotchas
 
 - **Derived tokens resolve where they are declared.** `--glass-bg` and `--glass-shadow-rim`
-  are recomputed on each component through the `:where()` list. A new component missing from
-  that list inherits the values computed on `:root` and ignores local overrides such as
-  `style="--glass-tint: .2"`. `check-docs.mjs` enforces the list.
+  are recomputed on each component through the `:where()` list and defined nowhere else, so a
+  new component missing from that list gets no tint and no rim at all (or inherits an
+  ancestor's values, ignoring local overrides such as `style="--glass-tint: .2"`).
+  `check-docs.mjs` enforces the list. Users' own glass elements join it with `data-glass`
+  ([../decisions.md](../decisions.md), D28).
 - **Backdrop roots.** `backdrop-filter` cannot see past an ancestor with `opacity` below 1,
   `filter`, `mask`, `clip-path`, `mix-blend-mode` or its own `backdrop-filter`. A glass element
   inside a fading or masked container only refracts that container's content.

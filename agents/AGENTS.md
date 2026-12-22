@@ -14,7 +14,9 @@ its `SKILL.md` holds the component chooser and the full rules.
    progress) sit inside a glass panel; controls with their own glass stand alone. Use one
    `--glass-control-height`, one `--glass-accent` and one `--glass-icon-size`.
 3. **The material:** low frost (2px with refraction, 8px without), a faint tint, two specular
-   rims (`--glass-shadow-rim`). Never a heavy blur of 20px or more.
+   rims (`--glass-shadow-rim`). Never a heavy blur of 20px or more. `--glass-bg` and
+   `--glass-shadow-rim` exist only on glass elements: give a custom glass root `data-glass` (or
+   the `glass-surface` class).
 4. **Refraction is an enhancement.** Add `data-refract` and load `liquid-glass.js`; it only
    renders in Chromium on desktop. Components must look complete without it.
 5. **Accessibility required** in every component:

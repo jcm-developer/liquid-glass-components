@@ -185,10 +185,11 @@
 
 /*
    Recomputed on each glass element so that overriding a primitive
-   (e.g. style="--glass-tint: .2") changes that element only.
+   (e.g. style="--glass-tint: .2") changes that element only. They exist nowhere else: a
+   custom glass element joins with the data-glass attribute (or the glass-surface class).
  */
 :where(
-  .glass-surface, .glass-btn, .glass-tabs, .glass-toolbar,
+  [data-glass], .glass-surface, .glass-btn, .glass-tabs, .glass-toolbar,
   .glass-segmented, .glass-input, .glass-search__field, .glass-search__goo, .glass-sidebar, .glass-dock,
   .glass-toast, .glass-modal__panel, .glass-slider-wrap,
   .glass-toggle, .glass-nav-bar__group, .glass-select__trigger,

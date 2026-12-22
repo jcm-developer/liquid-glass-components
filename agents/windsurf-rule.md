@@ -13,7 +13,7 @@ toasts, floating buttons, switches, sliders or any chrome/control element with a
 1. Glass belongs ONLY to the navigation/chrome layer, never content
 2. Never stack glass on glass; controls inside glass use flat fills. Flat controls (toggle, checkbox, radio, progress) sit inside a glass panel; controls with their own glass stand alone. One `--glass-control-height`, one `--glass-accent`, one `--glass-icon-size`
 3. Low frost: `blur(8px) saturate(180%)` with the `-webkit-` prefix (2px when refraction runs); never 20px+
-4. Specular light from two inset rims (`--glass-shadow-rim`), not a `::before` mask border
+4. Specular light from two inset rims (`--glass-shadow-rim`), not a `::before` mask border. `--glass-bg` and `--glass-shadow-rim` exist only on glass elements: give a custom glass root `data-glass` (or `glass-surface`)
 5. Real refraction via `data-refract` + `liquid-glass.js` (Chromium only); components must work without it
 6. Include ALL fallbacks: reduced transparency, increased contrast, reduced motion, forced colours, with `backdrop-filter: none !important`; focus rings only on `:focus-visible`, set on each focusable part (text fields widen or brighten instead)
 7. Pressed controls grow; selections slide; `linear()` springs over 600ms; exits quicker (`--glass-duration-exit`), no bounce
