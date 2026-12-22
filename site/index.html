@@ -450,6 +450,12 @@
     .gallery > .g-card:nth-child(3n+1):nth-last-child(4) { grid-column: span 2; }
     .gallery > .g-card:only-child { grid-column: 1 / -1; }
     .g-card { display: flex; flex-direction: column; min-width: 0; }
+    .ex-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .ex-frame { position: relative; height: 340px; overflow: hidden; background: #000; }
+    .ex-frame iframe { position: absolute; top: 50%; left: 50%; border: 0; transform: translate(-50%, -50%) scale(var(--s, 0.3)); }
+    .ex-card .g-meta h3 { font-size: 0.96rem; font-weight: 600; }
+    .ex-card .g-meta p { font-size: 0.8rem; color: var(--dim); }
+    @media (max-width: 1023px) { .ex-grid { grid-template-columns: minmax(0, 1fr); } .ex-frame { height: 420px; } }
     /* A phone screen that scrolls under the navigation bar demo. */
     .nb-phone {
       position: relative; width: min(290px, 100% - 32px); height: calc(100% - 32px);
@@ -1430,12 +1436,37 @@
       </div>
     </section>
 
+    <!-- ── Examples ── -->
+    <section class="section wrap" id="examples" aria-labelledby="examples-title">
+      <div class="sec-head reveal">
+        <div>
+          <span class="kicker">03 · Examples</span>
+          <h2 id="examples-title">Whole screens.</h2>
+        </div>
+        <p>Components in place: glass on the chrome, content underneath, and never more than three surfaces at once. Open one to scroll and press it.</p>
+      </div>
+      <div class="ex-grid">
+        <article class="card ex-card">
+          <div class="ex-frame" inert><iframe src="../skills/liquid-glass/examples/website.html" title="Website shell example" width="1100" height="800" loading="lazy"></iframe></div>
+          <footer class="g-meta"><div><h3>Website shell</h3><p>A fixed header with a user menu, content, and a floating button</p></div><a class="code-btn" href="../skills/liquid-glass/examples/website.html" target="_blank" rel="noopener">Open<span class="sr-only"> the website shell example in a new tab</span></a></footer>
+        </article>
+        <article class="card ex-card">
+          <div class="ex-frame" inert><iframe src="../skills/liquid-glass/examples/app.html" title="App screen example" width="390" height="844" loading="lazy"></iframe></div>
+          <footer class="g-meta"><div><h3>App screen</h3><p>A navigation bar and a tab bar over scrolling photos</p></div><a class="code-btn" href="../skills/liquid-glass/examples/app.html" target="_blank" rel="noopener">Open<span class="sr-only"> the app screen example in a new tab</span></a></footer>
+        </article>
+        <article class="card ex-card">
+          <div class="ex-frame" inert><iframe src="../skills/liquid-glass/examples/settings.html?open" title="Settings sheet example" width="900" height="800" loading="lazy"></iframe></div>
+          <footer class="g-meta"><div><h3>Settings sheet</h3><p>A form in a sheet: its fields turn flat inside the glass</p></div><a class="code-btn" href="../skills/liquid-glass/examples/settings.html" target="_blank" rel="noopener">Open<span class="sr-only"> the settings sheet example in a new tab</span></a></footer>
+        </article>
+      </div>
+    </section>
+
     <!-- ── Playground ── -->
     <section class="section wrap" id="playground" aria-labelledby="play-title">
       <div class="sec-head reveal">
               <button class="swatch" type="button" role="radio" aria-checked="false" data-wall="paper" aria-label="Paper, light glass"></button>
         <div>
-          <span class="kicker">03 · Playground</span>
+          <span class="kicker">04 · Playground</span>
           <h2 id="play-title">Tune the glass.</h2>
         </div>
         <p>Every optical parameter is live. Push the refraction, thin the bezel, change the light, then copy the tokens straight into <code>tokens.css</code>.</p>
@@ -1497,7 +1528,7 @@
     <section class="section wrap" id="install" aria-labelledby="install-title">
       <div class="sec-head reveal">
         <div>
-          <span class="kicker">04 · Install</span>
+          <span class="kicker">05 · Install</span>
           <h2 id="install-title">Teach your agent Liquid Glass.</h2>
         </div>
         <p>One skill for every coding agent. Add it once, then ask for glass the way you ask for anything else.</p>
@@ -1815,6 +1846,17 @@
 
     // The select demo dresses its own stage in the wallpaper it picks.
     $('#wall-select').addEventListener('glass:change', e => { $('#select-stage').dataset.wall = e.detail.value; });
+
+    // Example screens render at their own viewport width and scale to fill their card; the
+    // height follows the card, so the screen is cropped, never letterboxed.
+    const fitExample = (frame) => {
+      const iframe = frame.firstElementChild;
+      const s = frame.clientWidth / iframe.width;
+      iframe.height = Math.ceil(frame.clientHeight / s);
+      iframe.style.setProperty('--s', s.toFixed(4));
+    };
+    const exampleSizes = new ResizeObserver(entries => entries.forEach(e => fitExample(e.target)));
+    $$('.ex-frame').forEach(frame => exampleSizes.observe(frame));
 
     // Demo links would jump the page to an anchor that does not exist.
     $$('[data-demo-link]').forEach(a => a.addEventListener('click', e => e.preventDefault()));

@@ -74,6 +74,9 @@ only, and keeps every component usable when the effect is not available.
 Every component lives on the chrome layer: the bars, controls and overlays that float above
 content. Try them on the [live demo](https://jcm-developer.github.io/liquid-glass-components/#components).
 Rows marked "not on the demo yet" ship in the skill but are left out of the demo and the count.
+For whole screens that combine them (a website shell, an app screen, a settings sheet), see
+[`skills/liquid-glass/examples/`](skills/liquid-glass/examples/) and the
+[Examples section](https://jcm-developer.github.io/liquid-glass-components/#examples) of the demo.
 
 | Component | File | Highlights |
 |---|---|---|

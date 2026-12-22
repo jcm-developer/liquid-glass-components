@@ -69,8 +69,8 @@ Semantic versioning for the whole library: every snippet header, `VERSION` in
 `liquid-glass.js` and `metadata.version` in `SKILL.md` carry the same number. A visual change
 to a component is at least a minor bump; a removed class or token is a major bump.
 
-The number also appears in `catalog.json`, the README version badge, and the header of every
-adapter in `agents/`. To release:
+The number also appears in `catalog.json`, the README version badge, the header of every
+adapter in `agents/` and of every page in `skills/liquid-glass/examples/`. To release:
 
 1. Change every one of those (`docs/decisions.md` keeps the numbers of its time), then
    `node scripts/check-engine.mjs --write`, which also rewrites the README module sizes and

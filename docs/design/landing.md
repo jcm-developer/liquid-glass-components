@@ -108,14 +108,20 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
      wallpaper, and no watermark word sits behind the components.
    - A card's title and line are its catalogue `name` and `summary`, one line in one voice on
      what the motion or behaviour does; `check-docs.mjs` holds them equal.
-6. **Playground.** Sliders write `--glass-*` tokens on the preview elements (`.pg-glass`) and
+6. **Examples.** Three whole screens from `skills/liquid-glass/examples/` (a website shell, an
+   app screen, a settings sheet), each in a card: an `inert` iframe that loads lazily and
+   renders the page at its own viewport width (the iframe's `width`), scaled to the card's
+   width with the height following the card, so it is cropped and never letterboxed
+   (`fitExample`). "Open" shows the page in a new tab. The settings sheet takes `?open` to
+   start open. The screens use the snippets as they are; their own `<style>` is page layout.
+7. **Playground.** Sliders write `--glass-*` tokens on the preview elements (`.pg-glass`) and
    call `LiquidGlass.refresh`; "Copy tokens" exports a `:root` block. The preview is its own
    calm scene, not the hero's feed: a toolbar, a card with a toggle list and two buttons over
    the chosen wallpaper and a still grid of light lines (`.pg-lines`), where the bend at
    each bezel is easy to read. No text sits under the glass.
-7. **Install.** Steps on the left, a terminal with one tab per agent (plus "Any agent" for the
+8. **Install.** Steps on the left, a terminal with one tab per agent (plus "Any agent" for the
    universal prompt) on the right.
-8. **CTA and footer**, with the full trademark notice.
+9. **CTA and footer**, with the full trademark notice.
 
 ## Demo rules
 

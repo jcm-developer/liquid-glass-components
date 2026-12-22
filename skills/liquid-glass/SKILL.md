@@ -320,6 +320,14 @@ Patterns:
 - **Search** grows into its results, which need the page behind them: keep `glass-search`
   outside glass, beside the header rather than inside it.
 
+## Example screens
+
+`examples/` holds three complete pages that show how components combine: a website shell
+(`glass-toolbar--fixed` with a user menu, content, `glass-fab`), an app screen
+(`glass-nav-bar` and a `glass-tab-bar` over scrolling content) and a settings sheet (a form in
+`glass-modal--sheet`). Read one before laying out a whole screen: they keep glass on the
+chrome, content solid, and three surfaces at most.
+
 ## Frameworks and single-page apps
 
 The engine scans the page once, on load, and does not watch it. In React, Vue, Svelte or any

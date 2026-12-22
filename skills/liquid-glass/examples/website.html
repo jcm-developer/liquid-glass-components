@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!--
+  Example screen: a website shell. Three glass surfaces at most on a phone: the fixed header
+  (with a user menu inside it, whose trigger turns flat there), and the floating action
+  button. Everything else is content, never glass.
+  Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+-->
+<html lang="en" data-glass-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Website shell: Liquid Glass Components example</title>
+  <link rel="stylesheet" href="../snippets/liquid-glass.css">
+  <script src="../snippets/liquid-glass.js" defer></script>
+  <style>
+    /* Page layout only: the components come from the snippets as they are. */
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: #0b0b12; color: #f5f5f7; font: 16px/1.55 system-ui, sans-serif; }
+    main { max-width: 1040px; margin: 0 auto; padding: 120px 24px 120px; }
+    .hero { height: 360px; border-radius: 28px; background: radial-gradient(circle at 20% 30%, #ff7a59, transparent 55%), radial-gradient(circle at 80% 20%, #8b5cf6, transparent 50%), radial-gradient(circle at 60% 90%, #06b6d4, transparent 55%), #1a1030; display: grid; align-content: end; padding: 32px; }
+    .hero h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; letter-spacing: -0.03em; }
+    .hero p { margin: 8px 0 0; max-width: 460px; color: rgb(255 255 255 / 0.85); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; margin-top: 32px; }
+    .post { border-radius: 22px; overflow: hidden; background: #16161f; }
+    .post i { display: block; height: 170px; background: linear-gradient(135deg, var(--a), var(--b)); }
+    .post div { padding: 16px 18px 20px; }
+    .post h2 { margin: 0 0 4px; font-size: 1.05rem; }
+    .post p { margin: 0; color: #a1a1aa; font-size: 0.9rem; }
+    .links { display: flex; gap: 4px; }
+    .links a { padding: 8px 12px; border-radius: 999px; color: inherit; text-decoration: none; font-weight: 500; }
+    .links a[aria-current="page"] { background: var(--glass-fill); }
+    .fab-dock { position: fixed; right: 24px; bottom: 24px; }
+    @media (max-width: 640px) { .links { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="glass-toolbar glass-toolbar--fixed" data-refract>
+    <nav class="glass-toolbar__content" aria-label="Main">
+      <a class="glass-toolbar__brand" href="#top">Northwind</a>
+      <div class="links">
+        <a href="#top" aria-current="page">Stories</a>
+        <a href="#top">Guides</a>
+        <a href="#top">About</a>
+      </div>
+      <div class="glass-toolbar__actions">
+        <div class="glass-menu glass-menu--end">
+          <button class="glass-menu__trigger" type="button" id="account-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">Ada</button>
+          <div class="glass-menu__list" id="account-menu" role="menu" aria-labelledby="account-btn">
+            <div class="glass-menu__item" role="menuitem"><span class="glass-menu__label">Profile</span></div>
+            <div class="glass-menu__item" role="menuitem"><span class="glass-menu__label">Settings</span></div>
+            <div class="glass-menu__separator" role="separator"></div>
+            <div class="glass-menu__item" role="menuitem"><span class="glass-menu__label">Sign out</span></div>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <h1>Stories worth slowing down for.</h1>
+      <p>The header is glass because the page scrolls under it. The cards below are content: solid, never glass.</p>
+    </section>
+    <div class="grid">
+      <article class="post"><i style="--a:#ff7a59;--b:#c2185b"></i><div><h2>Notes from the coast</h2><p>Six days, one camera, no plan.</p></div></article>
+      <article class="post"><i style="--a:#06b6d4;--b:#3b82f6"></i><div><h2>Cold water</h2><p>Why we swim before sunrise.</p></div></article>
+      <article class="post"><i style="--a:#8b5cf6;--b:#ec4899"></i><div><h2>The night market</h2><p>Lanterns, steam and noise.</p></div></article>
+      <article class="post"><i style="--a:#22c55e;--b:#0ea5e9"></i><div><h2>Green rooms</h2><p>A house full of plants.</p></div></article>
+      <article class="post"><i style="--a:#f59e0b;--b:#ef4444"></i><div><h2>Desert light</h2><p>Chasing the last hour.</p></div></article>
+      <article class="post"><i style="--a:#64748b;--b:#0f172a"></i><div><h2>Grey days</h2><p>In praise of overcast.</p></div></article>
+    </div>
+  </main>
+
+  <div class="fab-dock">
+    <div class="glass-fab">
+      <button class="glass-fab__trigger" type="button" aria-expanded="false" aria-controls="create-actions" aria-label="Create" data-refract data-glass-press><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <div class="glass-fab__actions" id="create-actions" role="group" aria-label="Create">
+        <button class="glass-fab__action" type="button" data-refract><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg><span class="glass-fab__label">New story</span></button>
+        <button class="glass-fab__action" type="button" data-refract><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m3 17 5-4 4 3 3-2 6 4"/></svg><span class="glass-fab__label">Add photo</span></button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

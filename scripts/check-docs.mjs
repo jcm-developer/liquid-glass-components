@@ -178,6 +178,10 @@ for (const file of snippets.filter((f) => f.endsWith('.css'))) {
   const m = read(`${SNIPPETS}/${file}`).match(/Liquid Glass Components v(\d+\.\d+\.\d+)/);
   versions.set(file, m ? m[1] : 'missing');
 }
+for (const file of readdirSync(join(ROOT, 'skills/liquid-glass/examples')).filter((f) => f.endsWith('.html'))) {
+  const m = read(`skills/liquid-glass/examples/${file}`).match(/Liquid Glass Components v(\d+\.\d+\.\d+)/);
+  versions.set(`examples/${file}`, m ? m[1] : 'missing');
+}
 for (const file of readdirSync(join(ROOT, SNIPPETS, 'js')).filter((f) => f.endsWith('.js'))) {
   const m = read(`${SNIPPETS}/js/${file}`).match(/Liquid Glass Components v(\d+\.\d+\.\d+)/);
   versions.set(`js/${file}`, m ? m[1] : 'missing');

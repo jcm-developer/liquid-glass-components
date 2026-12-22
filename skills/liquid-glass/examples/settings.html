@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!--
+  Example screen: a settings sheet. The sheet is the one glass surface; the fields, the select,
+  the segmented control and the toggle inside it turn flat by themselves (no glass on glass),
+  and the select's list turns near solid. usage/dialog.js-style script opens it.
+  Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+-->
+<html lang="en" data-glass-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings sheet: Liquid Glass Components example</title>
+  <link rel="stylesheet" href="../snippets/liquid-glass.css">
+  <script src="../snippets/liquid-glass.js" defer></script>
+  <style>
+    /* Page layout only: the components come from the snippets as they are. */
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; color: #f5f5f7; font: 16px/1.5 system-ui, sans-serif;
+      background: radial-gradient(circle at 25% 25%, #ff7a59, transparent 50%), radial-gradient(circle at 75% 35%, #8b5cf6, transparent 50%), radial-gradient(circle at 50% 85%, #06b6d4, transparent 55%), #140c24; }
+    .form { display: grid; gap: 16px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <button class="glass-btn glass-btn--prominent" type="button" data-dialog="settings" data-refract>Edit profile</button>
+
+  <dialog class="glass-modal glass-modal--sheet" id="settings" aria-labelledby="settings-title">
+    <div class="glass-modal__panel" data-refract data-refract-bezel="28">
+      <div class="glass-modal__grabber" aria-hidden="true"></div>
+      <header class="glass-modal__header"><h2 class="glass-modal__title" id="settings-title">Profile</h2></header>
+      <div class="glass-modal__body">
+        <form class="form" id="profile-form">
+          <div class="glass-field">
+            <label class="glass-field__label" for="name">Name</label>
+            <input class="glass-input" id="name" type="text" autocomplete="name" value="Ada Lovelace">
+          </div>
+          <div class="glass-field">
+            <label class="glass-field__label" for="mail">Email</label>
+            <input class="glass-input" id="mail" type="email" autocomplete="email" aria-describedby="mail-hint" value="ada@example.com">
+            <p class="glass-field__hint" id="mail-hint">Receipts and sign-in links go here.</p>
+          </div>
+          <div class="glass-select">
+            <span class="glass-select__label" id="lang-label">Language</span>
+            <div class="glass-select__field">
+              <button class="glass-select__trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-list" aria-labelledby="lang-label lang-value">
+                <span class="glass-select__value" id="lang-value">English</span>
+                <svg class="glass-select__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="glass-select__list" id="lang-list" role="listbox" aria-labelledby="lang-label">
+                <div class="glass-select__option" role="option" aria-selected="true" data-value="en">English</div>
+                <div class="glass-select__option" role="option" aria-selected="false" data-value="es">Español</div>
+                <div class="glass-select__option" role="option" aria-selected="false" data-value="fr">Français</div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <span id="digest-label">Weekly digest</span>
+            <div class="glass-segmented" role="radiogroup" aria-labelledby="digest-label">
+              <button class="glass-segmented__option" type="button" role="radio" aria-checked="true">On</button>
+              <button class="glass-segmented__option" type="button" role="radio" aria-checked="false">Off</button>
+            </div>
+          </div>
+          <div class="row">
+            <span id="private-label">Private profile</span>
+            <button class="glass-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="private-label"><span class="glass-toggle__thumb"></span></button>
+          </div>
+        </form>
+      </div>
+      <footer class="glass-modal__actions">
+        <button class="glass-btn glass-btn--plain" type="button" data-close>Cancel</button>
+        <button class="glass-btn glass-btn--plain glass-btn--prominent" type="button" data-close>Save</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <script>
+    // Opens the sheet from its [data-dialog] button; a press outside or [data-close] closes it
+    // (the same as usage/dialog.js).
+    document.querySelectorAll('[data-dialog]').forEach((button) => {
+      const dialog = document.getElementById(button.dataset.dialog);
+      button.addEventListener('click', () => dialog.showModal());
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog || e.target.closest('[data-close]')) dialog.close();
+      });
+    });
+    // Opened straight away when the page is a preview (examples on the landing).
+    if (new URLSearchParams(location.search).has('open')) document.getElementById('settings').showModal();
+  </script>
+</body>
+</html>
