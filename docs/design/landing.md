@@ -93,7 +93,7 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
    "Code" opens a drawer with the component's animated and
    static copies (animated first, and shown by default), each as HTML, CSS and JS, and "Copy all"
    ([components.md](../domains/components.md#usage-files-and-the-two-copies)). A component with
-   one version (Search, Toast, Checkbox, Spinner) shows no version switch, and the note under
+   one version (Search, Date Picker, Toast, Checkbox, Spinner) shows no version switch, and the note under
    the bar says why. Above the code,
    a sandboxed iframe (`#drawer-preview`, `showPreview`) renders the copy shown, so the visitor
    sees what the snippet gives before pasting it. The page it renders is `page()` in
@@ -189,6 +189,8 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
 - The Command Palette card is a live inline palette. Its `⌘K` button, and the shortcut anywhere on
   the page, open the page's own (`#page-palette`), which jumps to a component; the page script
   builds its rows from the gallery's cards before the engine starts.
+- The Date Picker card sets `--glass-date-day: 27px`, so its open month fits the stage; a copy
+  keeps the 40px default.
 - The Composer card really sends: the page answers `glass:send` with a toast.
 - The Sidebar card shows the rail. Its neighbour (`.side-content`) is set below it, since
   `.wall-mini > *` would otherwise put both on one layer and paint the text over the open rail.

@@ -11,7 +11,7 @@
 [![Live demo](https://img.shields.io/badge/live_demo-open-7c5cff?style=flat-square)](https://jcm-developer.github.io/liquid-glass-components/)
 [![MIT License](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
 [![Version](https://img.shields.io/badge/version-3.1.0-4f7cff?style=flat-square)](docs/operations.md#versioning)
-[![Components](https://img.shields.io/badge/components-34-19c6e6?style=flat-square)](#components)
+[![Components](https://img.shields.io/badge/components-35-19c6e6?style=flat-square)](#components)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-ff6fae?style=flat-square)](#quick-start)
 [![CI](https://img.shields.io/github/actions/workflow/status/jcm-developer/liquid-glass-components/ci.yml?branch=main&label=docs%20check&style=flat-square)](.github/workflows/ci.yml)
 
@@ -87,6 +87,7 @@ For whole screens that combine them (a website shell, an app screen, a settings 
 | Toolbar | `glass-toolbar.css` | Floating pill of tools that buds contextual tools; a header that splits in two on scroll |
 | Segmented Control | `glass-segmented.css` | Selection that slides and stretches |
 | Select | `glass-select.css` | List that stretches out of its button on a liquid neck |
+| Date Picker | `glass-date.css` | The button unfolds into a month grid; months slide, the chosen day wells up like a drop |
 | Toggle | `glass-toggle.css` | Thumb that becomes a lens while pressed |
 | Checkbox | `glass-checkbox.css` | Native checkbox whose fill wells up as a drop while the tick draws itself |
 | Radio | `glass-radio.css` | Native radio whose fill flows from the old choice to the new one |
@@ -143,9 +144,9 @@ For whole screens that combine them (a website shell, an app screen, a settings 
 it over photos, video, wallpapers or scrolling content.
 
 <!-- engine-sizes:start -->
-`liquid-glass.js` (309.4 KB, 83.4 KB gzipped) holds every behaviour. To ship less, load
+`liquid-glass.js` (321.8 KB, 86.7 KB gzipped) holds every behaviour. To ship less, load
 `js/core.js` (refraction, springs, press) and then only the modules you use, in this order:
-`indicator`, `toggle`, `input`, `composer`, `radio`, `slider`, `progress`, `stepper`, `dock`, `nav-bar`, `page-control`, `reveal`, `tooltip`, `fab`, `badge`, `context-menu`, `modal`, `command`, `toolbar`, `popup`, `select`, `menu`, `popover`, `sweep`, `toast`, `search`. The select, menus, popover and search also need
+`indicator`, `toggle`, `input`, `composer`, `radio`, `slider`, `progress`, `stepper`, `dock`, `nav-bar`, `page-control`, `reveal`, `tooltip`, `fab`, `badge`, `context-menu`, `modal`, `command`, `toolbar`, `popup`, `select`, `menu`, `popover`, `date`, `sweep`, `toast`, `search`. The select, menus, popover and search also need
 `popup.js` before them.
 
 ```html
@@ -157,7 +158,7 @@ Sizes at v3.1.0, unminified and gzipped:
 
 | Module | Size | Gzip | Needed by |
 |---|---|---|---|
-| `core.js` | 35.0 KB | 11.5 KB | Everything: refraction, springs, the liquid press |
+| `core.js` | 35.1 KB | 11.6 KB | Everything: refraction, springs, the liquid press |
 | `indicator.js` | 16.4 KB | 5.3 KB | Segmented Control, Tab Bar, Sidebar |
 | `toggle.js` | 1.1 KB | 0.6 KB | Toggle, Settings List |
 | `input.js` | 4.5 KB | 1.8 KB | Input |
@@ -177,14 +178,15 @@ Sizes at v3.1.0, unminified and gzipped:
 | `modal.js` | 13.8 KB | 4.5 KB | Command Palette, Modal, Sheet |
 | `command.js` | 9.6 KB | 3.4 KB | Command Palette |
 | `toolbar.js` | 6.4 KB | 2.3 KB | Toolbar |
-| `popup.js` | 44.7 KB | 13.6 KB | Search, Select, Menu, Popover |
+| `popup.js` | 44.7 KB | 13.6 KB | Search, Select, Date Picker, Menu, Popover |
 | `select.js` | 6.1 KB | 1.9 KB | Select |
 | `menu.js` | 6.0 KB | 2.0 KB | Menu |
-| `popover.js` | 3.1 KB | 1.2 KB | Popover |
+| `popover.js` | 3.1 KB | 1.2 KB | Date Picker, Popover |
+| `date.js` | 12.3 KB | 4.2 KB | Date Picker |
 | `sweep.js` | 49.1 KB | 15.5 KB | Sweep |
 | `toast.js` | 27.5 KB | 8.2 KB | Toast |
 | `search.js` | 30.8 KB | 9.5 KB | Search |
-| `liquid-glass.js` | 309.4 KB | 83.4 KB | All of the above in one file |
+| `liquid-glass.js` | 321.8 KB | 86.7 KB | All of the above in one file |
 <!-- engine-sizes:end -->
 
 > [!TIP]

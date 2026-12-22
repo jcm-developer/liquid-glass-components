@@ -49,6 +49,7 @@ const MODULES = [
   'select.js',
   'menu.js',
   'popover.js',
+  'date.js',
   'sweep.js',
   'toast.js',
   'search.js',

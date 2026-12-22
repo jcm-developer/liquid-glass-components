@@ -503,6 +503,7 @@
     .list-demo > .glass-list { width: min(100%, 330px); }
     .composer-demo { max-width: calc(100% - 32px); }
     .command-demo { width: min(100% - 32px, 480px); }
+    .date-demo { --glass-date-day: 27px; }
     .chip-demo { justify-content: center; max-width: 300px; }
     .prog-demo { display: grid; gap: 10px; width: 270px; padding: 18px 20px 22px; font-weight: 500; font-size: 0.94rem; }
     .prog-row { display: flex; justify-content: space-between; }
@@ -852,7 +853,7 @@
             </h1>
           </div>
           <div class="hero-side">
-            <p><strong>34 accessible components and an AI skill</strong> that teach your coding agent real refraction, specular light and spring motion. Pure CSS and vanilla JS, no build step.</p>
+            <p><strong>35 accessible components and an AI skill</strong> that teach your coding agent real refraction, specular light and spring motion. Pure CSS and vanilla JS, no build step.</p>
           </div>
         </div>
 
@@ -919,7 +920,7 @@
         </div>
 
         <div class="stats" aria-label="Project facts">
-          <div class="stat"><b>34</b><span>Components</span></div>
+          <div class="stat"><b>35</b><span>Components</span></div>
           <div class="stat"><b>6</b><span>AI agents</span></div>
           <div class="stat" id="stat-css" hidden><b></b><span>CSS gzip</span></div>
           <div class="stat" id="stat-js" hidden><b></b><span>JS gzip</span></div>
@@ -1049,7 +1050,7 @@
           </div>
         </section>
         <section class="g-section" id="c-inputs" aria-labelledby="c-inputs-title">
-          <header class="g-head"><h3 id="c-inputs-title">Inputs</h3><span class="g-count">11</span><p>Fields, choices and values, each with its own way of moving.</p></header>
+          <header class="g-head"><h3 id="c-inputs-title">Inputs</h3><span class="g-count">12</span><p>Fields, choices and values, each with its own way of moving.</p></header>
           <div class="gallery">
             <article class="card spot g-card" data-component="toggle">
               <div class="g-stage wall-mini glass-demo" data-wall="ocean" data-glass-scheme="dark">
@@ -1161,6 +1162,15 @@
                 </div>
               </div>
               <footer class="g-meta"><div><h4>Select</h4><p>The list stretches out of its button</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
+            </article>
+            <article class="card spot g-card" data-component="date-picker">
+              <div class="g-stage wall-mini glass-demo" data-wall="ocean" data-glass-scheme="dark">
+                <div class="glass-popover glass-date date-demo" data-label="Due date">
+                  <button class="glass-popover__trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="date-demo-panel" data-refract><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span class="glass-popover__label">Pick a date</span></button>
+                  <div class="glass-popover__panel" id="date-demo-panel" role="dialog" aria-label="Choose a date" data-refract data-refract-bezel="16"></div>
+                </div>
+              </div>
+              <footer class="g-meta"><div><h4>Date Picker</h4><p>A button unfolds into its month; the chosen day wells up</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
             <article class="card spot g-card" data-component="input">
               <div class="g-stage wall-mini glass-demo" data-wall="ocean" data-glass-scheme="dark">

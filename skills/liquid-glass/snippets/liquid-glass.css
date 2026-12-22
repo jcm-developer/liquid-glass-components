@@ -1828,6 +1828,223 @@
 }
 
 /**
+ * Date picker: a button that unfolds into a month grid. The months slide past each other and
+ * the chosen day wells up like a drop.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-popover.css. Needs liquid-glass.js (it builds the month, and runs the keys and the motion).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-popover glass-date" data-value="2026-05-14" data-label="Due date" data-name="due">
+ *     <button class="glass-popover__trigger" type="button" aria-haspopup="dialog"
+ *             aria-expanded="false" aria-controls="due-panel" data-refract>
+ *       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>
+ *       <span class="glass-popover__label">Pick a date</span>
+ *     </button>
+ *     <div class="glass-popover__panel" id="due-panel" role="dialog" aria-label="Choose a date"
+ *          data-refract data-refract-bezel="20"></div>
+ *   </div>
+ *
+ *   el.addEventListener('glass:change', (e) => save(e.detail.value)); // '2026-05-14'
+ *
+ *   Attributes on .glass-date: data-value (YYYY-MM-DD; set it at any time, or remove it to
+ *   clear), data-min and data-max, data-name (adds a hidden input for forms), data-label (named
+ *   before the date on the button), data-week-start (1 Monday to 7 Sunday; the language's own by
+ *   default), data-prev and data-next (the names of the month buttons, in English by default).
+ *   Months, weekdays and dates follow the nearest lang attribute.
+ *   Keys: arrows by day and week, Home and End in the week, Page Up and Page Down by month, with
+ *   Shift by year, Enter or Space picks, Escape closes.
+ *   --glass-date-day (40px) is the side of a day. For a date the visitor knows by heart, such as
+ *   a birthday, use a plain field.
+ */
+
+/* ── Base ── */
+
+.glass-date { --glass-date-day: 40px; }
+
+.glass-date .glass-popover__panel {
+  gap: 4px;
+  width: calc(var(--glass-date-day) * 7 + 24px);
+  padding: 12px;
+}
+
+.glass-date__bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+}
+
+.glass-date__month {
+  flex: 1;
+  padding-inline-start: 8px;
+  /* Follows the day down, so a small grid keeps its month on one line */
+  font-size: min(1rem, calc(var(--glass-date-day) * 0.5));
+  white-space: nowrap;
+  font-weight: var(--glass-font-weight-heading);
+  letter-spacing: -0.01em;
+}
+/* Only the first letter: some languages write months in lower case */
+.glass-date__month::first-letter { text-transform: uppercase; }
+
+.glass-date__nav {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--glass-duration-fast),
+    scale var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-date__nav:hover { background: var(--glass-fill-hover); }
+.glass-date__nav:active { scale: var(--glass-press-scale); }
+.glass-date__nav:disabled { opacity: 0.35; pointer-events: none; }
+.glass-date__nav:focus-visible { outline: 2px solid transparent; box-shadow: var(--glass-focus-ring); }
+.glass-date__nav svg {
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--glass-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[dir="rtl"] .glass-date__nav svg { rotate: 180deg; }
+
+.glass-date__grid {
+  display: block;
+  overflow: clip;
+  /* Room for the focus ring of the days at the edge */
+  overflow-clip-margin: 6px;
+  border-spacing: 0;
+}
+.glass-date__grid thead,
+.glass-date__grid tbody { display: block; }
+.glass-date__grid tr {
+  display: grid;
+  grid-template-columns: repeat(7, var(--glass-date-day));
+}
+
+.glass-date__grid th {
+  padding: 2px 0 4px;
+  color: var(--glass-text-secondary);
+  font-size: 0.75rem;
+  font-weight: var(--glass-font-weight-heading);
+  line-height: 1.3;
+  text-align: center;
+}
+.glass-date__grid abbr { text-decoration: none; }
+
+.glass-date__day {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  height: var(--glass-date-day);
+  padding: 0;
+  border-radius: 50%;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.glass-date__day::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: 50%;
+  transition: background var(--glass-duration-fast);
+}
+.glass-date__day:hover::before { background: var(--glass-fill-hover); }
+/* The days of the months around: quieter, and still a press away */
+.glass-date__day--out { color: var(--glass-text-secondary); opacity: 0.6; }
+
+.glass-date__day[aria-current="date"] { font-weight: 700; }
+.glass-date__day[aria-current="date"]::before { box-shadow: inset 0 0 0 1.5px currentColor; }
+
+.glass-date__day[aria-selected="true"] {
+  color: #ffffff;
+  font-weight: var(--glass-font-weight-heading);
+  opacity: 1;
+  text-shadow: none;
+}
+.glass-date__day[aria-selected="true"]::before { background: var(--glass-accent); box-shadow: none; }
+
+.glass-date__day:focus { outline: 1px solid transparent; }
+.glass-date__day:focus-visible {
+  z-index: 1;
+  outline: 2px solid transparent;
+  box-shadow: var(--glass-focus-ring);
+}
+
+.glass-date__day[aria-disabled="true"] {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.glass-date__day[aria-disabled="true"]:hover::before { background: none; }
+
+/* ── Motion ── */
+
+/* A new month comes in from the side it lies on; the chosen day wells up */
+.glass-date__days.is-next { animation: glass-date-in var(--glass-duration-spring) var(--glass-easing-spring); }
+.glass-date__days.is-prev { --glass-date-from: -36px; animation: glass-date-in var(--glass-duration-spring) var(--glass-easing-spring); }
+[dir="rtl"] .glass-date__days { --glass-date-from: -36px; }
+[dir="rtl"] .glass-date__days.is-prev { --glass-date-from: 36px; }
+@keyframes glass-date-in {
+  from { translate: var(--glass-date-from, 36px) 0; opacity: 0; filter: blur(3px); }
+  30% { opacity: 1; filter: blur(0); }
+}
+.glass-date__day.is-picked::before { animation: glass-date-drop var(--glass-duration-spring) var(--glass-easing-spring); }
+@keyframes glass-date-drop {
+  from { scale: 0.3; }
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-date__day--out,
+  .glass-date__grid th { color: inherit; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-date__day--out { opacity: 0.8; }
+  .glass-date__day--out,
+  .glass-date__grid th { color: inherit; }
+  .glass-date__day[aria-selected="true"] { color: #ffffff; opacity: 1; outline: 2px solid currentColor; }
+  .glass-date__nav { outline: 1px solid currentColor; outline-offset: -1px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-date__nav,
+  .glass-date__day::before { transition: none; }
+  .glass-date__days.is-next,
+  .glass-date__days.is-prev,
+  .glass-date__day.is-picked::before { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-date__nav { color: ButtonText; }
+  .glass-date__day { outline: 0; }
+  .glass-date__day[aria-disabled="true"] { color: GrayText; opacity: 1; }
+  .glass-date__day[aria-current="date"] { outline: 1px solid CanvasText; }
+  .glass-date__day[aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .glass-date__day[aria-selected="true"]::before { background: none; }
+  .glass-date__nav:focus-visible,
+  .glass-date__day:focus-visible { outline: 3px solid Highlight; outline-offset: 1px; }
+}
+
+/**
  * Dock with flat app icons and proximity magnification.
  *
  * Liquid Glass Components v3.1.0. Requires tokens.css. Optional: liquid-glass.js (proximity magnification, refraction).

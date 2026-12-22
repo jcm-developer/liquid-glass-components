@@ -40,6 +40,7 @@
  *       .glass-menu--stretch stretches out of its button like the select
  *   .glass-popover     button that unfolds into its panel; the label comes back letter by letter
  *       (menus: arrow keys, Home and End, typeahead, checkbox and radio rows)
+ *   .glass-date        date picker: a month grid inside a popover, with the ARIA grid keys
  *   .glass-toggle      aria-checked switching
  *   .glass-input       shakes like gel each time aria-invalid turns "true"; .glass-field__reveal
  *       shows and hides a password
@@ -82,7 +83,7 @@
  *   data-glass-auto="off"        skips auto-init; call LiquidGlass.init() yourself
  *
  * Events: 'glass:change' bubbles from indicators ({ item, value, index }), toggles
- * ({ checked }) and selects ({ value, item }); 'glass:select' from menus ({ value, item, checked })
+ * ({ checked }), selects ({ value, item }) and date pickers ({ value }); 'glass:select' from menus ({ value, item, checked })
  * and command palettes ({ value, item }), and floating action buttons ({ item, index }); 'glass:send' from composers ({ value }), which
  * keep their text when it is cancelled.
  */

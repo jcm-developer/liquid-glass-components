@@ -33,7 +33,7 @@ JavaScript only.
    and draggable selection indicators), switch toggling, slider fill and dock magnification.
    Static or animated: when the user wants "just the look", or no JavaScript, leave the engine
    out. Every component still looks right, but many need a few motion-free lines to open or
-   keep their state (a menu, a select, a toggle, the dialogs), and Search, Toast and Sweep need
+   keep their state (a menu, a select, a toggle, the dialogs), and Search, Date Picker, Toast and Sweep need
    the engine. [What each component needs](#what-each-component-needs) names the script; take
    it from the component's `usage` in `catalog.json`, never by guessing (Menu and Popover share
    `usage/popup.static.js`, the dialogs use `usage/dialog.js`). When they want motion, load the
@@ -389,6 +389,7 @@ short:
 | A text field with a label, a hint or an error; a password with an eye | `glass-input` inside `glass-field` (`glass-field__control` and `__reveal` for the eye) |
 | The message bar of a chat or an AI assistant | `glass-composer`, one at the bottom over the conversation; listen for `glass:send` |
 | A choice from a list of options, like `<select>` | `glass-select` |
+| One date, picked from a month | `glass-date` on a `glass-popover`; a date known by heart (a birthday) is a `glass-input` |
 | A search over several kinds of thing (apps, files, people) with results under the field | `glass-search` with `LiquidGlass.search()`; a plain field is `glass-input` |
 | A message that something happened, with an optional action (Undo) | `glass-toast` via `LiquidGlass.toast()`, never for errors the user must act on |
 | The one press that changes the whole screen (pay, sign in, publish) | `glass-sweep` via `LiquidGlass.sweep()`, once per app, never on ordinary links |
@@ -426,6 +427,7 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `catalog.json` | Every component: its section, CSS files, engine behaviour and whether it has static and animated versions |
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
 | `glass-dock.css` | Dock with proximity magnification |
+| `glass-date.css` | Date picker: a popover with a month grid, built by the engine (`glass:change`, `YYYY-MM-DD`) |
 | `glass-command.css` | Command palette: a dialog with a search field over grouped commands, opened with ⌘K |
 | `glass-composer.css` | Composer: a chat message field that grows, with attach, suggestions and send |
 | `glass-list.css` | Settings list: grouped flat rows (value, switch, chevron) inside one glass panel |
@@ -464,7 +466,7 @@ all four accessibility fallbacks.
 From `catalog.json`, which is the source: read a component's `css`, `js` and `usage` there
 rather than guessing a file name. Stylesheets come after `tokens.css`; engine modules come
 after `js/core.js` (or load the whole `liquid-glass.js`). "Without the engine" is the script
-its static copy needs to open or keep its state. Search, Toast and Sweep have no static copy:
+its static copy needs to open or keep its state. Search, Date Picker, Toast and Sweep have no static copy:
 they are the engine's API. A script outside `.static.js` also runs with the engine.
 
 | Component | Stylesheets | Without the engine | With the engine |
@@ -482,6 +484,7 @@ they are the engine's API. A script outside `.static.js` also runs with the engi
 | `search` | `glass-search.css` | No static copy | `popup.js`, `search.js`; `usage/search.animated.js` |
 | `segmented` | `glass-segmented.css` | `usage/segmented.static.js` | `indicator.js` |
 | `select` | `glass-select.css` | `usage/select.static.js` | `popup.js`, `select.js` |
+| `date-picker` | `glass-date.css`, `glass-popover.css` | No static copy | `popup.js`, `popover.js`, `date.js` |
 | `input` | `glass-input.css` | `usage/input.static.js` | `input.js` |
 | `composer` | `glass-composer.css`, `glass-surface.css` | `usage/composer.static.js` | `composer.js` |
 | `tab-bar` | `glass-tab-bar.css` | `usage/tab-bar.static.js` | `indicator.js` |

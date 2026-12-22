@@ -131,6 +131,14 @@ the list's height rides `SPRING_COMMAND_FIT` to its results. Picking fires a can
 `COMMAND_RESET`, when it is back in its button. `data-glass-shortcut` is one letter, with Command
 or Control; it does nothing while another dialog is open.
 
+**Date pickers.** `initDate` builds the month inside a `.glass-date` popover, which still opens
+and closes it (a day carries `data-glass-close`). Days are `Date`s at midnight UTC, so a clock
+change never skips one; only `today()` reads local time. `data-value` is the state: a pick writes
+it and fires `glass:change` (`{ value }`), and a `MutationObserver` follows a page that sets it.
+A new date replaces the popover's label, which is then split into letters again (`spellOut`).
+Within a month only the tab stop moves; a new month replaces the `tbody`, and focus waits on the
+panel meanwhile, or the popover would take the removed day for focus leaving.
+
 **Steppers.** `initStepper` reads `data-min`, `data-max` and `data-step`, moves the value
 on its `[data-glass-step]` buttons and the arrow keys, and fires `glass:change` (`{ value }`).
 A change swaps the output for a rolling pair of spans and springs `--glass-stepper-roll` from
@@ -338,6 +346,7 @@ selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlas
 | `select.js` | `.glass-select` | popup |
 | `menu.js` | `.glass-menu` | popup |
 | `popover.js` | `.glass-popover` | popup |
+| `date.js` | `.glass-date` | popup, popover |
 | `sweep.js` | `sweep()` | core |
 | `toast.js` | `toast()`, `toaster()` | core |
 | `search.js` | `search()` | popup |
