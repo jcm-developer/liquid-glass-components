@@ -122,6 +122,15 @@ rides `SPRING_COMPOSER_GROW` to what the text asks for (`wanted`), and the pixel
 (`--glass-composer-sx`, `-sy` under `is-liquid`); sending squashes it and plays the arrow
 (`is-sending`).
 
+**Command palettes.** `initCommand` keeps focus in the field and moves `aria-activedescendant`
+over the rows of a `.glass-command`; a row stays while its text and `data-keywords` hold every
+word typed. One `.glass-command__light` rides `SPRING_COMMAND_LIGHT` to the active row and
+stretches with its speed, never past the last row (that would give the list a scrollbar), and
+the list's height rides `SPRING_COMMAND_FIT` to its results. Picking fires a cancelable
+`glass:select` (`{ value, item }`) and closes the dialog, whose field is emptied only after
+`COMMAND_RESET`, when it is back in its button. `data-glass-shortcut` is one letter, with Command
+or Control; it does nothing while another dialog is open.
+
 **Steppers.** `initStepper` reads `data-min`, `data-max` and `data-step`, moves the value
 on its `[data-glass-step]` buttons and the arrow keys, and fires `glass:change` (`{ value }`).
 A change swaps the output for a rolling pair of spans and springs `--glass-stepper-roll` from
@@ -323,6 +332,7 @@ selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlas
 | `badge.js` | `.glass-badge` | core |
 | `context-menu.js` | `.glass-context` | core |
 | `modal.js` | `.glass-modal` | core |
+| `command.js` | `.glass-command` | core (`modal.js` for the grow) |
 | `toolbar.js` | `.glass-toolbar--bud`, `.glass-toolbar--condense` | core |
 | `popup.js` | Adds the liquid popup (`createPopup`, `createGoo`, `paintGoo`, `placePanel`, `dismissOutside`, `typeahead`...) to `_core` | core |
 | `select.js` | `.glass-select` | popup |

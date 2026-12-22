@@ -21,6 +21,7 @@ All under `skills/liquid-glass/snippets/`.
 | `catalog.json` | The catalogue: one entry per component (see below) |
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
 | `glass-dock.css` | Dock with proximity magnification |
+| `glass-command.css` | Command palette: field and grouped rows in a `glass-modal` panel (filter, keys and motion in the engine or `usage/command.static.js`) |
 | `glass-composer.css` | Composer: message field that grows, flat attach and send buttons and suggestions, on a `glass-surface` form (behaviour in the engine or `usage/composer.static.js`) |
 | `glass-list.css` | Settings list: grouped flat rows inside a `glass-surface` panel; the switches are `glass-toggle` |
 | `glass-nav-bar.css` | Screen navigation bar with glass groups, collapsing title and scroll edge |
@@ -216,6 +217,10 @@ What makes the components read as one set. A new component follows these before 
   must have a placeholder: with text the send button's drop (`::before`) wells up and the
   suggestions fold away. `field-sizing: content` grows the field; the scripts set its height
   only where that is missing (static) or to ride a spring (engine).
+- **Command palette.** `.glass-command` is a layout on `.glass-modal`: opening, closing and the
+  grow are the modal's, and the backdrop press is `usage/dialog.js`. Its panel is tinted with
+  `--glass-solid-bg`, since it holds a list to read. The engine marks the list `is-enhanced` and
+  its light replaces the active row's own fill. `glass-modal--inline` shows it in the page.
 - **Surging progress.** `.glass-progress` reads its fill from `--glass-progress` (0 to 1).
   The engine derives it from `aria-valuenow` and springs it, and `--glass-progress-surge`
   swells the bead at the head of the fill while it moves (`is-liquid` turns the CSS

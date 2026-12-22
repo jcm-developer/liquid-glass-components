@@ -43,6 +43,7 @@ const MODULES = [
   'badge.js',
   'context-menu.js',
   'modal.js',
+  'command.js',
   'toolbar.js',
   'popup.js',
   'select.js',

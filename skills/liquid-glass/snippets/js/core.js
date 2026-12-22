@@ -53,6 +53,7 @@
  *   .glass-context     context menu that wells up from the press point; long press, keys
  *   .glass-modal       a centred dialog grows out of the button that opened it and goes back
  *       into it; a sheet drags between detents, and its top bulges when pulled past its top
+ *   .glass-command     command palette: filters its rows, arrow keys and Enter, Command K opens it
  *   .glass-toolbar--bud  contextual tools that bud off their pill on a neck while .is-open;
  *       buttons with aria-controls toggle them
  *   .glass-toolbar--condense  a header that splits into two drops, brand and actions, on scroll
@@ -82,7 +83,7 @@
  *
  * Events: 'glass:change' bubbles from indicators ({ item, value, index }), toggles
  * ({ checked }) and selects ({ value, item }); 'glass:select' from menus ({ value, item, checked })
- * and floating action buttons ({ item, index }); 'glass:send' from composers ({ value }), which
+ * and command palettes ({ value, item }), and floating action buttons ({ item, index }); 'glass:send' from composers ({ value }), which
  * keep their text when it is cancelled.
  */
 (function (global) {

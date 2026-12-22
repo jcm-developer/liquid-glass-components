@@ -53,6 +53,8 @@ Selection and state live in ARIA attributes, and some behaviours change them:
 - Selects fire `glass:change` (`{ value, item }`); menus fire `glass:select`
   (`{ value, item, checked }`); floating action buttons fire `glass:select` (`{ item, index }`);
   steppers and page controls fire `glass:change` (`{ value }`, `{ index }`).
+- Command palettes fire `glass:select` (`{ value, item }`). The engine reads the rows once, so
+  render them all before `init` and let it hide the ones that do not match.
 - Composers fire `glass:send` (`{ value }`) and then empty their field. When your state holds the
   text (a controlled field), call `preventDefault()` on the event and clear the state yourself.
 

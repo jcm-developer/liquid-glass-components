@@ -1,0 +1,24 @@
+<button class="glass-btn" type="button" data-dialog="palette" data-refract>Commands</button>
+
+<dialog class="glass-modal glass-command" id="palette" aria-label="Commands" data-glass-shortcut="k">
+  <div class="glass-modal__panel" data-refract data-refract-bezel="20">
+    <div class="glass-command__bar">
+      <svg class="glass-command__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input class="glass-command__field" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-label="Search commands" placeholder="Type a command" autocomplete="off" spellcheck="false">
+      <kbd class="glass-command__kbd">Esc</kbd>
+    </div>
+    <div class="glass-command__list" id="palette-list" role="listbox" aria-label="Commands">
+      <div class="glass-command__group" role="group" aria-labelledby="palette-go">
+        <div class="glass-command__heading" id="palette-go">Go to</div>
+        <div class="glass-command__item" role="option" data-value="inbox" data-keywords="mail messages"><svg class="glass-command__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13 6.5 5h11L20 13v6H4zM4 13h4.5l1.5 2.5h4l1.5-2.5H20"/></svg><span class="glass-command__label">Inbox</span></div>
+        <div class="glass-command__item" role="option" data-value="calendar" data-keywords="events dates"><svg class="glass-command__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span class="glass-command__label">Calendar</span></div>
+      </div>
+      <div class="glass-command__group" role="group" aria-labelledby="palette-do">
+        <div class="glass-command__heading" id="palette-do">Actions</div>
+        <div class="glass-command__item" role="option" data-value="new-note" data-keywords="create write"><svg class="glass-command__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="glass-command__label">New note</span></div>
+        <div class="glass-command__item" role="option" data-value="theme" data-keywords="dark light appearance"><svg class="glass-command__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span class="glass-command__label">Change theme</span></div>
+      </div>
+    </div>
+    <p class="glass-command__empty" role="status" data-text="No commands match"></p>
+  </div>
+</dialog>

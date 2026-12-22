@@ -372,6 +372,7 @@ short:
 | A short question that must be answered (confirm a delete) | `glass-modal--alert` with `role="alertdialog"`; a list of actions from the bottom is a sheet with `glass-modal__actions--stack` |
 | Actions for one thing on right click or long press (a photo, a file, a message) | `glass-context`; always also reachable another way (a `⋯` menu) |
 | A dialog, or a panel from the bottom on mobile | `glass-modal`, `glass-modal--sheet` |
+| A keyboard way to run any command or jump anywhere (⌘K) | `glass-command`, always a second way to what menus and buttons already do; searching content is `glass-search` |
 | A menu of actions anchored to a button, or a `⋯` menu | `glass-menu`, with `glass-menu--stretch` for a text button |
 | A small panel with a message and a few actions, opened from a button | `glass-popover` |
 | A short label for an icon-only control, shown on hover and focus | `glass-tooltip`; text only, never actions or links (that is a popover) |
@@ -425,6 +426,7 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `catalog.json` | Every component: its section, CSS files, engine behaviour and whether it has static and animated versions |
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
 | `glass-dock.css` | Dock with proximity magnification |
+| `glass-command.css` | Command palette: a dialog with a search field over grouped commands, opened with ⌘K |
 | `glass-composer.css` | Composer: a chat message field that grows, with attach, suggestions and send |
 | `glass-list.css` | Settings list: grouped flat rows (value, switch, chevron) inside one glass panel |
 | `glass-nav-bar.css` | App screen bar (iOS style): back and action groups, collapsing large title, scroll edge. Not a website header |
@@ -493,6 +495,7 @@ they are the engine's API. A script outside `.static.js` also runs with the engi
 | `tooltip` | `glass-tooltip.css`, `glass-button.css` | `usage/tooltip.static.js` | `tooltip.js` |
 | `context-menu` | `glass-context-menu.css` | `usage/context-menu.static.js` | `context-menu.js` |
 | `toast` | `glass-toast.css`, `glass-button.css` | No static copy | `toast.js`; `usage/toast.animated.js` |
+| `command-palette` | `glass-command.css`, `glass-modal.css`, `glass-button.css` | `usage/command.static.js`, `usage/dialog.js` | `modal.js`, `command.js`; `usage/dialog.js` |
 | `modal` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | `modal.js`; `usage/dialog.js` |
 | `alert` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | Core only; `usage/dialog.js` |
 | `sheet` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | `modal.js`; `usage/dialog.js` |

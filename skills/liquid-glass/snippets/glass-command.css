@@ -1,0 +1,223 @@
+/**
+ * Command palette: a dialog with a search field over grouped commands, run from the keyboard.
+ * It grows out of its button, shrinks to its results as you type, and one light glides between
+ * the rows.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-modal.css, glass-button.css. Needs a script: usage/dialog.js opens and closes it, and usage/command.static.js filters and picks, or liquid-glass.js in its place (the filter, the keys, the motion).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <button class="glass-btn" type="button" data-dialog="palette" data-refract>Commands</button>
+ *
+ *   <dialog class="glass-modal glass-command" id="palette" aria-label="Commands" data-glass-shortcut="k">
+ *     <div class="glass-modal__panel" data-refract data-refract-bezel="20">
+ *       <div class="glass-command__bar">
+ *         <svg class="glass-command__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+ *         <input class="glass-command__field" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-label="Search commands" placeholder="Type a command" autocomplete="off" spellcheck="false">
+ *         <kbd class="glass-command__kbd">Esc</kbd>
+ *       </div>
+ *       <div class="glass-command__list" id="palette-list" role="listbox" aria-label="Commands">
+ *         <div class="glass-command__group" role="group" aria-labelledby="palette-go">
+ *           <div class="glass-command__heading" id="palette-go">Go to</div>
+ *           <div class="glass-command__item" role="option" data-value="inbox" data-keywords="mail messages">
+ *             <svg class="glass-command__icon" viewBox="0 0 24 24" aria-hidden="true">…</svg>
+ *             <span class="glass-command__label">Inbox</span>
+ *             <kbd class="glass-command__kbd">G I</kbd>
+ *           </div>
+ *         </div>
+ *       </div>
+ *       <p class="glass-command__empty" role="status" data-text="No commands match"></p>
+ *     </div>
+ *   </dialog>
+ *
+ *   palette.addEventListener('glass:select', (e) => run(e.detail.value));
+ *
+ *   data-glass-shortcut="k" opens it with Command K or Control K. Focus stays in the field: the
+ *   arrows move the light (aria-activedescendant), Enter picks, Escape closes. Every word typed
+ *   must be in a row's text or its data-keywords. Picking fires the bubbling 'glass:select'
+ *   ({ value, item }) and closes it, unless the listener calls preventDefault().
+ *   A palette is a second way to reach things: every command also lives in a menu or a button.
+ */
+
+/* ── Base ── */
+
+/* High on the screen, so the panel shrinks and grows from a top edge that stays put */
+.glass-modal.glass-command:not(.glass-modal--inline) {
+  align-items: flex-start;
+  padding-top: min(14vh, 120px);
+}
+
+/* A list to read, not a sentence: the panel is tinted with the scheme's solid colour */
+.glass-command .glass-modal__panel {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 560px);
+  max-height: min(70vh, 480px);
+  padding: 8px;
+  overflow: hidden;
+  border-radius: var(--glass-radius-lg);
+  background: color-mix(in srgb, var(--glass-solid-bg) 84%, transparent);
+}
+
+.glass-command__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--glass-target);
+  padding: 0 10px;
+}
+
+.glass-command__icon {
+  flex: none;
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--glass-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glass-command__field {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  /* 16px: iOS zooms the page into a smaller field */
+  font: var(--glass-font-weight-body) 1rem/1.4 var(--glass-font-sans);
+  text-shadow: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+}
+/* The only field of the dialog, always focused: the caret and the lit row show it */
+.glass-command__field,
+.glass-command__field:focus,
+.glass-command__field:focus-visible { outline: none; box-shadow: none; }
+.glass-command__field::placeholder { color: var(--glass-text-secondary); opacity: 1; }
+
+.glass-command__kbd {
+  flex: none;
+  color: var(--glass-text-secondary);
+  font: var(--glass-font-weight-body) 0.8rem/1 var(--glass-font-sans);
+  letter-spacing: 0.04em;
+}
+
+.glass-command__list {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 0;
+  margin-top: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--glass-fill) transparent;
+}
+.glass-command__list::before {
+  content: "";
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: block;
+  height: 1px;
+  margin: 0 10px -1px;
+  background: var(--glass-separator);
+}
+
+.glass-command__group { padding-top: 6px; }
+.glass-command__group[hidden],
+.glass-command__item[hidden] { display: none; }
+
+.glass-command__heading {
+  padding: 6px 10px 4px;
+  color: var(--glass-text-secondary);
+  font-size: 0.75rem;
+  font-weight: var(--glass-font-weight-heading);
+  line-height: 1.3;
+}
+
+.glass-command__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border-radius: calc(var(--glass-radius-lg) - 8px);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.glass-command__label { flex: 1; min-width: 0; }
+.glass-command__item[aria-selected="true"] { background: var(--glass-fill); }
+.glass-command__item[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+
+.glass-command__empty {
+  margin: 0;
+  padding: 18px 10px 20px;
+  color: var(--glass-text-secondary);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+.glass-command__empty:empty { display: none; }
+
+/* ── Liquid motion (liquid-glass.js) ── */
+
+/* One light for the whole list, under the rows; it stretches as it travels */
+.glass-command__light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--glass-command-h, 40px);
+  border-radius: calc(var(--glass-radius-lg) - 8px);
+  background: var(--glass-fill);
+  translate: 0 var(--glass-command-y, 0);
+  scale: var(--glass-command-sx, 1) var(--glass-command-sy, 1);
+  pointer-events: none;
+}
+.glass-command__light[hidden] { display: none; }
+.glass-command__list.is-enhanced .glass-command__item[aria-selected="true"] { background: none; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-command .glass-modal__panel { background: var(--glass-solid-bg); }
+}
+
+@media (prefers-contrast: more) {
+  .glass-command .glass-modal__panel { background: var(--glass-solid-bg); }
+  .glass-command__item[aria-selected="true"] { outline: 2px solid currentColor; outline-offset: -2px; }
+  .glass-command__list::before { background: currentColor; }
+  .glass-command__field::placeholder,
+  .glass-command__heading,
+  .glass-command__kbd,
+  .glass-command__empty { color: inherit; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-command__light { scale: 1; transition: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-command .glass-modal__panel { background: Canvas; }
+  .glass-command__light { display: none; }
+  .glass-command__field { color: CanvasText; }
+  .glass-command__item { outline: 0; }
+  .glass-command__item[aria-selected="true"],
+  .glass-command__list.is-enhanced .glass-command__item[aria-selected="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .glass-command__item[aria-selected="true"] .glass-command__kbd { color: inherit; }
+  .glass-command__list::before { background: CanvasText; }
+}
