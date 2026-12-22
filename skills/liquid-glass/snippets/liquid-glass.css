@@ -56,6 +56,9 @@
   --glass-tint-prominent: 0.7;
   --glass-switch-on: var(--glass-accent);       /* set it to #30d158 for the iOS green */
   --glass-danger: #ffb4b4;
+  /* A destructive action's solid fill, the same in both schemes: white on it is 5.4:1 (AA) */
+  --glass-danger-fill: #d70015;
+  --glass-danger-fill-hover: #bf0013;
 
   /* Geometry */
   --glass-radius-xs: 10px;
@@ -2558,7 +2561,8 @@ textarea.glass-input {
  *   It is not modal: no backdrop, no focus trap.
  *
  *   Action sheet: a sheet whose actions stack, one per row: add .glass-modal__actions--stack.
- *   .glass-modal__danger marks the destructive action in either.
+ *   .glass-modal__danger marks the destructive action in either: a solid red fill
+ *   (--glass-danger-fill) with white text, so the label stays AA over any backdrop.
  */
 
 /* ── Base ── */
@@ -2788,8 +2792,16 @@ textarea.glass-input {
 }
 .glass-modal__actions--stack .glass-btn { width: 100%; }
 
+/* The destructive action is a solid fill, not red text: light red on a translucent fill over
+   a bright wallpaper fell to about 3:1. White on --glass-danger-fill is 5.4:1 in both schemes
+   and under every preference, since nothing behind it shows through. */
 .glass-modal__danger,
-.glass-btn--plain.glass-modal__danger { color: var(--glass-danger); }
+.glass-btn--plain.glass-modal__danger {
+  background: var(--glass-danger-fill);
+  color: #ffffff;
+  text-shadow: none;
+}
+.glass-btn--plain.glass-modal__danger:hover { background: var(--glass-danger-fill-hover); }
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
@@ -2833,7 +2845,8 @@ textarea.glass-input {
     backdrop-filter: none !important;
     box-shadow: none;
   }
-  .glass-modal__danger { color: LinkText; }
+  .glass-modal__danger,
+  .glass-btn--plain.glass-modal__danger { background: ButtonFace; color: LinkText; }
   .glass-modal__grabber { background: CanvasText; }
 }
 

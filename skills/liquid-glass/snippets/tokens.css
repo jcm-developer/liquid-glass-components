@@ -52,6 +52,9 @@
   --glass-tint-prominent: 0.7;
   --glass-switch-on: var(--glass-accent);       /* set it to #30d158 for the iOS green */
   --glass-danger: #ffb4b4;
+  /* A destructive action's solid fill, the same in both schemes: white on it is 5.4:1 (AA) */
+  --glass-danger-fill: #d70015;
+  --glass-danger-fill-hover: #bf0013;
 
   /* Geometry */
   --glass-radius-xs: 10px;

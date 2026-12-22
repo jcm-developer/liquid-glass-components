@@ -165,8 +165,9 @@ What makes the components read as one set. A new component follows these before 
 - **One accent.** `--glass-accent` (#0071e3) is the colour of the prominent button, the
   toggle (`--glass-switch-on`), the slider and progress fill (`--glass-track-fill`), checked
   marks, chips, the selected text in the light scheme and the focus halo. It keeps white
-  text at 4.7:1 (AA) in both schemes. The only other colours are `--glass-danger` and the
-  badge red.
+  text at 4.7:1 (AA) in both schemes. The only other colours are `--glass-danger` (red text
+  on menu rows and errors), `--glass-danger-fill` (the solid destructive action in a dialog,
+  white text at 5.4:1) and the badge red.
 - **One icon size.** Icons in controls and rows are `--glass-icon-size` (20px) drawn at
   `--glass-icon-stroke` (1.8); tab bars, the dock and the FAB use `--glass-icon-size-lg`
   (24px). Marks drawn by a control (ticks, chevrons, the radio dot) are sized by it.
