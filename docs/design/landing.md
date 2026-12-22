@@ -32,6 +32,12 @@ Page buttons come in two shapes: labelled pills (`.btn`, `.code-btn`) and icon-o
 (`.icon-btn`), which are bare icons that show a round fill only on hover. An icon action sits
 at the edge of a pill group, never between two pills.
 
+The main action of a view is one solid neutral pill, "Browse components" in both the hero and
+the closing call: `.btn-primary` follows the page theme, `.btn-white` is the same pill on a
+wallpaper, which is always dark. Whatever sits beside it is quieter (the command pill, a glass
+button). The page has one blue, the components' own `--glass-accent`, which also draws the
+page's focus outline; it keeps 3:1 or more on both page backgrounds.
+
 Glass appears only where it has something to refract: on **stages**, rounded frames that hold
 a wallpaper. Page cards, the nav at rest and the terminal are flat.
 
