@@ -1660,8 +1660,13 @@
 
     /* ── Wallpaper feed ── */
 
-    /** Tile heights in feed order; the tallest opens the first row so the heading clears the lens. */
-    const TILE_HEIGHTS = [240, 170, 210, 150, 190, 230, 160, 220, 170, 200];
+    /**
+     * Tile heights in feed order. The tallest opens the first row so the heading clears the
+     * lens, and the tiles under the panel and the tab bar are tall enough that their white
+     * bars fall below the stage at rest (four columns at full height, two on phones), so the
+     * glass does not smear them.
+     */
+    const TILE_HEIGHTS = [240, 170, 210, 190, 190, 230, 230, 220, 240, 170];
 
     /**
      * Builds the scrolling tile feed of a wallpaper: one heading and ten tiles. The set is

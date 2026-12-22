@@ -47,6 +47,10 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
    are all live.
    - The heading is placed on the feed's second row, left (`.f-word` `grid-area`), and the
      first row opens with the tallest tile, so at every width it rests where no glass does.
+   - At rest, no tile's white bars sit under the strength panel or the tab bar: the
+     refraction would smear them across the labels. `TILE_HEIGHTS` keeps the tiles under
+     them tall enough that their bars fall below the stage; after changing it, check the
+     resting stage at desktop, tablet and phone widths.
    - The feed holds still until the first pointer, key or input on the stage (`.is-live`),
      then scrolls slowly (120s a loop). The "New" pill points at the latest addition.
 3. **Stats strip.** Facts a visitor checks: components, agents, the gzip size of
