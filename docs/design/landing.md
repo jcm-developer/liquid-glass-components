@@ -70,9 +70,10 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
    - The feed holds still until the first pointer, key or input on the stage (`.is-live`),
      then scrolls slowly (120s a loop). The "New" pill points at the latest addition.
 3. **Stats strip.** Facts a visitor checks: components, agents, the gzip size of
-   `liquid-glass.css` and of `liquid-glass.js`, and the licence. The sizes are measured at runtime from the
-   files the page loaded (`gzipSize`, `CompressionStream`), so they never drift; without
-   `fetch` (`file://`) those two stay hidden. GitHub stars show only on the nav button, from
+   `liquid-glass.css` and of `liquid-glass.js`, and the licence. The sizes are the ones the two
+   files arrived with (`transferSize`, resource timing), so they never drift and cost no
+   download. A server that does not compress, like the local preview, makes the page fetch and
+   gzip them itself (`gzipSize`, `CompressionStream`); on `file://` those two stay hidden. GitHub stars show only on the nav button, from
    ten up.
 4. **What's inside.** Three flat cards: the comparison across the full width, then spring
    physics and accessibility side by side.

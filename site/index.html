@@ -2282,12 +2282,27 @@ rm -rf /tmp/lgc`
     /* ── Bundle sizes ── */
 
     /**
-     * Measures what some files weigh gzipped, joined, the way a server would send them.
+     * Reads what a file the page already loaded weighed on the wire.
      *
-     * @param {string[]} urls - The files to join and compress.
+     * @param {string} url - The absolute address of the file.
+     * @return {number} The compressed size in bytes, or 0 when the server sent it uncompressed
+     *     or the browser does not say.
+     */
+    function transferSize(url) {
+      const entry = performance.getEntriesByName(url, 'resource')[0];
+      return entry && entry.encodedBodySize < entry.decodedBodySize ? entry.encodedBodySize : 0;
+    }
+
+    /**
+     * Tells what some files weigh gzipped: the size they arrived with or, when that is not
+     * known, the size after downloading and compressing them here.
+     *
+     * @param {string[]} urls - The files to add up.
      * @return {Promise<number>} The compressed size in bytes.
      */
     async function gzipSize(urls) {
+      const sent = urls.map(transferSize);
+      if (sent.every(Boolean)) return sent.reduce((a, b) => a + b, 0);
       const texts = await Promise.all(urls.map(url => fetch(url).then(r => {
         if (!r.ok) throw new Error('Cannot load ' + url);
         return r.text();
@@ -2296,20 +2311,18 @@ rm -rf /tmp/lgc`
       return (await new Response(stream).arrayBuffer()).byteLength;
     }
 
-    // Measured from the shipped files, so the numbers never drift from the code. Without
-    // fetch (file://) or CompressionStream the two stats stay hidden.
-    if ('CompressionStream' in window) {
-      [
-        ['#stat-css', $$('link[rel="stylesheet"][href*="snippets/"]').map(l => l.href)],
-        ['#stat-js', $$('script[src*="liquid-glass.js"]').map(s => s.src)]
-      ].forEach(([selector, urls]) => {
-        gzipSize(urls).then(bytes => {
-          const stat = $(selector);
-          $('b', stat).textContent = Math.round(bytes / 1024) + ' KB';
-          stat.hidden = false;
-        }).catch(() => {});
-      });
-    }
+    // Measured from the shipped files, so the numbers never drift from the code. When neither
+    // way works (file://, or no CompressionStream) the two stats stay hidden.
+    [
+      ['#stat-css', $$('link[rel="stylesheet"][href*="snippets/"]').map(l => l.href)],
+      ['#stat-js', $$('script[src*="liquid-glass.js"]').map(s => s.src)]
+    ].forEach(([selector, urls]) => {
+      gzipSize(urls).then(bytes => {
+        const stat = $(selector);
+        $('b', stat).textContent = Math.round(bytes / 1024) + ' KB';
+        stat.hidden = false;
+      }).catch(() => {});
+    });
 
     /* ── Nav, theme, GitHub stars ── */
 
