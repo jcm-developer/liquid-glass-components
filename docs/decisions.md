@@ -347,6 +347,6 @@ background, since the nav they sit in is glass over moving content.
 Consequences: the wordmark is an image, not live text or engine glass. Real refraction through
 glyphs only works in Chromium and needs something behind it, and a still image looks the same
 everywhere. Changing the type, size or gradient means regenerating the files
-(`docs/operations.md`, "Brand assets"). The README banner and the social preview still carry
-the old mark until they are redrawn.
+(`docs/operations.md`, "Brand assets"), then the README banner and the social preview, which
+show the same wordmark.
 

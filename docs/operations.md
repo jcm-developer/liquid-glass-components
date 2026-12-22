@@ -77,8 +77,9 @@ heading, and the header of every adapter in `agents/`. To release:
 
 `.github/assets/banner.png` (README header) and `.github/assets/social-preview.png` (the
 repository's social preview, under 1 MB) are screenshots of `.github/assets/banner.html`,
-which loads the shipped snippets so the glass is the real material. Regenerate both after a
-visual change to the components in the banner, with Chrome:
+which loads the shipped snippets so the glass is the real material, and the wordmark from
+`site/brand/`. Regenerate both after a visual change to the components in the banner or to
+the wordmark, with Chrome:
 
 ```bash
 chrome --headless=new --hide-scrollbars --window-size=1280,640 --virtual-time-budget=6000 \
