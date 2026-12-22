@@ -60,6 +60,11 @@ two jelly springs with different X and Y so a release wobbles).
   proportion to its speed, and sets `is-lens` while it is held or fast. On a horizontal bar a
   press and drag scrubs the lens across (`touch-action: pan-y`); releasing selects the item
   under it, and the click that follows is ignored.
+  - The selected attribute follows the item's role (`stateAttr`): `aria-selected` for
+    `role="tab"`, `aria-checked` for `role="radio"`, `aria-current="page"` for anything else,
+    such as the links of a tab bar or sidebar. Only tab and radio groups get roving focus and
+    the arrow keys. Links lose their native drag (`draggable = false`), which would cancel
+    the scrub, and a scrub released on a link clicks it, so the bar navigates.
   - In a tab bar (not `--inline`) the lens magnifies: each frame `magnifyUnder` writes
     `--glass-tab-mag` on the tabs near its centre, scaled by how much of a lens it is (held, or
     its speed over `MAGNIFY_SPEED`), and clears it once the indicator rests.

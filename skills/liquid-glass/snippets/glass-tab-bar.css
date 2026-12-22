@@ -4,23 +4,30 @@
  * Liquid Glass Components v3.1.0. Requires tokens.css. Needs a script to choose: usage/tab-bar.static.js, or liquid-glass.js (sliding, draggable lens indicator, arrow keys).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
- * Usage:
- *   <nav class="glass-tabs" role="tablist" aria-label="Main" data-refract>
- *     <button class="glass-tabs__tab" type="button" role="tab" aria-selected="true">
+ * Usage (navigation between pages: links, the current one with aria-current="page"):
+ *   <nav class="glass-tabs" aria-label="Main" data-refract>
+ *     <a class="glass-tabs__tab" href="/" aria-current="page">
  *       <svg class="glass-tabs__icon" viewBox="0 0 24 24" aria-hidden="true">…</svg>
  *       <span class="glass-tabs__label">Home</span>
- *     </button>
- *     <button class="glass-tabs__tab" type="button" role="tab" aria-selected="false">
+ *     </a>
+ *     <a class="glass-tabs__tab" href="/search">
  *       <svg class="glass-tabs__icon" viewBox="0 0 24 24" aria-hidden="true">…</svg>
  *       <span class="glass-tabs__label">Search</span>
- *     </button>
+ *     </a>
  *   </nav>
  *
+ *   <!-- Tabs that switch panels in place, without leaving the page: role="tab", each naming
+ *        its role="tabpanel" with aria-controls. Never tabs without panels. -->
+ *   <div class="glass-tabs" role="tablist" aria-label="Library" data-refract>
+ *     <button class="glass-tabs__tab" type="button" role="tab" aria-selected="true" aria-controls="panel-songs">…</button>
+ *     <button class="glass-tabs__tab" type="button" role="tab" aria-selected="false" aria-controls="panel-albums">…</button>
+ *   </div>
+ *
  *   <!-- Text-only, horizontal tabs -->
- *   <nav class="glass-tabs glass-tabs--inline" role="tablist" aria-label="Sections">…</nav>
+ *   <nav class="glass-tabs glass-tabs--inline" aria-label="Sections">…</nav>
  *
  *   <!-- Shrinks to its icons while the page scrolls down (needs liquid-glass.js) -->
- *   <nav class="glass-tabs glass-tabs--minimize" role="tablist" aria-label="Main" data-refract>…</nav>
+ *   <nav class="glass-tabs glass-tabs--minimize" aria-label="Main" data-refract>…</nav>
  *
  *   Motion with liquid-glass.js: the indicator is a magnifier. While it is held, dragged or
  *   travelling it turns into a lens and the tab under it grows (--glass-tab-mag, 0 to 1, set
@@ -66,6 +73,7 @@
   background: none;
   color: var(--glass-text-primary);
   font: var(--glass-font-weight-body) 0.6875rem/1.1 var(--glass-font-sans);
+  text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: color var(--glass-duration-fast);
@@ -85,8 +93,10 @@
 .glass-tabs__icon { scale: calc(1 + var(--glass-tab-mag, 0) * 0.3); }
 .glass-tabs__label { scale: calc(1 + var(--glass-tab-mag, 0) * 0.12); transform-origin: 50% 0; }
 
-/* Selection reads through weight as well as colour, so it survives a bright backdrop. */
+/* Selection reads through weight as well as colour, so it survives a bright backdrop. A tab
+   marks it with aria-selected, a link with aria-current="page". */
 .glass-tabs__tab[aria-selected="true"],
+.glass-tabs__tab[aria-current="page"],
 .glass-tabs__tab--active {
   color: var(--glass-text-selected);
   font-weight: var(--glass-font-weight-heading);
@@ -103,6 +113,7 @@
   font-size: 0.875rem;
 }
 .glass-tabs--inline .glass-tabs__tab[aria-selected="true"],
+.glass-tabs--inline .glass-tabs__tab[aria-current="page"],
 .glass-tabs--inline .glass-tabs__tab--active {
   color: var(--glass-text-primary);
   font-weight: var(--glass-font-weight-heading);
@@ -147,6 +158,7 @@
 
 /* Static selection when liquid-glass.js is not loaded */
 .glass-tabs:not(.is-enhanced) .glass-tabs__tab[aria-selected="true"],
+.glass-tabs:not(.is-enhanced) .glass-tabs__tab[aria-current="page"],
 .glass-tabs:not(.is-enhanced) .glass-tabs__tab--active {
   background: var(--glass-fill);
 }
@@ -203,7 +215,8 @@
     text-shadow: none;
   }
   .glass-tabs__tab { color: var(--glass-solid-text); }
-  .glass-tabs__tab[aria-selected="true"] { color: var(--glass-accent); }
+  .glass-tabs__tab[aria-selected="true"],
+  .glass-tabs__tab[aria-current="page"] { color: var(--glass-accent); }
 }
 
 @media (prefers-contrast: more) {
@@ -234,9 +247,11 @@
     box-shadow: none;
   }
   .glass-tabs > .glass-indicator,
-  .glass-tabs:not(.is-enhanced) .glass-tabs__tab[aria-selected="true"] {
+  .glass-tabs:not(.is-enhanced) .glass-tabs__tab[aria-selected="true"],
+  .glass-tabs:not(.is-enhanced) .glass-tabs__tab[aria-current="page"] {
     background: Highlight;
     forced-color-adjust: none;
   }
-  .glass-tabs__tab[aria-selected="true"] { color: HighlightText; forced-color-adjust: none; }
+  .glass-tabs__tab[aria-selected="true"],
+  .glass-tabs__tab[aria-current="page"] { color: HighlightText; forced-color-adjust: none; }
 }

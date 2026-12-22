@@ -285,7 +285,7 @@ The snippets show how each component is built. They are not finished screens to 
 |---|---|
 | A website header with brand, links and actions | `glass-toolbar--fixed`, adding the links it needs |
 | An app screen top bar: back button, title, actions, large title that collapses | `glass-nav-bar` |
-| Bottom navigation between a few sections | `glass-tab-bar` |
+| Bottom navigation between a few sections | `glass-tab-bar` with links, the current one `aria-current="page"`; `role="tab"` only to switch `role="tabpanel"` panels in place (`aria-controls`), never tabs without panels |
 | Side navigation with many sections | `glass-sidebar` |
 | A floating group of tools or formatting actions | `glass-toolbar` |
 | One icon action whose word appears on hover or focus (Back, Share) | `glass-btn--reveal` |

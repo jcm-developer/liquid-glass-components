@@ -123,13 +123,13 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 <link rel="stylesheet" href="glass-tab-bar.css">
 <script src="liquid-glass.js" defer></script>
 
-<nav class="glass-tabs" role="tablist" aria-label="Main" data-refract>
-  <button class="glass-tabs__tab" type="button" role="tab" aria-selected="true">
+<nav class="glass-tabs" aria-label="Main" data-refract>
+  <a class="glass-tabs__tab" href="/" aria-current="page">
     <span class="glass-tabs__label">Home</span>
-  </button>
-  <button class="glass-tabs__tab" type="button" role="tab" aria-selected="false">
+  </a>
+  <a class="glass-tabs__tab" href="/search">
     <span class="glass-tabs__label">Search</span>
-  </button>
+  </a>
 </nav>
 ```
 

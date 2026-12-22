@@ -24,8 +24,9 @@
  *   .glass-tabs, .glass-segmented, .glass-sidebar__nav, [data-glass-indicator]
  *       spring-driven selection indicator that stretches with its speed and turns into a
  *       clear lens (is-lens) while held or travelling; horizontal bars can be scrubbed by
- *       dragging it; roving focus, arrow keys. A tab bar's lens magnifies the tab under it;
- *       a sidebar's indicator trails like gel
+ *       dragging it; roving focus and arrow keys for tabs and radios, while links
+ *       (aria-current="page") keep the tab order and a scrub released on one follows it.
+ *       A tab bar's lens magnifies the tab under it; a sidebar's indicator trails like gel
  *   .glass-tabs--minimize  folds to icons while the page scrolls down (is-minimized)
  *   .glass-btn, [data-glass-press]
  *       liquid press: swells, follows a drag like a rubber band, wobbles back like gel

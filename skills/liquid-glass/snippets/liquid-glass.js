@@ -24,8 +24,9 @@
  *   .glass-tabs, .glass-segmented, .glass-sidebar__nav, [data-glass-indicator]
  *       spring-driven selection indicator that stretches with its speed and turns into a
  *       clear lens (is-lens) while held or travelling; horizontal bars can be scrubbed by
- *       dragging it; roving focus, arrow keys. A tab bar's lens magnifies the tab under it;
- *       a sidebar's indicator trails like gel
+ *       dragging it; roving focus and arrow keys for tabs and radios, while links
+ *       (aria-current="page") keep the tab order and a scrub released on one follows it.
+ *       A tab bar's lens magnifies the tab under it; a sidebar's indicator trails like gel
  *   .glass-tabs--minimize  folds to icons while the page scrolls down (is-minimized)
  *   .glass-btn, [data-glass-press]
  *       liquid press: swells, follows a drag like a rubber band, wobbles back like gel
@@ -902,7 +903,7 @@
   /* ── Selection indicator ── */
 
   /** Items an indicator can move between. */
-  const ITEM_SELECTOR = '[role="tab"], [role="radio"], [data-glass-item], .glass-sidebar__link';
+  const ITEM_SELECTOR = '[role="tab"], [role="radio"], [data-glass-item], .glass-tabs__tab, .glass-sidebar__link';
   /** Containers that get an indicator. */
   const INDICATOR_SELECTOR = '.glass-tabs, .glass-segmented, .glass-sidebar__nav, [data-glass-indicator]';
   /** A sidebar indicator's tail: slower than its head, so it trails behind like gel. */
@@ -1164,6 +1165,8 @@
     // Horizontal bars can be scrubbed: press, drag the lens across, release on an item.
     if (springy && !vertical) {
       el.style.touchAction = 'pan-y';
+      // A link would start the browser's own drag and cancel the scrub.
+      items.forEach((item) => { if (item.matches('a[href]')) item.draggable = false; });
       let drag = null;
 
       /**
@@ -1181,8 +1184,11 @@
           dragged = true;
           setTimeout(() => { dragged = false; }, 0);
           const target = commit ? nearest(geo.x.to + geo.w.to / 2) : current();
-          if (target && target !== current()) select(target, roving);
-          else place(current(), true);
+          if (target && target !== current()) {
+            select(target, roving);
+            // A link bar navigates: released on a link, follow it as a click would.
+            if (target.matches('a[href]')) target.click();
+          } else place(current(), true);
         }
         animate(motion, springs, render);
       };
