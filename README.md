@@ -195,12 +195,12 @@ Install the "liquid-glass" skill from https://github.com/jcm-developer/liquid-gl
 
 1. Detect which agent/environment you are (Claude Code, Cursor, Codex, Gemini CLI, Windsurf, Copilot) and choose the corresponding installation method from the repo's README.
 2. Copy the `skills/liquid-glass` folder to the appropriate skills/rules location for your agent (project-level unless told otherwise). If your agent uses a proprietary format (.mdc, .instructions.md, AGENTS.md), use the corresponding adapter from the `agents/` folder; if that file already exists, append the adapter to it instead of replacing it.
-3. Read SKILL.md and the files in `references/` and `snippets/` before writing code.
+3. Read SKILL.md and `snippets/catalog.json`, then only the stylesheets and `usage/` files of the components you build (and `references/frameworks.md` in a framework project). Never read `liquid-glass.css` or `liquid-glass.js`: they are generated bundles of the same files.
 4. Review the current project stack (framework, styling system, existing tokens) and integrate the skill's tokens without breaking existing styles.
 5. Confirm the installation path and give me a 3-line summary of the main rules.
 6. Then ask me which component I want to create or restyle first with Liquid Glass.
 
-Always respect: WCAG AA contrast (≥4.5:1), prefers-reduced-transparency fallback, prefers-reduced-motion suppression, no glass on content layer, no glass on glass, min font-weight 500 on glass, at most 3 glass surfaces visible at once on mobile.
+Always respect: WCAG AA contrast (≥4.5:1), all four fallbacks (prefers-reduced-transparency, prefers-contrast: more, prefers-reduced-motion, forced-colors), refraction as an enhancement (components look right without liquid-glass.js), no glass on content layer, no glass on glass, min font-weight 500 on glass, at most 3 glass surfaces visible at once on mobile.
 ```
 
 ### By agent
