@@ -161,6 +161,12 @@
   border-radius: 3px 3px 0 0;
 }
 
+/* Opened inside glass, the list cannot frost what lies outside that glass (an element with
+   backdrop-filter is a backdrop root), so it is near solid there and stays readable. */
+:is(.glass-modal__panel, .glass-popover__panel, .glass-surface, .glass-toolbar, .glass-sidebar, .glass-nav-bar__group, [data-glass]) .glass-tooltip__tip {
+  --glass-bg: color-mix(in srgb, var(--glass-solid-bg) 94%, transparent);
+}
+
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
   .glass-tooltip__tip,

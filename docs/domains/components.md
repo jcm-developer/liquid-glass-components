@@ -309,6 +309,14 @@ What makes the components read as one set. A new component follows these before 
   ancestor's values, ignoring local overrides such as `style="--glass-tint: .2"`).
   `check-docs.mjs` enforces the list. Users' own glass elements join it with `data-glass`
   ([../decisions.md](../decisions.md), D28).
+- **Glass inside glass.** Every snippet that is glass of its own and often sits in a panel
+  (input, the select, menu and popover buttons, segmented control, stepper) has a rule under
+  one shared context list, `:is(.glass-modal__panel, .glass-popover__panel, .glass-surface,
+  .glass-toolbar, .glass-sidebar, .glass-nav-bar__group, [data-glass])`, that overrides its
+  derived tokens to a flat fill, so its states follow without new rules. The lists, the
+  popover panel and the tooltip tip get a near-solid `--glass-bg` there instead, since a
+  backdrop root (below) leaves them nothing to frost outside the parent. `check-docs.mjs`
+  holds the context list identical in every file.
 - **Backdrop roots.** `backdrop-filter` cannot see past an ancestor with `opacity` below 1,
   `filter`, `mask`, `clip-path`, `mix-blend-mode` or its own `backdrop-filter`. A glass element
   inside a fading or masked container only refracts that container's content.

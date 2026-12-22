@@ -102,6 +102,18 @@
   box-shadow: var(--glass-focus-ring);
 }
 
+/* Inside glass (a dialog, a popover, a panel, a toolbar, a sidebar, any [data-glass] root)
+   the control is a flat fill, never glass on glass: the derived tokens it paints with turn
+   flat, so every state follows. Leave data-refract off it there. */
+:is(.glass-modal__panel, .glass-popover__panel, .glass-surface, .glass-toolbar, .glass-sidebar, .glass-nav-bar__group, [data-glass]) .glass-segmented {
+  --glass-bg: var(--glass-fill-hover);
+  --glass-bg-hover: var(--glass-fill);
+  --glass-shadow-rim: 0 0 0 0 transparent;
+  --glass-shadow: 0 0 0 0 transparent;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
   .glass-segmented {

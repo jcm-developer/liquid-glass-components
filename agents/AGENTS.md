@@ -58,6 +58,9 @@ its `SKILL.md` holds the component chooser and the full rules.
   search over several kinds of thing, `LiquidGlass.sweep()` for the one press that changes
   the whole screen.
 - Anything else on the chrome layer: `.glass-surface`, or `data-glass` on your own root.
+- Inside a dialog, popover, panel, toolbar or sidebar, inputs, selects, menu and popover
+  buttons, segmented controls and steppers turn flat by themselves, and their lists and
+  tooltips near solid: leave `data-refract` off them. Keep `glass-search` outside glass.
 
 ### Backdrop and refraction
 

@@ -163,6 +163,14 @@ for (const file of snippets.filter((f) => f.startsWith('glass-') && f.endsWith('
   }
 }
 
+// The in-glass context (flat controls, near-solid lists) is one list, the same in every file.
+const IN_GLASS = ':is(.glass-modal__panel, .glass-popover__panel, .glass-surface, .glass-toolbar, .glass-sidebar, .glass-nav-bar__group, [data-glass])';
+for (const file of snippets.filter((f) => f.startsWith('glass-') && f.endsWith('.css'))) {
+  for (const [list] of read(`${SNIPPETS}/${file}`).matchAll(/:is\(\.glass-modal__panel[^)]*\)/g)) {
+    if (list !== IN_GLASS) errors.push(`${file}: in-glass context ${list} differs from ${IN_GLASS}`);
+  }
+}
+
 /* ── 6. Versions ── */
 
 const versions = new Map();

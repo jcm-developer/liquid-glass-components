@@ -264,7 +264,9 @@ halo into a hard white and black ring:
 2. Never `will-change: backdrop-filter` (iOS memory crashes).
 3. Never animate `backdrop-filter`; animate opacity, scale or translate instead.
 4. `backdrop-filter` makes an element the containing block of its `position: fixed`
-   children; render tooltips and menus outside glass containers.
+   children and the root of what its glass children can frost. The snippets' lists and tips
+   use `position: absolute` and turn near solid inside glass ([Glass inside glass](#glass-inside-glass));
+   your own fixed overlays go outside glass containers.
 5. Pause decorative animation behind glass when it is off screen.
 
 ## Snippets are references
@@ -283,6 +285,27 @@ The snippets show how each component is built. They are not finished screens to 
   fills and the existing tokens, and give it the same states and fallbacks.
 - **Adjust sizes and layout** through tokens or new rules in the project's stylesheet; keep
   the material block, the no glass on glass rule and the four accessibility fallbacks.
+
+## Glass inside glass
+
+Inside a dialog panel, a popover panel, `.glass-surface`, a toolbar, a sidebar, a nav bar
+group or any `[data-glass]` root, the snippets keep to "no glass on glass" by themselves:
+
+- `glass-input`, the select, menu and popover buttons, `glass-segmented` and `glass-stepper`
+  turn flat (a fill, no rims, no backdrop filter). Leave `data-refract` off them there.
+- The select and menu lists, the popover panel and tooltips turn near solid: glass cannot
+  frost what lies outside the glass it sits in, so they stay readable instead.
+- Buttons are flat with `glass-btn--plain`; in a toolbar use `glass-toolbar__btn`.
+
+Patterns:
+
+- **User menu in a website header:** a `glass-menu glass-menu--end` inside the
+  `glass-toolbar--fixed`, its trigger with the user's name or avatar.
+- **Form in a dialog:** `glass-field` blocks in `glass-modal__body`, actions as
+  `glass-btn--plain` (the destructive one `glass-modal__danger`).
+- **Tooltip on a toolbar icon:** wrap the `glass-toolbar__btn` in `glass-tooltip`.
+- **Search** grows into its results, which need the page behind them: keep `glass-search`
+  outside glass, beside the header rather than inside it.
 
 ## Frameworks and single-page apps
 

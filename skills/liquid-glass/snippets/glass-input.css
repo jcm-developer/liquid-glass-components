@@ -233,6 +233,18 @@ textarea.glass-input {
 .glass-input--sm { --glass-input-h: 36px; padding-inline: 14px; font-size: 0.875rem; }
 .glass-input--lg { --glass-input-h: 56px; padding-inline: 24px; font-size: 1rem; }
 
+/* Inside glass (a dialog, a popover, a panel, a toolbar, a sidebar, any [data-glass] root)
+   the control is a flat fill, never glass on glass: the derived tokens it paints with turn
+   flat, so every state follows. Leave data-refract off it there. */
+:is(.glass-modal__panel, .glass-popover__panel, .glass-surface, .glass-toolbar, .glass-sidebar, .glass-nav-bar__group, [data-glass]) .glass-input {
+  --glass-bg: var(--glass-fill-hover);
+  --glass-bg-hover: var(--glass-fill);
+  --glass-shadow-rim: 0 0 0 0 transparent;
+  --glass-shadow: 0 0 0 0 transparent;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
   .glass-input {

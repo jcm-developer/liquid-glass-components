@@ -245,6 +245,25 @@
 /* On its way back in, presses go through to the trigger, which reopens it */
 .glass-popover.is-leaving .glass-popover__panel { pointer-events: none; }
 
+/* Inside glass (a dialog, a popover, a panel, a toolbar, a sidebar, any [data-glass] root)
+   the control is a flat fill, never glass on glass: the derived tokens it paints with turn
+   flat, so every state follows. Leave data-refract off it there. */
+:is(.glass-modal__panel, .glass-popover__panel, .glass-surface, .glass-toolbar, .glass-sidebar, .glass-nav-bar__group, [data-glass]) .glass-popover__trigger {
+  --glass-bg: var(--glass-fill-hover);
+  --glass-bg-hover: var(--glass-fill);
+  --glass-shadow-rim: 0 0 0 0 transparent;
+  --glass-shadow: 0 0 0 0 transparent;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Opened inside glass, the list cannot frost what lies outside that glass (an element with
+   backdrop-filter is a backdrop root), so it is near solid there and stays readable. */
+:is(.glass-modal__panel, .glass-popover__panel, .glass-surface, .glass-toolbar, .glass-sidebar, .glass-nav-bar__group, [data-glass]) .glass-popover__panel,
+:is(.glass-modal__panel, .glass-popover__panel, .glass-surface, .glass-toolbar, .glass-sidebar, .glass-nav-bar__group, [data-glass]) .glass-popover__goo {
+  --glass-bg: color-mix(in srgb, var(--glass-solid-bg) 94%, transparent);
+}
+
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
   .glass-popover__trigger,
