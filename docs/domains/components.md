@@ -21,6 +21,7 @@ All under `skills/liquid-glass/snippets/`.
 | `catalog.json` | The catalogue: one entry per component (see below) |
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
 | `glass-dock.css` | Dock with proximity magnification |
+| `glass-list.css` | Settings list: grouped flat rows inside a `glass-surface` panel; the switches are `glass-toggle` |
 | `glass-nav-bar.css` | Screen navigation bar with glass groups, collapsing title and scroll edge |
 | `glass-modal.css` | Modal, bottom sheet, alert and action sheet on `<dialog>` (alert refusal in `usage/dialog.js`) |
 | `glass-menu.css` | Menu its button's glass grows into, or stretches out of with `--stretch` (behaviour in the engine) |
@@ -204,6 +205,11 @@ What makes the components read as one set. A new component follows these before 
   writes on pointer move and press (`bindPointer`); without it the circle opens from the
   tick's side. Chips are glass, so they float over content and never sit inside another
   glass surface.
+- **Lit rows.** `.glass-list` is a layout on a `glass-surface`: the surface is the only glass, a
+  group is one flat card and a row a flat strip in it. A row that can be pressed (`a`,
+  `button`, or a `label` around its switch, so the whole row switches) has a `::before` clipped
+  to a circle that opens at `--glass-mx`/`--glass-my` while it is held, as in a chip. Its focus
+  ring is drawn inside the row, since the group clips its corners.
 - **Surging progress.** `.glass-progress` reads its fill from `--glass-progress` (0 to 1).
   The engine derives it from `aria-valuenow` and springs it, and `--glass-progress-surge`
   swells the bead at the head of the fill while it moves (`is-liquid` turns the CSS

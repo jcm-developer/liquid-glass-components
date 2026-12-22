@@ -44,6 +44,7 @@
     { "id": "progress", "name": "Progress", "section": "effects", "summary": "The fill surges like liquid in a tube", "css": ["glass-progress.css"], "js": ["progress.js"], "usage": ["progress.html", "progress.static.js"], "static": true, "animated": true },
     { "id": "spinner", "name": "Spinner", "section": "effects", "summary": "A drop that stretches as it runs the ring", "css": ["glass-spinner.css"], "js": [], "usage": ["spinner.html"], "static": true, "animated": false },
     { "id": "badge", "name": "Badge", "section": "effects", "summary": "Buds off its control and pops on each count", "css": ["glass-badge.css", "glass-button.css"], "js": ["badge.js"], "usage": ["badge.html"], "static": true, "animated": true },
+    { "id": "settings-list", "name": "Settings List", "section": "effects", "summary": "Flat rows in one panel, lit from where you press", "css": ["glass-list.css", "glass-surface.css", "glass-toggle.css"], "js": ["toggle.js"], "usage": ["settings-list.html", "toggle.static.js"], "static": true, "animated": true },
     { "id": "sweep", "name": "Sweep", "section": "effects", "summary": "The page turns behind a wave of colour", "css": ["glass-sweep.css", "glass-button.css"], "js": ["sweep.js"], "usage": ["sweep.html", "sweep.animated.js"], "static": false, "animated": true, "hidden": true }
   ]
 }

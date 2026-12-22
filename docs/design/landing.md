@@ -176,6 +176,8 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
 - A card shows its component's variants together: Menu holds the stretch menu and the icon
   menu, Surface the bare shape and the panel (below 1024px only the bare shape, which is all
   one stage holds).
+- The Settings List card is the wide one in its section, so it shows two lists side by side;
+  below 1024px only the first.
 - The Tooltip card's tips are text only and name their buttons (`aria-labelledby`).
 - Cards whose motion needs a page to scroll hold a small phone screen that scrolls (`.nb-phone`;
   `.tb-phone` is the wider one): Navigation Bar, Tab Bar (`glass-tabs--minimize` pinned to the

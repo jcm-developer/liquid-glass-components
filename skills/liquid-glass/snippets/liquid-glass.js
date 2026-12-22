@@ -59,6 +59,7 @@
  *   .glass-nav-bar     scroll edge and collapsing title (is-scrolled, is-collapsed)
  *   .glass-sheen       pointer-reactive highlight
  *   .glass-chip        the colour floods in from the press point (--glass-mx, --glass-my)
+ *   .glass-list__row   a settings row lights up from the press point, the same way
  *   LiquidGlass.sweep({ change, work, from, control, colors })
  *       a page that turns behind a wave of colour, inside a view transition (glass-sweep.css;
  *       ported from Liquid Glass UI and Distortion Waves, MIT); returns false when nothing plays
@@ -656,14 +657,14 @@
   let pointerBound = false;
 
   /**
-   * Feeds the pointer position to sheen highlights, button press glows and chip floods. One delegated
-   * listener serves every element, including ones added later.
+   * Feeds the pointer position to sheen highlights, button press glows, chip floods and settings
+   * rows. One delegated listener serves every element, including ones added later.
    */
   function bindPointer() {
     if (pointerBound) return;
     pointerBound = true;
     const feed = (e) => {
-      const target = e.target instanceof Element ? e.target.closest('.glass-sheen, .glass-btn, .glass-chip') : null;
+      const target = e.target instanceof Element ? e.target.closest('.glass-sheen, .glass-btn, .glass-chip, .glass-list__row') : null;
       if (!target) return;
       const r = target.getBoundingClientRect();
       target.style.setProperty('--glass-mx', (e.clientX - r.left) + 'px');

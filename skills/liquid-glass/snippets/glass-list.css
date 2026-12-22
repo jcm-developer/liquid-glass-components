@@ -1,0 +1,234 @@
+/**
+ * Settings list: grouped rows inside one glass panel, each with a label and a value, a switch
+ * or a chevron. A pressed row lights up from the point you press.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-surface.css, glass-toggle.css. Needs a script to switch: usage/toggle.static.js, or liquid-glass.js (refraction, the switches, the press point).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-surface glass-list" data-refract data-refract-bezel="20">
+ *     <section class="glass-list__group" aria-labelledby="list-network">
+ *       <h2 class="glass-list__header" id="list-network">Network</h2>
+ *       <ul class="glass-list__rows">
+ *         <!-- A switch: the label is the whole row, so a press anywhere on it switches -->
+ *         <li><label class="glass-list__row">
+ *           <span class="glass-list__label">Wi-Fi</span>
+ *           <button class="glass-toggle" type="button" role="switch" aria-checked="true"><span class="glass-toggle__thumb"></span></button>
+ *         </label></li>
+ *         <!-- A row that leads somewhere: a link (or a button) with a value and a chevron -->
+ *         <li><a class="glass-list__row" href="/settings/network">
+ *           <span class="glass-list__label">Network</span>
+ *           <span class="glass-list__value">Home</span>
+ *           <svg class="glass-list__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+ *         </a></li>
+ *         <!-- A fact: plain text, nothing to press -->
+ *         <li><div class="glass-list__row">
+ *           <span class="glass-list__label">Address</span>
+ *           <span class="glass-list__value">10.0.0.12</span>
+ *         </div></li>
+ *       </ul>
+ *       <p class="glass-list__footer">Known networks are joined on their own.</p>
+ *     </section>
+ *   </div>
+ *
+ *   The panel is a glass-surface; the groups and rows are flat fills, never glass. An
+ *   optional icon goes first (<svg class="glass-list__icon">). A second line under the label is
+ *   a <small> inside __label. A destructive row adds .glass-list__row--danger.
+ *   Use it for settings, account and detail screens; a feed or a long list of content is solid.
+ */
+
+/* ── Base ── */
+
+.glass-surface.glass-list {
+  display: grid;
+  gap: 18px;
+  box-sizing: border-box;
+  width: min(100%, 380px);
+  padding: 10px;
+  border-radius: var(--glass-radius-xl);
+}
+
+.glass-list__group { min-width: 0; }
+
+.glass-list__header {
+  margin: 0;
+  padding: 8px 14px;
+  color: var(--glass-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: var(--glass-font-weight-heading);
+  line-height: 1.3;
+}
+
+.glass-list__footer {
+  margin: 0;
+  padding: 8px 14px 4px;
+  color: var(--glass-text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+/* The group is one flat card; its corners are the panel's, less the padding */
+.glass-list__rows {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: calc(var(--glass-radius-xl) - 10px);
+  background: var(--glass-fill-hover);
+  list-style: none;
+}
+.glass-list__rows > li { position: relative; }
+.glass-list__rows > li + li::before {
+  content: "";
+  position: absolute;
+  inset: 0 14px auto;
+  height: 1px;
+  background: var(--glass-separator);
+}
+
+.glass-list__row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--glass-control-height);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  outline: 1px solid transparent;
+  outline-offset: -3px;
+  color: inherit;
+  font: var(--glass-font-weight-body) 0.9375rem/1.3 var(--glass-font-sans);
+  text-align: start;
+  text-decoration: none;
+  text-shadow: inherit;
+}
+
+.glass-list__label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.glass-list__label small {
+  display: block;
+  color: var(--glass-text-secondary);
+  font-size: 0.8125rem;
+}
+.glass-list__value {
+  max-width: 55%;
+  overflow: hidden;
+  color: var(--glass-text-secondary);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.glass-list__icon,
+.glass-list__chevron {
+  flex: none;
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--glass-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.glass-list__chevron {
+  width: 16px;
+  height: 16px;
+  margin-inline-start: -4px;
+  color: var(--glass-text-secondary);
+  transition: translate var(--glass-duration-spring) var(--glass-easing-spring);
+}
+[dir="rtl"] .glass-list__chevron { rotate: 180deg; }
+
+.glass-list__row--danger { color: var(--glass-danger); }
+
+/* ── States ── */
+
+:is(a, button, label).glass-list__row {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* How far the light has opened. Registered so that it alone animates: its centre follows the
+   press at once. */
+@property --glass-list-light {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+/* The light: a circle that opens from the press point (liquid-glass.js feeds --glass-mx and
+   --glass-my; without it, from the middle) and fades where it stands on release */
+:is(a, button, label).glass-list__row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--glass-fill);
+  clip-path: circle(var(--glass-list-light) at var(--glass-mx, 50%) var(--glass-my, 50%));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--glass-duration-normal) var(--glass-easing-smooth),
+    --glass-list-light 0s var(--glass-duration-normal);
+}
+:is(a, button, label).glass-list__row:active::before {
+  --glass-list-light: 150%;
+  opacity: 1;
+  transition:
+    opacity 0s,
+    --glass-list-light var(--glass-duration-normal) cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+@media (hover: hover) {
+  :is(a, button, label).glass-list__row:hover { background: var(--glass-fill-hover); }
+  .glass-list__row:hover .glass-list__chevron { translate: 3px 0; }
+  [dir="rtl"] .glass-list__row:hover .glass-list__chevron { translate: -3px 0; }
+}
+
+/* Inside the row: the group clips anything drawn around it */
+.glass-list__row:focus-visible {
+  outline: 2px solid transparent;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px rgb(var(--glass-accent-rgb) / 0.9), inset 0 0 0 5px rgb(var(--glass-accent-rgb) / 0.3);
+}
+
+.glass-list__row:is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-list__header,
+  .glass-list__footer,
+  .glass-list__value,
+  .glass-list__label small { color: inherit; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-list__rows { outline: 1px solid currentColor; outline-offset: -1px; }
+  .glass-list__rows > li + li::before { inset-inline: 0; background: currentColor; }
+  .glass-list__header,
+  .glass-list__footer,
+  .glass-list__value,
+  .glass-list__chevron,
+  .glass-list__label small { color: inherit; }
+  .glass-list__row:focus-visible { box-shadow: inset 0 0 0 3px currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(a, button, label).glass-list__row::before { --glass-list-light: 150%; transition: none !important; }
+  .glass-list__chevron { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-list__rows { background: Canvas; outline: 1px solid CanvasText; outline-offset: -1px; }
+  .glass-list__rows > li + li::before { background: CanvasText; }
+  /* The group already has a frame; only focus outlines a row */
+  .glass-list__row { outline: 0; }
+  .glass-list__row:focus-visible { outline: 3px solid Highlight; }
+  .glass-list__row--danger { color: CanvasText; }
+}

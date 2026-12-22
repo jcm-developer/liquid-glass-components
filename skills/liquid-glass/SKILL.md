@@ -378,6 +378,7 @@ short:
 | One primary action that opens two to six related ones, floating over the page (Create: note, photo, folder) | `glass-fab`, one per screen |
 | Filters over content that switch on and off (Open now, Nearby) | `glass-chip` in a `glass-chip-group`; inside a glass surface use `glass-checkbox` |
 | Several independent options to tick, or one to accept (terms, filters) | `glass-checkbox`; a setting that applies at once is `glass-toggle` |
+| A settings, account or detail screen: rows with a value, a switch or a chevron | `glass-list` on a `glass-surface`, one group per subject; a feed or a list of content stays solid |
 | One choice out of two to six, all visible | `glass-radio` in a `glass-radio-group`; more options go in `glass-select` |
 | A wait with a known amount (upload, steps done) | `glass-progress` with `aria-valuenow`; leave it out while the amount is unknown |
 | A short wait with no measure, or a busy button | `glass-spinner`; never both a spinner and a progress bar for one task |
@@ -423,6 +424,7 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `catalog.json` | Every component: its section, CSS files, engine behaviour and whether it has static and animated versions |
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
 | `glass-dock.css` | Dock with proximity magnification |
+| `glass-list.css` | Settings list: grouped flat rows (value, switch, chevron) inside one glass panel |
 | `glass-nav-bar.css` | App screen bar (iOS style): back and action groups, collapsing large title, scroll edge. Not a website header |
 | `glass-modal.css` | Modal that grows out of its button, draggable bottom sheet (`--detents`), alert and action sheet on `<dialog>` |
 | `glass-menu.css` | Menu its button's glass grows into: icons, shortcuts, checkbox and radio rows |
@@ -495,6 +497,7 @@ they are the engine's API. A script outside `.static.js` also runs with the engi
 | `progress` | `glass-progress.css` | `usage/progress.static.js` | `progress.js` |
 | `spinner` | `glass-spinner.css` | No script | No engine |
 | `badge` | `glass-badge.css`, `glass-button.css` | No script | `badge.js` |
+| `settings-list` | `glass-list.css`, `glass-surface.css`, `glass-toggle.css` | `usage/toggle.static.js` | `toggle.js` |
 | `sweep` | `glass-sweep.css`, `glass-button.css` | No static copy | `sweep.js`; `usage/sweep.animated.js` |
 
 ## Before you finish
