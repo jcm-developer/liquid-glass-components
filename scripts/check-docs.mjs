@@ -260,7 +260,9 @@ if (catalog) {
       if (!usageFiles.includes(file)) errors.push(`catalog.json: ${c.id} lists usage/${file}, which does not exist`);
       usedUsage.add(file);
     }
-    if (!readme.includes(`| ${c.name} | \``)) errors.push(`README.md: components table misses ${c.name}`);
+    const row = readme.split('\n').find((l) => l.startsWith(`| ${c.name} | \``));
+    if (!row) errors.push(`README.md: components table misses ${c.name}`);
+    else if (!!c.hidden !== row.includes('(not on the demo yet)')) errors.push(`README.md: the ${c.name} row must ${c.hidden ? '' : 'not '}say "(not on the demo yet)", as catalog.json hides it${c.hidden ? '' : ' not'}`);
     // A hidden component keeps its files and its README row, but has no card and is not counted.
     if (c.hidden) {
       if (site.includes(`data-component="${c.id}"`)) errors.push(`site/index.html: ${c.id} is hidden in catalog.json but has a card`);

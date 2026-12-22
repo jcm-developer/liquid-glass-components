@@ -7,14 +7,19 @@
  * The separate files are the source; the bundles exist so a page can load everything with one
  * <script> and one <link>.
  *
- * Fails (exit 1) when a bundle differs, or when a module in js/ is missing from MODULES.
- * `node scripts/check-engine.mjs --write` rewrites both bundles (run it after editing a module
- * or a snippet). Nothing is compiled or transformed: the files are joined as they are.
+ * - README.md, between <!-- engine-sizes:start --> and <!-- engine-sizes:end -->, states the
+ *   bundle size, the module load order and a table of every module's size, gzipped size and
+ *   the components that need it (from catalog.json).
+ *
+ * Fails (exit 1) when a bundle or the README block differs, or when a module in js/ is missing
+ * from MODULES. `node scripts/check-engine.mjs --write` rewrites all three (run it after
+ * editing a module or a snippet). Nothing is compiled or transformed: the files are joined as they are.
  * No dependencies.
  */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SNIPPETS = join(ROOT, 'skills/liquid-glass/snippets');
@@ -79,6 +84,54 @@ const cssBundle = `/*! liquid-glass.css: Liquid Glass Components v${version}. MI
   sheets.map((f) => source(join(SNIPPETS, f))).join('\n');
 const cssTarget = join(SNIPPETS, 'liquid-glass.css');
 
+/**
+ * Formats a byte count as kilobytes with one decimal.
+ *
+ * @param {number} bytes The byte count.
+ * @return {string} For example `34.5 KB`.
+ */
+const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
+
+/**
+ * Builds the README block on the engine's size and load order from the modules as they are.
+ *
+ * @param {string} all The joined liquid-glass.js.
+ * @return {string} The Markdown between the engine-sizes markers.
+ */
+function sizesBlock(all) {
+  const catalog = JSON.parse(readFileSync(join(SNIPPETS, 'catalog.json'), 'utf8'));
+  const row = (name, text, needs) => `| \`${name}\` | ${kb(Buffer.byteLength(text))} | ${kb(gzipSync(text).length)} | ${needs} |`;
+  const rows = MODULES.filter((f) => present.includes(f)).map((f) => {
+    const needs = f === 'core.js' ? 'Everything: refraction, springs, the liquid press'
+      : catalog.components.filter((c) => (c.js || []).includes(f)).map((c) => c.name).join(', ');
+    return row(f, source(join(SNIPPETS, 'js', f)), needs);
+  });
+  const order = MODULES.filter((f) => f !== 'core.js').map((f) => `\`${f.replace(/\.js$/, '')}\``).join(', ');
+  return [
+    `\`liquid-glass.js\` (${kb(Buffer.byteLength(all))}, ${kb(gzipSync(all).length)} gzipped) holds every behaviour. To ship less, load`,
+    '`js/core.js` (refraction, springs, press) and then only the modules you use, in this order:',
+    `${order}. The select, menus, popover and search also need`,
+    '`popup.js` before them.',
+    '',
+    '```html',
+    '<script src="js/core.js" defer></script>',
+    '<script src="js/indicator.js" defer></script>',
+    '```',
+    '',
+    `Sizes at v${version}, unminified and gzipped:`,
+    '',
+    '| Module | Size | Gzip | Needed by |',
+    '|---|---|---|---|',
+    ...rows,
+    row('liquid-glass.js', all, 'All of the above in one file'),
+  ].join('\n');
+}
+const README = join(ROOT, 'README.md');
+const readme = readFileSync(README, 'utf8').replace(/\r\n/g, '\n');
+const MARKS = /(<!-- engine-sizes:start -->\n)[\s\S]*?(\n<!-- engine-sizes:end -->)/;
+if (!MARKS.test(readme)) errors.push('README.md has no <!-- engine-sizes:start --> ... <!-- engine-sizes:end --> block');
+const readmeNext = readme.replace(MARKS, (m, a, b) => a + sizesBlock(bundle) + b);
+
 if (process.argv.includes('--write')) {
   if (errors.length) {
     console.error(errors.join('\n'));
@@ -86,7 +139,8 @@ if (process.argv.includes('--write')) {
   }
   writeFileSync(target, bundle);
   writeFileSync(cssTarget, cssBundle);
-  console.log('check-engine: wrote liquid-glass.js from ' + MODULES.length + ' modules and liquid-glass.css from ' + sheets.length + ' stylesheets');
+  writeFileSync(README, readmeNext);
+  console.log('check-engine: wrote liquid-glass.js from ' + MODULES.length + ' modules, liquid-glass.css from ' + sheets.length + ' stylesheets, and the README sizes');
   process.exit(0);
 }
 
@@ -101,6 +155,9 @@ try {
 }
 if (cssNow !== cssBundle) {
   errors.push('liquid-glass.css differs from its stylesheets: edit the snippet, then run node scripts/check-engine.mjs --write');
+}
+if (readmeNext !== readme) {
+  errors.push('README.md: the engine sizes block is out of date: run node scripts/check-engine.mjs --write');
 }
 if (errors.length) {
   console.error(`check-engine: ${errors.length} problem(s)\n`);

@@ -47,13 +47,19 @@ workflow runs the same two checks before it publishes.
   - a component missing from the derived-token `:where()` list in `tokens.css`;
   - a snippet, engine module, `liquid-glass.js` or `SKILL.md` version that differs from the
     others;
-  - a universal prompt that differs between `README.md` and `site/index.html`.
+  - a universal prompt that differs between `README.md` and `site/index.html`;
+  - a README components row whose "(not on the demo yet)" mark disagrees with `hidden` in
+    `catalog.json`.
 
 - `engine`: `node scripts/check-engine.mjs`. It fails when `liquid-glass.js` is not exactly
   the modules in `snippets/js/` joined in load order, when a module is missing from that
   order, or when `liquid-glass.css` is not exactly its banner, `tokens.css`,
-  `glass-surface.css`, `glass-button.css` and the other `glass-*.css` in name order. After
-  editing a module or a stylesheet, `node scripts/check-engine.mjs --write` rewrites both.
+  `glass-surface.css`, `glass-button.css` and the other `glass-*.css` in name order, or when
+  the README block between `<!-- engine-sizes:start -->` and `<!-- engine-sizes:end -->`
+  (bundle size, module load order, each module's size, gzipped size and the components that
+  need it) does not match the modules. After editing a module or a stylesheet,
+  `node scripts/check-engine.mjs --write` rewrites all three. Gzip sizes come from Node's
+  zlib, so CI runs the same Node major (22) as the one that wrote them.
 
 Both need Node 18 or later and no dependencies.
 
@@ -63,13 +69,13 @@ Semantic versioning for the whole library: every snippet header, `VERSION` in
 `liquid-glass.js` and `metadata.version` in `SKILL.md` carry the same number. A visual change
 to a component is at least a minor bump; a removed class or token is a major bump.
 
-The number also appears in `catalog.json`, the README version badge and its module sizes
-heading, and the header of every adapter in `agents/`. To release:
+The number also appears in `catalog.json`, the README version badge, and the header of every
+adapter in `agents/`. To release:
 
 1. Change every one of those (`docs/decisions.md` keeps the numbers of its time), then
-   `node scripts/check-engine.mjs --write`; `check-docs.mjs` fails on any file left behind.
-2. Refresh the README module sizes table (unminified, gzipped) and, if the components in the
-   banner changed, the README images (below).
+   `node scripts/check-engine.mjs --write`, which also rewrites the README module sizes and
+   their version heading; `check-docs.mjs` fails on any file left behind.
+2. If the components in the banner changed, regenerate the README images (below).
 3. Commit (`chore: release X.Y.Z`), push, then tag `vX.Y.Z` on that commit and publish a GitHub
    release from the tag whose notes list what changed since the last one.
 

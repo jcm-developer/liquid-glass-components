@@ -37,7 +37,7 @@ the navigation bar is the top bar of an app screen. The chooser is in `../SKILL.
 |---|---|---|---|
 | Regular | `0.08` (dark scheme), `0.42` (light scheme) | 2px refracted, 8px fallback | Bars, sidebars, popovers, sheets |
 | Clear | `0.02` | Same | Controls over photos, video and maps |
-| Prominent | Accent at `0.55` | Same | The single primary action |
+| Prominent | Accent at `0.7` (`--glass-tint-prominent`) | Same | The single primary action |
 
 ## The 35% rule
 

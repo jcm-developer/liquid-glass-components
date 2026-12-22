@@ -79,7 +79,7 @@ same commit:
 | Add, split or rename a component | `catalog.json`, its `usage/<id>.html` (and scripts), its landing card (`data-component`), its row in "What each component needs" in `SKILL.md`, its snippet header's dependency line, the README table and the counts (README badge, landing) |
 | Change a token name or default | `tokens.css`, `SKILL.md` token table, `README.md` tokens block |
 | Edit any snippet stylesheet | `node scripts/check-engine.mjs --write`, so `liquid-glass.css` matches (never edit it by hand) |
-| Change engine behaviour or its public API | The module in `snippets/js/` (never `liquid-glass.js` by hand), then `node scripts/check-engine.mjs --write`; `docs/domains/refraction-engine.md` and the header of `js/core.js` |
+| Change engine behaviour or its public API | The module in `snippets/js/` (never `liquid-glass.js` by hand), then `node scripts/check-engine.mjs --write` (also rewrites the README module sizes); `docs/domains/refraction-engine.md` and the header of `js/core.js` |
 | Change a rule end users must follow | `SKILL.md`, `references/design-principles.md` and every adapter in `agents/` |
 | Change the universal prompt | `README.md` and `PROMPT` in `site/index.html` (check-docs compares them) |
 | Change install commands | `README.md`, `AGENTS` in `site/index.html`, the adapter that names the install path, `docs/domains/skill-distribution.md` |

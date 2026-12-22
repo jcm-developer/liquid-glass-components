@@ -72,7 +72,8 @@ only, and keeps every component usable when the effect is not available.
 ## Components
 
 Every component lives on the chrome layer: the bars, controls and overlays that float above
-content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-glass-components/#components).
+content. Try them on the [live demo](https://jcm-developer.github.io/liquid-glass-components/#components).
+Rows marked "not on the demo yet" ship in the skill but are left out of the demo and the count.
 
 | Component | File | Highlights |
 |---|---|---|
@@ -105,10 +106,10 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 | Popover | `glass-popover.css` | The button unfolds into a panel; its label returns letter by letter |
 | Tooltip | `glass-tooltip.css` | A text tip that buds off its trigger as a droplet, on hover and focus |
 | Floating Action Button | `glass-fab.css` | A round button whose actions bud off upward as a chain of droplets |
-| Sweep | `glass-sweep.css` | The page turns behind a wave of colour, from a button or an edge |
+| Sweep | `glass-sweep.css` | The page turns behind a wave of colour, from a button or an edge (not on the demo yet) |
 | Page Control | `glass-page-control.css` | Carousel dots whose current dot travels like a worm |
 | Sidebar | `glass-sidebar.css` | Navigation whose indicator trails like gel; `--rail` opens from icons into words |
-| Dock | `glass-dock.css` | Proximity magnification |
+| Dock | `glass-dock.css` | Proximity magnification (not on the demo yet) |
 
 ## Quick start
 
@@ -136,10 +137,10 @@ content. Try them all on the [live demo](https://jcm-developer.github.io/liquid-
 `data-refract` opts an element into refraction. Glass needs something to look through: place
 it over photos, video, wallpapers or scrolling content.
 
-`liquid-glass.js` (about 265 KB unminified) holds every behaviour. To ship less, load
+<!-- engine-sizes:start -->
+`liquid-glass.js` (293.4 KB, 79.3 KB gzipped) holds every behaviour. To ship less, load
 `js/core.js` (refraction, springs, press) and then only the modules you use, in this order:
-`indicator`, `toggle`, `radio`, `slider`, `progress`, `stepper`, `dock`, `nav-bar`, `page-control`, `reveal`, `tooltip`, `fab`, `badge`, `context-menu`, `popup`, `select`, `menu`,
-`popover`, `sweep`, `toast`, `search`. The select, menus, popover and search also need
+`indicator`, `toggle`, `input`, `radio`, `slider`, `progress`, `stepper`, `dock`, `nav-bar`, `page-control`, `reveal`, `tooltip`, `fab`, `badge`, `context-menu`, `modal`, `toolbar`, `popup`, `select`, `menu`, `popover`, `sweep`, `toast`, `search`. The select, menus, popover and search also need
 `popup.js` before them.
 
 ```html
@@ -151,32 +152,33 @@ Sizes at v3.1.0, unminified and gzipped:
 
 | Module | Size | Gzip | Needed by |
 |---|---|---|---|
-| `core.js` | 34 KB | 11.4 KB | Everything: refraction, springs, the liquid press |
-| `indicator.js` | 16 KB | 5.2 KB | Tab Bar, Segmented Control, Sidebar |
-| `toggle.js` | 1 KB | 0.6 KB | Toggle |
-| `input.js` | 5 KB | 1.8 KB | Input |
-| `radio.js` | 4 KB | 1.7 KB | Radio |
-| `slider.js` | 1 KB | 0.7 KB | Slider |
-| `progress.js` | 3 KB | 1.3 KB | Progress |
-| `stepper.js` | 6 KB | 2.3 KB | Stepper |
-| `dock.js` | 2 KB | 1.0 KB | Dock |
-| `nav-bar.js` | 2 KB | 0.8 KB | Navigation Bar |
-| `page-control.js` | 5 KB | 2.0 KB | Page Control |
-| `reveal.js` | 4 KB | 1.4 KB | Reveal Button |
-| `tooltip.js` | 5 KB | 1.8 KB | Tooltip |
-| `fab.js` | 5 KB | 2.0 KB | Floating Action Button |
-| `badge.js` | 3 KB | 1.3 KB | Badge |
-| `context-menu.js` | 9 KB | 2.9 KB | Context Menu |
-| `modal.js` | 14 KB | 4.5 KB | Modal, Sheet |
-| `toolbar.js` | 6 KB | 2.3 KB | Toolbar |
-| `popup.js` | 45 KB | 13.6 KB | Select, Menu, Popover, Search |
-| `select.js` | 6 KB | 1.9 KB | Select |
-| `menu.js` | 6 KB | 2.0 KB | Menu |
-| `popover.js` | 3 KB | 1.2 KB | Popover |
-| `sweep.js` | 49 KB | 15.5 KB | Sweep |
-| `toast.js` | 27 KB | 8.2 KB | Toast |
-| `search.js` | 31 KB | 9.5 KB | Search |
-| `liquid-glass.js` | 293 KB | 79 KB | All of the above in one file |
+| `core.js` | 34.5 KB | 11.4 KB | Everything: refraction, springs, the liquid press |
+| `indicator.js` | 16.4 KB | 5.3 KB | Segmented Control, Tab Bar, Sidebar |
+| `toggle.js` | 1.1 KB | 0.6 KB | Toggle |
+| `input.js` | 4.5 KB | 1.8 KB | Input |
+| `radio.js` | 4.3 KB | 1.7 KB | Radio |
+| `slider.js` | 1.3 KB | 0.7 KB | Slider |
+| `progress.js` | 3.1 KB | 1.3 KB | Progress |
+| `stepper.js` | 6.1 KB | 2.3 KB | Stepper |
+| `dock.js` | 2.3 KB | 1.0 KB | Dock |
+| `nav-bar.js` | 1.7 KB | 0.8 KB | Navigation Bar |
+| `page-control.js` | 5.1 KB | 2.0 KB | Page Control |
+| `reveal.js` | 3.5 KB | 1.4 KB | Reveal Button |
+| `tooltip.js` | 4.7 KB | 1.8 KB | Tooltip |
+| `fab.js` | 5.1 KB | 2.0 KB | Floating Action Button |
+| `badge.js` | 3.1 KB | 1.3 KB | Badge |
+| `context-menu.js` | 9.0 KB | 2.9 KB | Context Menu |
+| `modal.js` | 13.8 KB | 4.5 KB | Modal, Sheet |
+| `toolbar.js` | 6.4 KB | 2.3 KB | Toolbar |
+| `popup.js` | 44.7 KB | 13.6 KB | Search, Select, Menu, Popover |
+| `select.js` | 6.1 KB | 1.9 KB | Select |
+| `menu.js` | 6.0 KB | 2.0 KB | Menu |
+| `popover.js` | 3.1 KB | 1.2 KB | Popover |
+| `sweep.js` | 49.1 KB | 15.5 KB | Sweep |
+| `toast.js` | 27.5 KB | 8.2 KB | Toast |
+| `search.js` | 30.8 KB | 9.5 KB | Search |
+| `liquid-glass.js` | 293.4 KB | 79.3 KB | All of the above in one file |
+<!-- engine-sizes:end -->
 
 > [!TIP]
 > Glass belongs on the chrome layer only, and never on top of other glass. Controls inside a
