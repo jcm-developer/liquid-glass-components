@@ -28,4 +28,14 @@ When generating UI components with a glass aesthetic:
 13. Snippets are references, not templates: keep class names, ARIA and `data-*` hooks; replace example labels, links and icons with the project's own and write the markup in the project's framework
 14. Website header: `glass-toolbar--fixed`; `glass-nav-bar` is an app screen bar (back button, collapsing title), not a website header
 
-See the project's `skills/liquid-glass/snippets/tokens.css` for design tokens.
+## Where the files are
+
+The skill is installed at `.github/skills/liquid-glass/`. Before writing a component:
+
+1. Read `.github/skills/liquid-glass/SKILL.md`: the component chooser and the full rules.
+2. Find the component in `snippets/catalog.json` there: `css` lists its stylesheets, `js` the
+   engine modules its animated copy uses, `usage` its example files in `snippets/usage/`.
+3. Read its stylesheet (example markup in the top docblock) and its `usage` files.
+4. Copy `snippets/tokens.css` into the project's styles first, then the component's
+   stylesheets and, for refraction and behaviours, `snippets/liquid-glass.js`. Never
+   hand-write the material.

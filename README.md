@@ -212,6 +212,7 @@ npx skills add jcm-developer/liquid-glass-components
 
 # Option B: Manual clone
 git clone https://github.com/jcm-developer/liquid-glass-components /tmp/lgc
+mkdir -p .claude/skills
 cp -r /tmp/lgc/skills/liquid-glass .claude/skills/
 rm -rf /tmp/lgc
 ```
@@ -223,11 +224,14 @@ Skill location: `.claude/skills/liquid-glass/SKILL.md`
 <summary><strong>Cursor</strong></summary>
 
 ```bash
-# Install Cursor AI rule
-mkdir -p .cursor/rules
-cp agents/cursor-rule.mdc .cursor/rules/liquid-glass.mdc
+# Copy the skill and the Cursor rule that points to it
+git clone https://github.com/jcm-developer/liquid-glass-components /tmp/lgc
+mkdir -p .cursor/skills .cursor/rules
+cp -r /tmp/lgc/skills/liquid-glass .cursor/skills/
+cp /tmp/lgc/agents/cursor-rule.mdc .cursor/rules/liquid-glass.mdc
+rm -rf /tmp/lgc
 
-# Or paste the "Any agent" prompt into Cursor Composer
+# Or paste the "Any agent" prompt into Cursor's agent
 ```
 </details>
 
@@ -235,9 +239,12 @@ cp agents/cursor-rule.mdc .cursor/rules/liquid-glass.mdc
 <summary><strong>GitHub Copilot</strong></summary>
 
 ```bash
-# Add Copilot instructions
-mkdir -p .github/instructions
-cp agents/copilot-instructions.md .github/instructions/liquid-glass.instructions.md
+# Copy the skill and the Copilot instructions that point to it
+git clone https://github.com/jcm-developer/liquid-glass-components /tmp/lgc
+mkdir -p .github/skills .github/instructions
+cp -r /tmp/lgc/skills/liquid-glass .github/skills/
+cp /tmp/lgc/agents/copilot-instructions.md .github/instructions/liquid-glass.instructions.md
+rm -rf /tmp/lgc
 ```
 </details>
 
@@ -246,9 +253,11 @@ cp agents/copilot-instructions.md .github/instructions/liquid-glass.instructions
 
 ```bash
 # Configure Codex project skills
-cp agents/AGENTS.md ./AGENTS.md
+git clone https://github.com/jcm-developer/liquid-glass-components /tmp/lgc
 mkdir -p .agents/skills
-cp -r skills/liquid-glass .agents/skills/
+cp -r /tmp/lgc/skills/liquid-glass .agents/skills/
+cp /tmp/lgc/agents/AGENTS.md ./AGENTS.md
+rm -rf /tmp/lgc
 ```
 </details>
 
@@ -259,9 +268,11 @@ cp -r skills/liquid-glass .agents/skills/
 # Option A: CLI install
 gemini skills install https://github.com/jcm-developer/liquid-glass-components
 
-# Option B: Manual copy
+# Option B: Manual clone
+git clone https://github.com/jcm-developer/liquid-glass-components /tmp/lgc
 mkdir -p .gemini/skills
-cp -r skills/liquid-glass .gemini/skills/
+cp -r /tmp/lgc/skills/liquid-glass .gemini/skills/
+rm -rf /tmp/lgc
 
 # Option C: npx skills
 npx skills add jcm-developer/liquid-glass-components
@@ -272,9 +283,12 @@ npx skills add jcm-developer/liquid-glass-components
 <summary><strong>Windsurf</strong></summary>
 
 ```bash
-# Install Windsurf Cascade rule
-mkdir -p .windsurf/rules
-cp agents/windsurf-rule.md .windsurf/rules/liquid-glass.md
+# Copy the skill and the Windsurf rule that points to it
+git clone https://github.com/jcm-developer/liquid-glass-components /tmp/lgc
+mkdir -p .windsurf/skills .windsurf/rules
+cp -r /tmp/lgc/skills/liquid-glass .windsurf/skills/
+cp /tmp/lgc/agents/windsurf-rule.md .windsurf/rules/liquid-glass.md
+rm -rf /tmp/lgc
 ```
 </details>
 

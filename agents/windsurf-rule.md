@@ -22,3 +22,15 @@ toasts, floating buttons, switches, sliders or any chrome/control element with a
 10. Never use `will-change: backdrop-filter` or animate `backdrop-filter`
 11. Snippets are references: keep class names, ARIA and `data-*` hooks; replace example labels, links and icons with the project's own and use its framework
 12. Website header: `glass-toolbar--fixed`; `glass-nav-bar` is an app screen bar, not a website header
+
+## Where the files are
+
+The skill is installed at `.windsurf/skills/liquid-glass/`. Before writing a component:
+
+1. Read `.windsurf/skills/liquid-glass/SKILL.md`: the component chooser and the full rules.
+2. Find the component in `snippets/catalog.json` there: `css` lists its stylesheets, `js` the
+   engine modules its animated copy uses, `usage` its example files in `snippets/usage/`.
+3. Read its stylesheet (example markup in the top docblock) and its `usage` files.
+4. Copy `snippets/tokens.css` into the project's styles first, then the component's
+   stylesheets and, for refraction and behaviours, `snippets/liquid-glass.js`. Never
+   hand-write the material.

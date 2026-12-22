@@ -82,7 +82,7 @@ same commit:
 | Change engine behaviour or its public API | The module in `snippets/js/` (never `liquid-glass.js` by hand), then `node scripts/check-engine.mjs --write`; `docs/domains/refraction-engine.md` and the header of `js/core.js` |
 | Change a rule end users must follow | `SKILL.md`, `references/design-principles.md` and every adapter in `agents/` |
 | Change the universal prompt | `README.md` and `PROMPT` in `site/index.html` (check-docs compares them) |
-| Change install commands | `README.md`, `AGENTS` in `site/index.html`, `docs/domains/skill-distribution.md` |
+| Change install commands | `README.md`, `AGENTS` in `site/index.html`, the adapter that names the install path, `docs/domains/skill-distribution.md` |
 | Change the landing's sections or demo rules | `docs/design/landing.md` |
 | Change deploy, CI or the release process | `docs/operations.md` |
 | Make or reverse a structural decision | Append an entry to `docs/decisions.md` |

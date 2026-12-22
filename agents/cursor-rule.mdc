@@ -60,4 +60,14 @@ Prefer the tokens in `tokens.css` (`var(--glass-bg)`, `var(--glass-shadow-rim)`)
 ## Typography: weight 500+, 16px body. No mix-blend-mode on text.
 ## Performance: at most 3 glass surfaces on mobile. No will-change: backdrop-filter.
 
-See `skills/liquid-glass/SKILL.md` and `snippets/tokens.css` for the full system.
+## Where the files are
+
+The skill is installed at `.cursor/skills/liquid-glass/`. Before writing a component:
+
+1. Read `.cursor/skills/liquid-glass/SKILL.md`: the component chooser and the full rules.
+2. Find the component in `snippets/catalog.json` there: `css` lists its stylesheets, `js` the
+   engine modules its animated copy uses, `usage` its example files in `snippets/usage/`.
+3. Read its stylesheet (example markup in the top docblock) and its `usage` files.
+4. Copy `snippets/tokens.css` into the project's styles first, then the component's
+   stylesheets and, for refraction and behaviours, `snippets/liquid-glass.js`. Never
+   hand-write the material.

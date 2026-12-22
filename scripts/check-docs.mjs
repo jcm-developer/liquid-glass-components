@@ -5,7 +5,8 @@
  * that does not resolve, a doc under docs/ that AGENTS.md does not link, a snippet missing
  * from an inventory (SKILL.md, docs/domains/components.md, site/index.html), a component
  * missing from the derived-token :where() list, a version mismatch, a universal prompt
- * that differs between README.md and site/index.html, and a catalogue (catalog.json) that
+ * or install commands that differ between README.md and site/index.html, an adapter that
+ * does not name the folder its install block copies the skill into, and a catalogue (catalog.json) that
  * disagrees with the snippet files, the engine modules, the usage/ files, the landing cards,
  * the README table or the counts, and a gallery section that differs from the catalogue or
  * could leave a hole (a span class or a dense flow).
@@ -188,6 +189,40 @@ if (!readmePrompt || !sitePrompt) {
   errors.push('Universal prompt: not found in README.md or site/index.html');
 } else if (readmePrompt.trim() !== sitePrompt.replace(/\\`/g, '`').trim()) {
   errors.push('Universal prompt: README.md and PROMPT in site/index.html differ');
+}
+
+/* ── 7b. Install commands and adapter paths ── */
+
+/** README summary name to the key in AGENTS (site/index.html). */
+const INSTALL_KEYS = {
+  'Claude Code': 'claude',
+  Cursor: 'cursor',
+  'GitHub Copilot': 'copilot',
+  'OpenAI Codex': 'codex',
+  'Gemini CLI / Antigravity': 'gemini',
+  Windsurf: 'windsurf',
+};
+/** Adapters that point the agent at the skill: the folder their install block copies it into. */
+const ADAPTER_SKILL_DIRS = {
+  cursor: ['agents/cursor-rule.mdc', '.cursor/skills'],
+  copilot: ['agents/copilot-instructions.md', '.github/skills'],
+  codex: ['agents/AGENTS.md', '.agents/skills'],
+  windsurf: ['agents/windsurf-rule.md', '.windsurf/skills'],
+};
+const readmeInstall = {};
+for (const m of read('README.md').matchAll(/<summary><strong>(.+?)<\/strong><\/summary>\s*```bash\n([\s\S]*?)\n```/g)) {
+  if (INSTALL_KEYS[m[1]]) readmeInstall[INSTALL_KEYS[m[1]]] = m[2].trim();
+}
+for (const key of Object.values(INSTALL_KEYS)) {
+  const siteCode = (site.match(new RegExp(key + ': \\{[^}]*?code: `([\\s\\S]*?)`')) || [])[1];
+  if (!readmeInstall[key] || !siteCode) errors.push(`Install: no ${key} block in README.md or AGENTS in site/index.html`);
+  else if (readmeInstall[key] !== siteCode.trim()) errors.push(`Install: the ${key} commands differ between README.md and site/index.html`);
+}
+for (const [key, [adapter, dir]] of Object.entries(ADAPTER_SKILL_DIRS)) {
+  if (!(readmeInstall[key] || '').includes(`cp -r /tmp/lgc/skills/liquid-glass ${dir}/`)) {
+    errors.push(`Install: the ${key} block does not copy the skill into ${dir}/`);
+  }
+  if (!read(adapter).includes(`${dir}/liquid-glass/`)) errors.push(`${adapter}: does not name the installed skill at ${dir}/liquid-glass/`);
 }
 
 /* ── 8. Catalogue ── */
