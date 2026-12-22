@@ -5,7 +5,7 @@
  * modules in js/ add themselves to. liquid-glass.js is core.js followed by every module, so
  * one file still does everything; load the modules on their own to ship only what you use.
  *
- * Liquid Glass Components v3.1.0. Zero dependencies. MIT.
+ * Liquid Glass Components v4.0.0. Zero dependencies. MIT.
  * https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:
@@ -102,7 +102,7 @@
   if (typeof document === 'undefined') return;
 
   /** Library version, kept in step with the snippet headers. */
-  const VERSION = '3.1.0';
+  const VERSION = '4.0.0';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const html = document.documentElement;
   const mq = (query) => global.matchMedia(query);
@@ -904,7 +904,7 @@
  * Selection indicator: tabs, segmented controls and sidebars whose
  * selection slides, stretches and turns into a lens.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1337,7 +1337,7 @@
 /**
  * Toggle: aria-checked switching for .glass-toggle.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1370,7 +1370,7 @@
 /**
  * Input: a .glass-input that shakes off a wrong entry like gel, and the password eye.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1509,7 +1509,7 @@
 /**
  * Code field: drops the digits of a .glass-code into their cells.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1599,7 +1599,7 @@
 /**
  * File upload: a .glass-upload that swells under dragged files and lists the ones it holds.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1668,7 +1668,7 @@
 /**
  * Composer: a message field that grows like gel, sends on Enter and fires 'glass:send'.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1817,7 +1817,7 @@
 /**
  * Radio: the fill of a .glass-radio travels from the old choice to the new one as a drop.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1917,7 +1917,7 @@
 /**
  * Slider: fill percentage and linked <output> for input.glass-slider.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -1956,7 +1956,7 @@
 /**
  * Range slider: two thumbs on one track that fuse like drops, for .glass-range.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -2140,7 +2140,7 @@
 /**
  * Progress: the fill of a .glass-progress follows aria-valuenow on a spring.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -2220,7 +2220,7 @@
 /**
  * Stepper: a .glass-stepper whose number rolls like a counter and whose pill gives at a limit.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -2394,7 +2394,7 @@
 /**
  * Navigation bar: scroll edge and collapsing title for .glass-nav-bar.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -2443,7 +2443,7 @@
 /**
  * Page control: the current dot of a .glass-page-control travels like a worm.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -2580,7 +2580,7 @@
 /**
  * Pagination: the arrows of a .glass-pagination. Its sliding mark comes from indicator.js.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -2623,7 +2623,7 @@
  * Reveal button: an icon .glass-btn--reveal that opens into its word on a spring, and keeps it a
  * moment after a finger lifts.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -2715,7 +2715,7 @@
 /**
  * Submit button: runs a piece of work and shows it on a .glass-submit.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -2797,7 +2797,7 @@
 /**
  * Hold button: a .glass-hold that confirms when it is held long enough.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -2925,7 +2925,7 @@
 /**
  * Tooltip: a .glass-tooltip whose tip buds off its trigger as a droplet on a spring.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -3057,7 +3057,7 @@
 /**
  * Floating action button: a .glass-fab whose actions bud off upward as a chain of droplets.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -3186,7 +3186,7 @@
 /**
  * Badge: a .glass-badge buds off its control, pops on a new count and sinks back when emptied.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -3272,7 +3272,7 @@
 /**
  * Banner: a .glass-banner that draws into its close button when it is dismissed.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -3328,7 +3328,7 @@
 /**
  * Context menu: a .glass-context whose menu wells up from the press point.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -3557,7 +3557,7 @@
  * Modal and Sheet: a .glass-modal that grows out of the button that opened it, and a
  * .glass-modal--sheet that the hand can drag between detents and pull down to close.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -3902,7 +3902,7 @@
  * Command palette: filtering, keys and shortcut for a .glass-command, whose panel springs to
  * its results while one light glides between the rows.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -4144,7 +4144,7 @@
  * Toolbar: contextual tools that bud off the pill on a neck, and a header that splits into
  * two drops once the page scrolls.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -4322,7 +4322,7 @@
  * Liquid popups: the melting, growing and morphing openings shared by the
  * select, the menus, the popover and the search.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -5382,7 +5382,7 @@
 /**
  * Select: a listbox whose list stretches out of its button.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, popup.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -5533,7 +5533,7 @@
 /**
  * Menus: the menu its button grows into, and the one that stretches out of it.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, popup.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -5685,7 +5685,7 @@
 /**
  * Popover: a button that unfolds into its panel.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, popup.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -5777,7 +5777,7 @@
 /**
  * Date picker: builds the month grid inside a .glass-date popover, and runs its keys.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, popup.js, popover.js, or use liquid-glass.js,
  * which holds every module in order.
  */
@@ -6098,7 +6098,7 @@
 /**
  * Sweep: a page that turns behind a wave of colour.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -7286,7 +7286,7 @@
 /**
  * Live activity: a .glass-activity pill that swells into its details and shrinks back.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -7438,7 +7438,7 @@
 /**
  * Toasts: the toaster behind LiquidGlass.toast().
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
  * module in order.
  */
@@ -8061,7 +8061,7 @@
  * Search: a field that looks in layers, buds them off as droplets
  * and grows into its results.
  *
- * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Liquid Glass Components v4.0.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Part of liquid-glass.js. Load after core.js, popup.js, or use liquid-glass.js, which holds every
  * module in order.
  */

@@ -1,6 +1,6 @@
 ## Liquid Glass Components
 
-This project uses Liquid Glass Components (v3.1.0), a design system that implements Apple's
+This project uses Liquid Glass Components (v4.0.0), a design system that implements Apple's
 Liquid Glass material on the web. The skill is installed at `.agents/skills/liquid-glass/`;
 its `SKILL.md` holds the component chooser and the full rules.
 

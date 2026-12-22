@@ -3,7 +3,7 @@
  * It grows out of its button, shrinks to its results as you type, and one light glides between
  * the rows.
  *
- * Liquid Glass Components v3.1.0. Requires tokens.css, glass-modal.css, glass-button.css. Needs a script: usage/dialog.js opens and closes it, and usage/command.static.js filters and picks, or liquid-glass.js in its place (the filter, the keys, the motion).
+ * Liquid Glass Components v4.0.0. Requires tokens.css, glass-modal.css, glass-button.css. Needs a script: usage/dialog.js opens and closes it, and usage/command.static.js filters and picks, or liquid-glass.js in its place (the filter, the keys, the motion).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:

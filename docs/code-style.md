@@ -48,7 +48,7 @@ naming every static usage script (`usage/<name>.js`, then the engine as the othe
 /**
  * Switch whose thumb swells into a clear lens while pressed.
  *
- * Liquid Glass Components v3.1.0. Requires tokens.css. Needs a script to switch: usage/toggle.static.js, or liquid-glass.js (toggles aria-checked).
+ * Liquid Glass Components v4.0.0. Requires tokens.css. Needs a script to switch: usage/toggle.static.js, or liquid-glass.js (toggles aria-checked).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:

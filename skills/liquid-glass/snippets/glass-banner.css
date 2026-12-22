@@ -2,7 +2,7 @@
  * Banner: a message that stays in the page until it is dealt with, with an optional action.
  * Dismissed, it draws into its close button like a drop and the page closes over its place.
  *
- * Liquid Glass Components v3.1.0. Requires tokens.css, glass-surface.css. Needs a script to dismiss: usage/banner.static.js, or liquid-glass.js (refraction, the way it leaves).
+ * Liquid Glass Components v4.0.0. Requires tokens.css, glass-surface.css. Needs a script to dismiss: usage/banner.static.js, or liquid-glass.js (refraction, the way it leaves).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:

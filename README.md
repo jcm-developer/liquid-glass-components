@@ -10,7 +10,7 @@
 
 [![Live demo](https://img.shields.io/badge/live_demo-open-7c5cff?style=flat-square)](https://jcm-developer.github.io/liquid-glass-components/)
 [![MIT License](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.1.0-4f7cff?style=flat-square)](docs/operations.md#versioning)
+[![Version](https://img.shields.io/badge/version-4.0.0-4f7cff?style=flat-square)](docs/operations.md#versioning)
 [![Components](https://img.shields.io/badge/components-43-19c6e6?style=flat-square)](#basic-components)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-ff6fae?style=flat-square)](#quick-start)
 [![CI](https://img.shields.io/github/actions/workflow/status/jcm-developer/liquid-glass-components/ci.yml?branch=main&label=docs%20check&style=flat-square)](.github/workflows/ci.yml)
@@ -180,7 +180,7 @@ it over photos, video, wallpapers or scrolling content.
 <script src="js/indicator.js" defer></script>
 ```
 
-Sizes at v3.1.0, unminified and gzipped:
+Sizes at v4.0.0, unminified and gzipped:
 
 | Module | Size | Gzip | Needed by |
 |---|---|---|---|

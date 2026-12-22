@@ -3,7 +3,7 @@
  * rises from the bottom edge, and an alert that pops in and will not be waved away, all on the
  * native <dialog> element.
  *
- * Liquid Glass Components v3.1.0. Requires tokens.css, glass-button.css. Needs a script: usage/dialog.js opens and closes the dialogs, with or without the engine. Optional: liquid-glass.js (refraction, the grow, the sheet drag).
+ * Liquid Glass Components v4.0.0. Requires tokens.css, glass-button.css. Needs a script: usage/dialog.js opens and closes the dialogs, with or without the engine. Optional: liquid-glass.js (refraction, the grow, the sheet drag).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:
