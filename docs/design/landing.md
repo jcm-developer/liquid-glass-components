@@ -98,10 +98,10 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
      card.
    - A component that opens downward uses `g-stage--drop`: its trigger sits near the top so the
      open panel stays inside the stage. The rest are centred.
-   - One wallpaper per section (Actions sunset, Inputs ocean, Navigation aurora, Surfaces and
-     effects sunset), and no watermark word behind the components. Menus and overlays is the
-     exception: its cards alternate wallpapers, since eight panels on one backdrop read as
-     one, and Popover sits on `paper`, the one light wallpaper, to show the light scheme.
+   - One wallpaper per section, never shared between sections, so the colour tells the
+     visitor which group they are in: Actions sunset, Inputs ocean, Navigation aurora, Menus
+     and overlays dusk, Surfaces and effects mono. No card departs from its section's
+     wallpaper, and no watermark word sits behind the components.
    - A card's title and line are its catalogue `name` and `summary`, one line in one voice on
      what the motion or behaviour does; `check-docs.mjs` holds them equal.
 6. **Playground.** Sliders write `--glass-*` tokens on the preview elements (`.pg-glass`) and
@@ -116,9 +116,9 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
 ## Demo rules
 
 - Every stage sets `data-glass-scheme="dark"`: the wallpapers are dark and saturated, so the
-  dark scheme is right regardless of the page theme. The `paper` stage is the exception and
-  sets `light`. Page-level glass (toast, sheet) follows
-  the page theme through `data-glass-scheme` on `<html>`.
+  dark scheme is right regardless of the page theme. The one light wallpaper, `paper`, is
+  only offered in the playground, whose stage then switches to `light`. Page-level glass
+  (toast, sheet) follows the page theme through `data-glass-scheme` on `<html>`.
 - Demo markup is the usage markup from the snippet's docblock. Demo sidebar links carry
   `data-demo-link` so they do not jump the page. Shortcuts in demos are written for macOS
   (`⌘K`); on other platforms a script rewrites them to `Ctrl` (`isApplePlatform`).

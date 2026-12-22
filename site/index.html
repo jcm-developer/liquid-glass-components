@@ -94,7 +94,8 @@
     [data-wall="sunset"] { --w0: #2a0b1c; --w1: #ff7a45; --w2: #ffb84d; --w3: #ff3d81; --w4: #8b5cf6; }
     [data-wall="ocean"]  { --w0: #031c26; --w1: #00b4ff; --w2: #00e0b0; --w3: #2f5bff; --w4: #9ff3ff; }
     [data-wall="mono"]   { --w0: #141416; --w1: #a1a1aa; --w2: #52525b; --w3: #e4e4e7; --w4: #3f3f46; }
-    /* The one light wallpaper: shows the light scheme of the material in the gallery */
+    [data-wall="dusk"]   { --w0: #170a26; --w1: #8b5cf6; --w2: #e649c4; --w3: #5b4bff; --w4: #f7a8e8; }
+    /* The one light wallpaper: the playground's light scheme */
     [data-wall="paper"]  { --w0: #f4f1ea; --w1: #ffd3a8; --w2: #b9dcff; --w3: #d9c2f0; --w4: #ffc9dc; }
     .wall-mini[data-wall="paper"]::before { color: rgba(0, 0, 0, 0.12); }
     .wall-mini[data-wall="paper"]::after { background: radial-gradient(rgba(0, 0, 0, 0.12) 1px, transparent 1.6px) 0 0 / 16px 16px; }
@@ -562,6 +563,11 @@
     }
     .play-center { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; }
     .pg-card { width: min(400px, 100%); padding: 26px 26px 24px; }
+    [data-wall="paper"] .pg-lines {
+      background:
+        linear-gradient(rgba(0, 0, 0, 0.1) 1px, transparent 1px) 0 0 / 44px 44px,
+        linear-gradient(90deg, rgba(0, 0, 0, 0.1) 1px, transparent 1px) 0 0 / 44px 44px;
+    }
     .pg-card small { font: 0.72rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--glass-text-secondary); }
     .pg-card h3 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.04em; margin: 6px 0 8px; }
 
@@ -1258,7 +1264,7 @@
           <header class="g-head"><h3 id="c-overlays-title">Menus and overlays</h3><span class="g-count">8</span><p>What opens above the page, and goes back into what it came from.</p></header>
           <div class="gallery">
             <article class="card spot g-card" data-component="menu">
-              <div class="g-stage g-stage--drop wall-mini glass-demo" data-wall="aurora" data-glass-scheme="dark">
+              <div class="g-stage g-stage--drop wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
                 <div class="demo-row">
                   <div class="glass-menu glass-menu--stretch">
                     <button class="glass-menu__trigger" type="button" id="dropdown-demo-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="dropdown-demo" data-refract>Options<svg class="glass-menu__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -1283,7 +1289,7 @@
               <footer class="g-meta"><div><h4>Menu</h4><p>The button's glass grows into the menu, or stretches out</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
             <article class="card spot g-card" data-component="popover">
-              <div class="g-stage wall-mini glass-demo" data-wall="paper" data-glass-scheme="light">
+              <div class="g-stage wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
                 <div class="glass-popover">
                   <button class="glass-popover__trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="remind-panel" data-refract><span class="glass-popover__label">Remind me</span></button>
                   <div class="glass-popover__panel" id="remind-panel" role="dialog" aria-labelledby="remind-title" data-refract data-refract-bezel="20">
@@ -1299,7 +1305,7 @@
               <footer class="g-meta"><div><h4>Popover</h4><p>The button unfolds into its panel</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
             <article class="card spot g-card" data-component="tooltip">
-              <div class="g-stage wall-mini glass-demo" data-wall="ocean" data-glass-scheme="dark">
+              <div class="g-stage wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
                 <div class="demo-row">
                   <span class="glass-tooltip">
                     <button class="glass-btn glass-btn--icon" type="button" aria-labelledby="tip-like" data-refract><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg></button>
@@ -1318,7 +1324,7 @@
               <footer class="g-meta"><div><h4>Tooltip</h4><p>Buds off its trigger as a droplet</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
             <article class="card spot g-card" data-component="modal">
-              <div class="g-stage wall-mini glass-demo" data-wall="aurora" data-glass-scheme="dark">
+              <div class="g-stage wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
                 <div class="glass-modal glass-modal--inline ov-preview">
                   <div class="glass-modal__panel" data-refract data-refract-bezel="24">
                     <h4 class="glass-modal__title">Spatial Audio</h4>
@@ -1330,7 +1336,7 @@
               <footer class="g-meta"><div><h4>Modal</h4><p>Grows out of its button and goes back into it</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
             <article class="card spot g-card" data-component="sheet">
-              <div class="g-stage g-stage--sheet wall-mini glass-demo" data-wall="ocean" data-glass-scheme="dark">
+              <div class="g-stage g-stage--sheet wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
                 <div class="glass-modal glass-modal--sheet glass-modal--inline ov-sheet">
                   <div class="glass-modal__panel" data-refract data-refract-bezel="24">
                     <h4 class="glass-modal__title">Share</h4>
@@ -1342,7 +1348,7 @@
               <footer class="g-meta"><div><h4>Sheet</h4><p>Drag it down or up; its top edge bulges as you pull</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
             <article class="card spot g-card" data-component="alert">
-              <div class="g-stage wall-mini glass-demo" data-wall="sunset" data-glass-scheme="dark">
+              <div class="g-stage wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
                 <div class="glass-modal glass-modal--alert glass-modal--inline ov-preview">
                   <div class="glass-modal__panel" data-refract data-refract-bezel="22">
                     <h4 class="glass-modal__title">Delete this photo?</h4>
@@ -1357,7 +1363,7 @@
               <footer class="g-meta"><div><h4>Alert</h4><p>Pops in and will not be waved away</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
             <article class="card spot g-card" data-component="context-menu">
-              <div class="g-stage wall-mini glass-demo" data-wall="mono" data-glass-scheme="dark">
+              <div class="g-stage wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
                 <div class="glass-context ctx-demo">
                   <div class="glass-context__target ctx-photo" tabindex="0" aria-haspopup="menu" aria-label="Photo. Right click, long press or Shift F10 for its actions"><span>Right click or hold</span></div>
                   <div class="glass-context__menu is-open" role="menu" aria-label="Photo actions" style="--glass-context-x: min(46%, 100% - 232px); --glass-context-y: 30%" data-refract>
@@ -1371,7 +1377,7 @@
               <footer class="g-meta"><div><h4>Context Menu</h4><p>Wells up from where you press</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
             <article class="card spot g-card" data-component="toast">
-              <div class="g-stage wall-mini glass-demo" data-wall="sunset" data-glass-scheme="dark">
+              <div class="g-stage wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
                 <button class="glass-btn" type="button" id="toast-btn" data-refract>Notify me</button>
               </div>
               <footer class="g-meta"><div><h4>Toast</h4><p>Piles up, then opens into a list</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
@@ -1382,7 +1388,7 @@
           <header class="g-head"><h3 id="c-effects-title">Surfaces and effects</h3><span class="g-count">4</span><p>The base material, and the signs of progress and news that sit on it.</p></header>
           <div class="gallery">
             <article class="card spot g-card" data-component="surface">
-              <div class="g-stage wall-mini glass-demo" data-wall="sunset" data-glass-scheme="dark">
+              <div class="g-stage wall-mini glass-demo" data-wall="mono" data-glass-scheme="dark">
                 <div class="demo-row">
                   <div class="glass-surface glass-sheen surface-demo" data-refract data-refract-bezel="24"><b>Any shape</b><span>The base material</span></div>
                   <div class="glass-surface glass-surface--panel np-card" role="region" aria-label="Now playing" data-refract data-refract-bezel="22">
@@ -1396,7 +1402,7 @@
               <footer class="g-meta"><div><h4>Surface</h4><p>The base material, as any shape or a padded panel</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
             <article class="card spot g-card" data-component="progress">
-              <div class="g-stage wall-mini glass-demo" data-wall="sunset" data-glass-scheme="dark">
+              <div class="g-stage wall-mini glass-demo" data-wall="mono" data-glass-scheme="dark">
                 <div class="glass-surface glass-surface--panel prog-demo" data-refract data-refract-bezel="18">
                   <div class="prog-row"><span id="prog-up">Uploading</span><output id="prog-up-o">0%</output></div>
                   <div class="glass-progress" id="prog-demo" role="progressbar" aria-labelledby="prog-up" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="glass-progress__fill"></span></div>
@@ -1407,7 +1413,7 @@
               <footer class="g-meta"><div><h4>Progress</h4><p>The fill surges like liquid in a tube</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
             <article class="card spot g-card" data-component="spinner">
-              <div class="g-stage wall-mini glass-demo" data-wall="sunset" data-glass-scheme="dark">
+              <div class="g-stage wall-mini glass-demo" data-wall="mono" data-glass-scheme="dark">
                 <div class="demo-row">
                   <div class="glass-surface glass-surface--panel spin-demo" data-refract data-refract-bezel="18"><span class="glass-spinner glass-spinner--sm" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="glass-spinner__track" cx="12" cy="12" r="9"/><circle class="glass-spinner__drop" cx="12" cy="12" r="9" pathLength="100"/></svg></span><span class="glass-spinner" role="status" aria-label="Loading"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="glass-spinner__track" cx="12" cy="12" r="9"/><circle class="glass-spinner__drop" cx="12" cy="12" r="9" pathLength="100"/></svg></span><span class="glass-spinner glass-spinner--lg" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="glass-spinner__track" cx="12" cy="12" r="9"/><circle class="glass-spinner__drop" cx="12" cy="12" r="9" pathLength="100"/></svg></span></div>
                   <button class="glass-btn" type="button" data-refract><span class="glass-spinner glass-spinner--sm" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="glass-spinner__track" cx="12" cy="12" r="9"/><circle class="glass-spinner__drop" cx="12" cy="12" r="9" pathLength="100"/></svg></span>Saving…</button>
@@ -1416,7 +1422,7 @@
               <footer class="g-meta"><div><h4>Spinner</h4><p>A drop that stretches as it runs the ring</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
             <article class="card spot g-card" data-component="badge">
-              <div class="g-stage wall-mini glass-demo" data-wall="sunset" data-glass-scheme="dark">
+              <div class="g-stage wall-mini glass-demo" data-wall="mono" data-glass-scheme="dark">
                 <div class="demo-row">
                   <button class="glass-btn glass-btn--icon" type="button" id="badge-demo" aria-label="Messages, 2 unread" data-refract><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="glass-badge" aria-hidden="true">2</span></button>
                   <button class="glass-btn glass-btn--icon" type="button" aria-label="Updates, new" data-refract><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg><span class="glass-badge glass-badge--dot" aria-hidden="true"></span></button>
@@ -1433,6 +1439,7 @@
     <!-- ── Playground ── -->
     <section class="section wrap" id="playground" aria-labelledby="play-title">
       <div class="sec-head reveal">
+              <button class="swatch" type="button" role="radio" aria-checked="false" data-wall="paper" aria-label="Paper, light glass"></button>
         <div>
           <span class="kicker">03 · Playground</span>
           <h2 id="play-title">Tune the glass.</h2>
@@ -2083,6 +2090,8 @@
       input.addEventListener('input', () => {
         paintRange(input);
         // Bezel changes rebuild the displacement map, so coalesce them to one per frame.
+      // Paper is the one light wallpaper, so the glass on it takes the light scheme.
+      pgStage.dataset.glassScheme = s.dataset.wall === 'paper' ? 'light' : 'dark';
         cancelAnimationFrame(pgFrame);
         pgFrame = requestAnimationFrame(applyPlayground);
       });
