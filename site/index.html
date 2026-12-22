@@ -1328,7 +1328,7 @@
               <div class="g-stage wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
                 <div class="glass-context ctx-demo">
                   <div class="glass-context__target ctx-photo" tabindex="0" aria-haspopup="menu" aria-label="Photo. Right click, long press or Shift F10 for its actions"><span>Right click or hold</span></div>
-                  <div class="glass-context__menu is-open" role="menu" aria-label="Photo actions" style="--glass-context-x: min(46%, 100% - 232px); --glass-context-y: 30%" data-refract>
+                  <div class="glass-context__menu" role="menu" aria-label="Photo actions" style="--glass-context-x: min(46%, 100% - 232px); --glass-context-y: 30%" data-refract>
                     <div class="glass-context__item" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copy</div>
                     <div class="glass-context__item" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Share</div>
                     <div class="glass-context__separator" role="separator"></div>
@@ -1440,7 +1440,6 @@
     <!-- ── Playground ── -->
     <section class="section wrap" id="playground" aria-labelledby="play-title">
       <div class="sec-head reveal">
-              <button class="swatch" type="button" role="radio" aria-checked="false" data-wall="paper" aria-label="Paper, light glass"></button>
         <div>
           <span class="kicker">03 · Playground</span>
           <h2 id="play-title">Tune the glass.</h2>
@@ -1918,20 +1917,6 @@
       if (bad) emailDemo.setAttribute('aria-invalid', 'true');
       else emailDemo.removeAttribute('aria-invalid');
     });
-
-    // The Context Menu card shows its menu open at rest, set in the markup, so the engine
-    // does not track it. The first press anywhere puts it away; from then on the engine
-    // opens and closes it. Capture runs before the engine's own contextmenu handler.
-    const restingMenu = $('[data-component="context-menu"] .glass-context__menu.is-open');
-    if (restingMenu) {
-      const putAway = () => {
-        restingMenu.classList.remove('is-open');
-        document.removeEventListener('pointerdown', putAway, true);
-        document.removeEventListener('contextmenu', putAway, true);
-      };
-      document.addEventListener('pointerdown', putAway, true);
-      document.addEventListener('contextmenu', putAway, true);
-    }
 
     const drawer = $('#drawer');
     const drawerCode = $('#drawer-code');

@@ -153,10 +153,9 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
 - Overlays show their open state at rest, so a visitor sees the panel before pressing
   anything. Modal, Sheet and Alert put the panel itself on the stage with
   `glass-modal--inline` (a plain `<div>`, never a second dialog); its button opens the real
-  dialog. The Context Menu card renders its menu open (`is-open`, placed with
-  `--glass-context-x` and `--glass-context-y`). The engine only tracks a menu it opened, so
-  the page script removes that `is-open` on the first press anywhere; from then on the engine
-  owns it.
+  dialog. The Context Menu card is the exception: it starts closed, with its "Right click or
+  hold" hint, because a context menu hanging open over a photo nobody pressed reads as a bug.
+  The engine opens it where the visitor presses.
 - The Alert card opens the page's alert and action sheet dialogs; its press-outside wobble
   is wired in the page script, like the Modal and Sheet cards.
 - The Toast card's button sends the page's own toasts, the same toaster that confirms a copy;
