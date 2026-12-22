@@ -2,7 +2,7 @@
  * Context menu: right click or a long press lifts the thing you pressed, and the menu wells up
  * from that point as a drop of glass.
  *
- * Liquid Glass Components v3.1.0. Requires tokens.css. Requires liquid-glass.js or a few lines of script (it opens on contextmenu).
+ * Liquid Glass Components v3.1.0. Requires tokens.css. Needs a script, since it opens on contextmenu: usage/context-menu.static.js, or liquid-glass.js (the drop, the lift, arrow keys).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:

@@ -76,7 +76,7 @@ same commit:
 | When you... | Update |
 |---|---|
 | Add, rename or delete a snippet | `SKILL.md` snippet table, `docs/domains/components.md`, the `:where()` list in `tokens.css`, `catalog.json`, then `node scripts/check-engine.mjs --write` (rebuilds `liquid-glass.css`) |
-| Add, split or rename a component | `catalog.json`, its `usage/<id>.html` (and scripts), its landing card (`data-component`), the README table and the counts (README badge, landing) |
+| Add, split or rename a component | `catalog.json`, its `usage/<id>.html` (and scripts), its landing card (`data-component`), its row in "What each component needs" in `SKILL.md`, its snippet header's dependency line, the README table and the counts (README badge, landing) |
 | Change a token name or default | `tokens.css`, `SKILL.md` token table, `README.md` tokens block |
 | Edit any snippet stylesheet | `node scripts/check-engine.mjs --write`, so `liquid-glass.css` matches (never edit it by hand) |
 | Change engine behaviour or its public API | The module in `snippets/js/` (never `liquid-glass.js` by hand), then `node scripts/check-engine.mjs --write`; `docs/domains/refraction-engine.md` and the header of `js/core.js` |

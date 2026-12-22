@@ -1,7 +1,7 @@
 /**
  * Range slider whose capsule thumb turns into a lens while dragged.
  *
- * Liquid Glass Components v3.1.0. Requires tokens.css. Optional: liquid-glass.js (fill + <output> sync).
+ * Liquid Glass Components v3.1.0. Requires tokens.css. Needs a script for the fill: usage/slider.static.js, or liquid-glass.js (fill + <output> sync).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:

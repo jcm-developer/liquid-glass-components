@@ -31,9 +31,12 @@ JavaScript only.
    real refraction to elements with `data-refract`, spring physics (liquid presses, sliding
    and draggable selection indicators), switch toggling, slider fill and dock magnification.
    Static or animated: when the user wants "just the look", or no JavaScript, leave the engine
-   out; the components look right without it, and `snippets/usage/<id>.static.js` holds the
-   few motion-free lines some need for state. When they want motion, load the engine (the whole
-   file, or `js/core.js` and the modules `catalog.json` lists under `js`).
+   out. Every component still looks right, but many need a few motion-free lines to open or
+   keep their state (a menu, a select, a toggle, the dialogs), and Search, Toast and Sweep need
+   the engine. [What each component needs](#what-each-component-needs) names the script; take
+   it from the component's `usage` in `catalog.json`, never by guessing (Menu and Popover share
+   `usage/popup.static.js`, the dialogs use `usage/dialog.js`). When they want motion, load the
+   engine (the whole file, or `js/core.js` and the modules `catalog.json` lists under `js`).
 4. For a glass element no snippet covers, build it from `.glass-surface`
    (`snippets/glass-surface.css`) with the recipe in [Building a component](#building-a-component).
 
@@ -338,7 +341,7 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `liquid-glass.js` | Refraction engine and behaviours (optional): every file in `js/`, joined |
 | `liquid-glass.css` | `tokens.css` and every component stylesheet, joined: one `<link>` for everything |
 | `js/` | The same engine one behaviour per file: `core.js` first, then only the modules the page uses |
-| `usage/` | A working example per component: `<id>.html`, and `.static.js` or `.animated.js` scripts where needed |
+| `usage/` | A working example per component: `<id>.html`, and the scripts listed in [What each component needs](#what-each-component-needs) |
 | `catalog.json` | Every component: its section, CSS files, engine behaviour and whether it has static and animated versions |
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
 | `glass-dock.css` | Dock with proximity magnification |
@@ -371,6 +374,50 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 
 Each snippet includes example markup, hover, active, focus-visible and disabled states, and
 all four accessibility fallbacks.
+
+## What each component needs
+
+From `catalog.json`, which is the source: read a component's `css`, `js` and `usage` there
+rather than guessing a file name. Stylesheets come after `tokens.css`; engine modules come
+after `js/core.js` (or load the whole `liquid-glass.js`). "Without the engine" is the script
+its static copy needs to open or keep its state. Search, Toast and Sweep have no static copy:
+they are the engine's API. A script outside `.static.js` also runs with the engine.
+
+| Component | Stylesheets | Without the engine | With the engine |
+|---|---|---|---|
+| `button` | `glass-button.css` | No script | Core only |
+| `icon-button` | `glass-button.css` | No script | Core only |
+| `reveal-button` | `glass-button.css` | No script | `reveal.js` |
+| `fab` | `glass-fab.css` | `usage/fab.static.js` | `fab.js` |
+| `input` | `glass-input.css` | `usage/input.static.js` | `input.js` |
+| `search` | `glass-search.css` | No static copy | `popup.js`, `search.js`; `usage/search.animated.js` |
+| `select` | `glass-select.css` | `usage/select.static.js` | `popup.js`, `select.js` |
+| `toggle` | `glass-toggle.css` | `usage/toggle.static.js` | `toggle.js` |
+| `checkbox` | `glass-checkbox.css` | No script | No engine |
+| `radio` | `glass-radio.css` | No script | `radio.js` |
+| `chip` | `glass-chip.css` | No script | Core only |
+| `stepper` | `glass-stepper.css` | `usage/stepper.static.js` | `stepper.js` |
+| `slider` | `glass-slider.css` | `usage/slider.static.js` | `slider.js` |
+| `segmented` | `glass-segmented.css` | `usage/segmented.static.js` | `indicator.js` |
+| `tab-bar` | `glass-tab-bar.css` | `usage/tab-bar.static.js` | `indicator.js` |
+| `toolbar` | `glass-toolbar.css` | `usage/toolbar.static.js` | `toolbar.js` |
+| `sidebar` | `glass-sidebar.css` | No script | `indicator.js` |
+| `nav-bar` | `glass-nav-bar.css` | No script | `nav-bar.js` |
+| `page-control` | `glass-page-control.css` | `usage/page-control.static.js` | `page-control.js` |
+| `dock` | `glass-dock.css` | No script | `dock.js` |
+| `menu` | `glass-menu.css` | `usage/popup.static.js` | `popup.js`, `menu.js` |
+| `popover` | `glass-popover.css` | `usage/popup.static.js` | `popup.js`, `popover.js` |
+| `tooltip` | `glass-tooltip.css`, `glass-button.css` | `usage/tooltip.static.js` | `tooltip.js` |
+| `modal` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | `modal.js`; `usage/dialog.js` |
+| `sheet` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | `modal.js`; `usage/dialog.js` |
+| `alert` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | Core only; `usage/dialog.js` |
+| `context-menu` | `glass-context-menu.css` | `usage/context-menu.static.js` | `context-menu.js` |
+| `toast` | `glass-toast.css`, `glass-button.css` | No static copy | `toast.js`; `usage/toast.animated.js` |
+| `surface` | `glass-surface.css` | No script | Core only |
+| `progress` | `glass-progress.css` | `usage/progress.static.js` | `progress.js` |
+| `spinner` | `glass-spinner.css` | No script | No engine |
+| `badge` | `glass-badge.css`, `glass-button.css` | No script | `badge.js` |
+| `sweep` | `glass-sweep.css`, `glass-button.css` | No static copy | `sweep.js`; `usage/sweep.animated.js` |
 
 ## Do and don't
 

@@ -4,7 +4,7 @@
  * two buttons: one shows less (the list folds back into the pile), one clears it. Each toast is
  * swiped away, closed from its corner, or leaves by itself, blurring away where it stands.
  *
- * Liquid Glass Components v3.1.0. Requires tokens.css, liquid-glass.js (the toaster).
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-button.css. Needs liquid-glass.js (the toaster).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  * Ported from Liquid Glass UI (GlassToast), MIT License, Copyright (c) 2026 Bilal Abdullah
  * Gürşen. https://github.com/bilalgursen/liquid-glass

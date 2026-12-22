@@ -2,7 +2,7 @@
  * Stepper: minus, value and plus in one glass pill. The number rolls like a counter, and a
  * press past the limit makes the pill give and spring back.
  *
- * Liquid Glass Components v3.1.0. Requires tokens.css. Optional: liquid-glass.js (refraction, rolling number, limit bounce, press and hold).
+ * Liquid Glass Components v3.1.0. Requires tokens.css. Needs a script to count: usage/stepper.static.js, or liquid-glass.js (refraction, rolling number, limit bounce, press and hold).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:

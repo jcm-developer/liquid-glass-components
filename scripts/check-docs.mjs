@@ -8,7 +8,8 @@
  * or install commands that differ between README.md and site/index.html, an adapter that
  * does not name the folder its install block copies the skill into, and a catalogue (catalog.json) that
  * disagrees with the snippet files, the engine modules, the usage/ files, the landing cards,
- * the README table or the counts, and a gallery section that differs from the catalogue or
+ * the README table or the counts, or the per-component table in SKILL.md and the snippet headers
+ * ("What each component needs"), and a gallery section that differs from the catalogue or
  * could leave a hole (a span class or a dense flow).
  * Run from anywhere: `node scripts/check-docs.mjs`. No dependencies.
  */
@@ -286,6 +287,70 @@ if (catalog) {
   ];
   for (const [where, n] of counts) {
     if (n !== count) errors.push(`${where}: says ${n || 'nothing'} components, catalog.json has ${count}`);
+  }
+}
+
+/* ── 8b. What each component needs ── */
+
+/**
+ * Lists the usage scripts a component's copy runs: a `.static.js` file only in the static copy,
+ * an `.animated.js` file only in the animated one, any other `.js` file in both.
+ *
+ * @param {!Object} c A catalogue component.
+ * @param {string} copy `static` or `animated`.
+ * @return {!Array<string>} The usage file names, in catalogue order.
+ */
+function usageScripts(c, copy) {
+  const other = copy === 'static' ? '.animated.js' : '.static.js';
+  return (c.usage || []).filter((f) => f.endsWith('.js') && !f.endsWith(other));
+}
+
+/**
+ * Builds the row SKILL.md must show for a component under "What each component needs".
+ *
+ * @param {!Object} c A catalogue component.
+ * @return {string} The Markdown table row.
+ */
+function needsRow(c) {
+  const code = (list) => list.map((f) => `\`${f}\``).join(', ');
+  const scripts = usageScripts(c, 'static').map((f) => `usage/${f}`);
+  const without = !c.static ? 'No static copy' : scripts.length ? code(scripts) : 'No script';
+  const extra = usageScripts(c, 'animated').map((f) => `usage/${f}`);
+  const engine = !c.animated ? 'No engine' : [c.js.length ? code(c.js) : 'Core only', ...(extra.length ? [code(extra)] : [])].join('; ');
+  return `| \`${c.id}\` | ${code(c.css)} | ${without} | ${engine} |`;
+}
+
+if (catalog) {
+  // SKILL.md shows the catalogue's needs per component, so an agent never guesses a file name.
+  const table = (skill.split('## What each component needs')[1] || '').split('\n## ')[0];
+  const rows = table.split('\n').filter((l) => l.startsWith('| `'));
+  const want = catalog.components.map(needsRow);
+  if (rows.join('\n') !== want.join('\n')) {
+    const at = want.findIndex((row, i) => rows[i] !== row);
+    errors.push(`SKILL.md: "What each component needs" must list the catalogue in order; expected ${want[at] || 'no more rows'}, found ${rows[at] || 'nothing'}`);
+  }
+
+  // Each stylesheet's header names what its components need: the other stylesheets, and the
+  // script without the engine, the engine itself, or neither.
+  for (const file of snippets.filter((f) => f.startsWith('glass-') && f.endsWith('.css'))) {
+    const owners = catalog.components.filter((c) => c.css[0] === file);
+    if (!owners.length) continue;
+    const line = (read(`${SNIPPETS}/${file}`).match(/Liquid Glass Components v[\d.]+\. (.*)/) || [])[1] || '';
+    const css = ['tokens.css', ...new Set(owners.flatMap((c) => c.css.slice(1)))];
+    if (!line.startsWith(`Requires ${css.join(', ')}.`)) errors.push(`${file}: header must start "Requires ${css.join(', ')}."`);
+    const scripts = [...new Set(owners.flatMap((c) => (c.static ? usageScripts(c, 'static') : [])))];
+    const kind = owners.some((c) => !c.static) ? 'Needs liquid-glass.js'
+      : scripts.length ? 'Needs a script'
+        : owners.every((c) => !c.animated) ? 'No JavaScript.' : 'Optional: liquid-glass.js';
+    const kinds = ['Needs liquid-glass.js', 'Needs a script', 'No JavaScript.', 'Optional: liquid-glass.js'];
+    for (const k of kinds) {
+      const allowed = k === kind || (kind === 'Needs a script' && k === 'Optional: liquid-glass.js');
+      if (k === kind && !line.includes(k)) errors.push(`${file}: header must say "${k}" (catalog.json)`);
+      if (!allowed && line.includes(k)) errors.push(`${file}: header says "${k}", catalog.json says "${kind}"`);
+    }
+    for (const f of scripts) {
+      if (!line.includes(`usage/${f}`)) errors.push(`${file}: header must name usage/${f}`);
+    }
   }
 }
 

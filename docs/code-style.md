@@ -38,11 +38,17 @@ dependencies, the licence line (it travels with every copied snippet, as MIT req
 the usage markup indented two spaces after `*  `, then any notes. The markup is the contract:
 the landing and the README use it verbatim.
 
+The dependency line follows `catalog.json` for the components whose first stylesheet is the
+file, and `check-docs.mjs` holds it there: `Requires tokens.css` and their other stylesheets,
+then exactly one of `No JavaScript.`, `Optional: liquid-glass.js (...)`, `Needs a script ...`
+naming every static usage script (`usage/<name>.js`, then the engine as the other choice) or
+`Needs liquid-glass.js` when there is no static copy.
+
 ```css
 /**
  * Switch whose thumb swells into a clear lens while pressed.
  *
- * Liquid Glass Components v3.1.0. Requires tokens.css. Optional: liquid-glass.js (toggles aria-checked).
+ * Liquid Glass Components v3.1.0. Requires tokens.css. Needs a script to switch: usage/toggle.static.js, or liquid-glass.js (toggles aria-checked).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:

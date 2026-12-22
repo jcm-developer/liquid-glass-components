@@ -68,7 +68,10 @@ panel to Surface ([../decisions.md](../decisions.md), D23). Each entry has:
 | `hidden` | Optional. `true` keeps the component out of the landing and out of every stated count; its files, its README row and its `SKILL.md` rows stay. Sweep and Dock are hidden for now |
 
 `check-docs.mjs` holds the catalogue, the snippet files, the engine modules, the `usage/` files,
-the landing cards, the README table and the component counts to each other.
+the landing cards, the README table and the component counts to each other. It also holds
+`SKILL.md` ("What each component needs", one row per component) and every snippet header's
+dependency line ([../code-style.md](../code-style.md)) to the catalogue, so an agent reading
+either learns the same scripts.
 
 ## Usage files and the two copies
 
