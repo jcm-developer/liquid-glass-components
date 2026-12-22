@@ -65,7 +65,6 @@
  *   .glass-toolbar--bud  contextual tools that bud off their pill on a neck while .is-open;
  *       buttons with aria-controls toggle them
  *   .glass-toolbar--condense  a header that splits into two drops, brand and actions, on scroll
- *   .glass-dock        proximity magnification
  *   .glass-nav-bar     scroll edge and collapsing title (is-scrolled, is-collapsed)
  *   .glass-sheen       pointer-reactive highlight
  *   .glass-chip        the colour floods in from the press point (--glass-mx, --glass-my)

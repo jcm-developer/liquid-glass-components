@@ -22,7 +22,6 @@ All under `skills/liquid-glass/snippets/`.
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
 | `glass-submit.css` | Submit button: a wrapper with a `glass-btn`, a ring and tick, and a status line (run by `LiquidGlass.submit` or `usage/submit.static.js`) |
 | `glass-hold.css` | Hold button: a `glass-btn` with its label twice, the second on the colour (timed by the engine or `usage/hold.static.js`) |
-| `glass-dock.css` | Dock with proximity magnification |
 | `glass-accordion.css` | Accordion: native `<details>` on a `glass-surface`; the height springs in CSS (`::details-content`, `interpolate-size`) |
 | `glass-avatar.css` | Avatar and avatar group: flat marks, pure CSS (faces give way with `mask`) |
 | `glass-banner.css` | Banner on a `glass-surface` (dismissed by the engine or `usage/banner.static.js`) |
@@ -214,7 +213,7 @@ What makes the components read as one set. A new component follows these before 
   on menu rows and errors), `--glass-danger-fill` (the solid destructive action in a dialog,
   white text at 5.4:1), the badge red and the green of an avatar's status dot.
 - **One icon size.** Icons in controls and rows are `--glass-icon-size` (20px) drawn at
-  `--glass-icon-stroke` (1.8); tab bars, the dock and the FAB use `--glass-icon-size-lg`
+  `--glass-icon-stroke` (1.8); tab bars and the FAB use `--glass-icon-size-lg`
   (24px). Marks drawn by a control (ticks, chevrons, the radio dot) are sized by it.
 - **Bare or in a panel.** A control with glass of its own (Button, Segmented Control,
   Stepper, Chip, Slider in its wrap, Search) stands on the content by itself and is never put
@@ -370,10 +369,6 @@ What makes the components read as one set. A new component follows these before 
   `--glass-fab-p` and `--glass-fab-o`: it leaves the droplet before it by one
   `--glass-fab-step`, and its `::after` is the neck between them. The trigger and each action
   are separate glass, never one inside another; labels are plain text.
-- **Dock magnification.** `--glass-dock-scale` scales an item and also gives it
-  `margin-inline` for the room it grows into, so neighbours step aside and the dock widens;
-  icons never overlap. The engine measures the pointer against the items' resting centres
-  (`rest` in `initDock`), because their live positions move with the magnification.
 - **Liquid press.** The engine drives `scale` and `translate` inline while a `.glass-btn` is
   pressed and wobbling; the CSS `:active` scale is the fallback.
 - Springs use `--glass-easing-spring` over `--glass-duration-spring` (600ms); shorter

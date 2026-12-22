@@ -13,7 +13,7 @@ light on its rims, and reacts to touch as if it were fluid.
 
 | Layer | Material | Examples |
 |---|---|---|
-| Navigation and controls (top) | Liquid Glass | Tab bars, toolbars, sidebars, docks, popovers, sheets, modals, toasts, floating buttons |
+| Navigation and controls (top) | Liquid Glass | Tab bars, toolbars, sidebars, popovers, sheets, modals, toasts, floating buttons |
 | Content (bottom) | Opaque or plain | Articles, cards in a feed, lists, tables |
 | Transitional | Glass while interacting | Switch and slider thumbs while held |
 

@@ -1,5 +1,5 @@
 ---
-description: "Liquid Glass design system: refractive, accessible glass UI components with low frost, specular rims and CSS springs. Use when creating navigation bars, tab bars, toolbars, sidebars, docks, modals, popovers, toasts, buttons, switches or sliders with a glass aesthetic."
+description: "Liquid Glass design system: refractive, accessible glass UI components with low frost, specular rims and CSS springs. Use when creating navigation bars, tab bars, toolbars, sidebars, modals, popovers, toasts, buttons, switches or sliders with a glass aesthetic."
 globs: "**/*.css, **/*.html, **/*.tsx, **/*.jsx, **/*.vue, **/*.svelte, **/*.astro"
 alwaysApply: false
 ---

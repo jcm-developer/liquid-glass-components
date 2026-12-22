@@ -76,7 +76,7 @@
   --glass-control-radius: var(--glass-radius-pill);
   --glass-control-padding: 20px;
 
-  /* Icons: one size in controls and rows; the large one for tab bars, docks and the FAB */
+  /* Icons: one size in controls and rows; the large one for tab bars and the FAB */
   --glass-icon-size: 20px;
   --glass-icon-size-lg: 24px;
   --glass-icon-stroke: 1.8;
@@ -194,7 +194,7 @@
  */
 :where(
   [data-glass], .glass-surface, .glass-btn, .glass-tabs, .glass-toolbar,
-  .glass-segmented, .glass-input, .glass-code__cell, .glass-search__field, .glass-search__goo, .glass-sidebar, .glass-dock,
+  .glass-segmented, .glass-input, .glass-code__cell, .glass-search__field, .glass-search__goo, .glass-sidebar,
   .glass-toast, .glass-modal__panel, .glass-slider-wrap,
   .glass-toggle, .glass-nav-bar__group, .glass-select__trigger,
   .glass-select__list, .glass-select__goo, .glass-menu__trigger,

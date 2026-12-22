@@ -37,7 +37,6 @@ const MODULES = [
   'range.js',
   'progress.js',
   'stepper.js',
-  'dock.js',
   'nav-bar.js',
   'page-control.js',
   'pagination.js',

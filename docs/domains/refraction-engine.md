@@ -4,7 +4,7 @@
 
 `skills/liquid-glass/snippets/liquid-glass.js` gives glass elements real refraction and adds
 the behaviours CSS cannot do alone: sliding selection indicators, switch toggling, slider
-fill, dock magnification, the navigation bar's scroll edge and collapsing title, the reveal
+fill, the navigation bar's scroll edge and collapsing title, the reveal
 button's word, the popups, the sweep, the toasts, the search, the pointer sheen, and the spring
 physics that make controls feel liquid. It is optional; every snippet works without it.
 
@@ -44,7 +44,7 @@ physics that make controls feel liquid. It is optional; every snippet works with
    property change. A preference change calls `reevaluate`, which applies or removes every
    filter.
 
-Behaviours (`initIndicator`, `initToggle`, `initRadio`, `initSlider`, `initProgress`, `initStepper`, `initPageControl`, `initBadge`, `initContext`, `initDock`, `initNavBar`,
+Behaviours (`initIndicator`, `initToggle`, `initRadio`, `initSlider`, `initProgress`, `initStepper`, `initPageControl`, `initBadge`, `initContext`, `initNavBar`,
 `bindPointer`) are wired
 by the same `init`, are idempotent, and announce changes with a bubbling `glass:change` event.
 `initNavBar` marks the bar `is-enhanced`, then on each scroll frame sets `is-scrolled` (any
@@ -357,7 +357,6 @@ selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlas
 | `range.js` | `.glass-range` | core |
 | `progress.js` | `.glass-progress` | core |
 | `stepper.js` | `.glass-stepper` | core |
-| `dock.js` | `.glass-dock` | core |
 | `nav-bar.js` | `.glass-nav-bar` | core |
 | `page-control.js` | `.glass-page-control` | core |
 | `pagination.js` | `.glass-pagination` (its arrows) | core (`indicator.js` for the mark) |

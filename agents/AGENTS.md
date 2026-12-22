@@ -7,7 +7,7 @@ its `SKILL.md` holds the component chooser and the full rules.
 ### Key rules
 
 1. **Layer separation.** Glass belongs ONLY to the navigation/chrome layer (tab bars,
-   toolbars, sidebars, docks, modals, popovers, toasts, floating buttons). NEVER on content
+   toolbars, sidebars, modals, popovers, toasts, floating buttons). NEVER on content
    (articles, feeds, table cells).
 2. **No glass on glass.** Controls inside a glass surface use flat fills
    (`.glass-btn--plain`, `var(--glass-fill)`). Flat controls (toggle, checkbox, radio,

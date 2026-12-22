@@ -4,7 +4,7 @@ description: >-
   Generate web UI components with Apple's Liquid Glass aesthetic: real refraction,
   specular rims and spring motion, in plain CSS with an optional vanilla JS engine.
   Use this skill when creating or restyling navigation bars, tab bars, toolbars,
-  sidebars, docks, modals, popovers, toasts, floating buttons, switches, sliders or
+  sidebars, modals, popovers, toasts, floating buttons, switches, sliders or
   any chrome/control layer element with a translucent glass appearance, including
   requests for glassmorphism, frosted glass or an iOS 26 / macOS Tahoe style. Do NOT use
   for content-layer elements like article cards, table cells or feeds. Always
@@ -30,7 +30,7 @@ JavaScript only.
    else for the project (see [Snippets are references](#snippets-are-references)).
 3. Optional but recommended: copy `snippets/liquid-glass.js` and load it with `defer`. It adds
    real refraction to elements with `data-refract`, spring physics (liquid presses, sliding
-   and draggable selection indicators), switch toggling, slider fill and dock magnification.
+   and draggable selection indicators), switch toggling and slider fill.
    Static or animated: when the user wants "just the look", or no JavaScript, leave the engine
    out. Every component still looks right, but many need a few motion-free lines to open or
    keep their state (a menu, a select, a toggle, the dialogs), and Search, Date Picker, Toast and Sweep need
@@ -52,7 +52,7 @@ JavaScript only.
 ## Core principles
 
 1. **Layer separation.** Glass belongs ONLY to the navigation/chrome layer: tab bars,
-   toolbars, sidebars, docks, popovers, sheets, modals, toasts, floating buttons. NEVER on
+   toolbars, sidebars, popovers, sheets, modals, toasts, floating buttons. NEVER on
    content (articles, feeds, table cells, list items).
 2. **No glass on glass.** Never stack glass elements. Controls inside a glass surface use flat
    fills: `.glass-btn--plain`, `var(--glass-fill)`.
@@ -104,7 +104,7 @@ must look complete without it.
 | `--glass-control-radius` | `var(--glass-radius-pill)` | Their shape |
 | `--glass-control-padding` | `20px` | Their inline padding |
 | `--glass-icon-size` | `20px` | Icons in controls and rows |
-| `--glass-icon-size-lg` | `24px` | Icons in tab bars, the dock and the FAB |
+| `--glass-icon-size-lg` | `24px` | Icons in tab bars and the FAB |
 | `--glass-icon-stroke` | `1.8` | Stroke width of every outline icon |
 | `--glass-press-scale` | `1.08` | How much a pressed control swells |
 | `--glass-icon-hover-scale` | `1.18` | How much a bare icon inside glass grows under the pointer |
@@ -370,7 +370,6 @@ short:
 | A button that starts work and says how it went (save, send, pay) | `glass-submit` around a `glass-btn`, run by `LiquidGlass.submit(el, work)`; `work` is a function that returns the promise |
 | A press that cannot be taken back, confirmed in place (delete, stop, pay) | `glass-hold`, `--danger` for a destructive one; listen for `glass:hold`, never `click`. When the reader must be told the consequences it is `glass-modal--alert` |
 | Related tools or actions in one pill (formatting, Archive and Report) | `glass-toolbar` |
-| A launcher of apps or shortcuts | `glass-dock` |
 | A choice between two to five views in place | `glass-segmented` |
 | Text tabs that switch panels in the page | `glass-tabs--inline` with `role="tab"` and a `glass-tabs__panel` each; a choice of a value, or of how one view looks, is `glass-segmented` |
 | The path to the current page | `glass-breadcrumb` on a `glass-surface`, from the third level down |
@@ -446,7 +445,6 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
 | `glass-submit.css` | Submit button: a drop with a ring while it works, then a tick or a shake (`LiquidGlass.submit()`) |
 | `glass-hold.css` | Hold button: fills while held and confirms when full (`glass:hold`) |
-| `glass-dock.css` | Dock with proximity magnification |
 | `glass-accordion.css` | Accordion: `<details>` in one glass that stretches to hold each answer |
 | `glass-avatar.css` | Avatar: photo or initials, status dot, and a group that parts on hover |
 | `glass-banner.css` | Banner: a message that stays in the page, with an action and a close button |
@@ -553,7 +551,6 @@ composition already does it.
 | `nav-bar` | `glass-nav-bar.css` | No script | `nav-bar.js` |
 | `tab-bar` | `glass-tab-bar.css` | `usage/tab-bar.static.js` | `indicator.js` |
 | `sidebar` | `glass-sidebar.css` | No script | `indicator.js` |
-| `dock` | `glass-dock.css` | No script | `dock.js` |
 | `composer` | `glass-composer.css`, `glass-surface.css` | `usage/composer.static.js` | `composer.js` |
 | `toolbar` | `glass-toolbar.css` | `usage/toolbar.static.js` | `toolbar.js` |
 | `command-palette` | `glass-command.css`, `glass-modal.css`, `glass-button.css` | `usage/command.static.js`, `usage/dialog.js` | `modal.js`, `command.js`; `usage/dialog.js` |

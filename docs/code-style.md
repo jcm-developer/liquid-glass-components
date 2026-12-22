@@ -12,7 +12,7 @@ or editing code. What a component must contain (material, states, fallbacks) liv
   `.glass-<component>--<modifier>`. State classes set by JavaScript use `is-`
   (`is-enhanced`, `is-refracting`, `is-stretching`, `is-lens`).
 - Custom properties: `--glass-*` for every token. Component-local properties keep the
-  component name (`--glass-search-width`, `--glass-dock-scale`).
+  component name (`--glass-search-width`, `--glass-submit-size`).
 - Data attributes: `data-refract` and `data-refract-<option>` for refraction,
   `data-glass-*` for everything else (`data-glass-scheme`, `data-glass-indicator`).
 - Events: `glass:<name>` (`glass:change`).

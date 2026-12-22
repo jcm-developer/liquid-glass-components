@@ -137,7 +137,6 @@ Several pieces working as one, for a whole part of a page.
 | Navigation Bar | `glass-nav-bar.css` | Glass button groups, a large title that collapses on scroll (not on the demo yet) |
 | Tab Bar | `glass-tab-bar.css` | Icon and label tabs; the indicator magnifies what it crosses, and `--minimize` shrinks the bar on scroll (not on the demo yet) |
 | Sidebar | `glass-sidebar.css` | Navigation whose indicator trails like gel; `--rail` opens from icons into words (not on the demo yet) |
-| Dock | `glass-dock.css` | Proximity magnification (not on the demo yet) |
 | Composer | `glass-composer.css` | Message field that grows like gel, with attach, suggestions and a send button that wells up once there is text (not on the demo yet) |
 | Toolbar | `glass-toolbar.css` | Floating pill of tools that buds contextual tools; a header that splits in two on scroll (not on the demo yet) |
 | Command Palette | `glass-command.css` | ⌘K dialog that filters grouped commands from the keyboard; it grows from its button and springs to its results (not on the demo yet) |
@@ -171,9 +170,9 @@ Several pieces working as one, for a whole part of a page.
 it over photos, video, wallpapers or scrolling content.
 
 <!-- engine-sizes:start -->
-`liquid-glass.js` (355.7 KB, 95.0 KB gzipped) holds every behaviour. To ship less, load
+`liquid-glass.js` (353.3 KB, 94.4 KB gzipped) holds every behaviour. To ship less, load
 `js/core.js` (refraction, springs, press) and then only the modules you use, in this order:
-`indicator`, `toggle`, `input`, `code`, `upload`, `composer`, `radio`, `slider`, `range`, `progress`, `stepper`, `dock`, `nav-bar`, `page-control`, `pagination`, `reveal`, `submit`, `hold`, `tooltip`, `fab`, `badge`, `banner`, `context-menu`, `modal`, `command`, `toolbar`, `popup`, `select`, `menu`, `popover`, `date`, `sweep`, `activity`, `toast`, `search`. The select, menus, popover and search also need
+`indicator`, `toggle`, `input`, `code`, `upload`, `composer`, `radio`, `slider`, `range`, `progress`, `stepper`, `nav-bar`, `page-control`, `pagination`, `reveal`, `submit`, `hold`, `tooltip`, `fab`, `badge`, `banner`, `context-menu`, `modal`, `command`, `toolbar`, `popup`, `select`, `menu`, `popover`, `date`, `sweep`, `activity`, `toast`, `search`. The select, menus, popover and search also need
 `popup.js` before them.
 
 ```html
@@ -185,7 +184,7 @@ Sizes at v3.1.0, unminified and gzipped:
 
 | Module | Size | Gzip | Needed by |
 |---|---|---|---|
-| `core.js` | 36.3 KB | 12.0 KB | Everything: refraction, springs, the liquid press |
+| `core.js` | 36.2 KB | 12.0 KB | Everything: refraction, springs, the liquid press |
 | `indicator.js` | 17.5 KB | 5.6 KB | Segmented Control, Tabs, Pagination, Tab Bar, Sidebar |
 | `toggle.js` | 1.1 KB | 0.6 KB | Toggle, Settings List |
 | `input.js` | 5.2 KB | 2.0 KB | Input, Password, Textarea, Search Bar |
@@ -197,7 +196,6 @@ Sizes at v3.1.0, unminified and gzipped:
 | `range.js` | 7.9 KB | 2.9 KB | Range Slider |
 | `progress.js` | 3.1 KB | 1.3 KB | Progress, Live Activity |
 | `stepper.js` | 6.1 KB | 2.3 KB | Stepper |
-| `dock.js` | 2.3 KB | 1.0 KB | Dock |
 | `nav-bar.js` | 1.7 KB | 0.8 KB | Navigation Bar |
 | `page-control.js` | 5.1 KB | 2.0 KB | Page Control |
 | `pagination.js` | 1.6 KB | 0.8 KB | Pagination |
@@ -221,7 +219,7 @@ Sizes at v3.1.0, unminified and gzipped:
 | `activity.js` | 6.0 KB | 2.2 KB | Live Activity |
 | `toast.js` | 27.5 KB | 8.2 KB | Toast |
 | `search.js` | 30.8 KB | 9.5 KB | Live Search |
-| `liquid-glass.js` | 355.7 KB | 95.0 KB | All of the above in one file |
+| `liquid-glass.js` | 353.3 KB | 94.4 KB | All of the above in one file |
 <!-- engine-sizes:end -->
 
 > [!TIP]

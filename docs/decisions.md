@@ -426,3 +426,16 @@ Rejected: a busy variant of Button (its states need markup and a wrapper), one i
 Menu and Chip for now).
 
 Consequences: `check-docs.mjs` lets a group with nothing to show go unmentioned.
+
+## D32. The Dock leaves; Sweep stays hidden (2026-12-22)
+
+Status: accepted
+
+Context: both were hidden from the landing yet shipped in the bundles.
+
+Decision: `glass-dock`, its script and its example are removed. A dock is a launcher of desktop
+apps, and a website has nothing to launch from it. Sweep keeps its place in the library, still
+`hidden`, for its animation.
+
+Consequences: a breaking change, with no alias: `.glass-dock` and its classes are gone, so the
+next version is a major one.

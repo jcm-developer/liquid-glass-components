@@ -6,7 +6,7 @@ description: Liquid Glass design system rules for refractive, accessible glass U
 # Liquid Glass design rules (v3.1.0)
 
 ## When to apply
-Apply when creating navigation bars, tab bars, toolbars, sidebars, docks, modals, popovers,
+Apply when creating navigation bars, tab bars, toolbars, sidebars, modals, popovers,
 toasts, floating buttons, switches, sliders or any chrome/control element with a glass look.
 
 ## Core rules
