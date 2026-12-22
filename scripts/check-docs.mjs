@@ -335,6 +335,10 @@ if (catalog) {
   for (const [, id] of site.matchAll(/data-component="([\w-]+)"/g)) {
     if (!ids.has(id)) errors.push(`site/index.html: card ${id} is not in catalog.json`);
   }
+  // The landing's JS weight is the engine core's, as check-engine writes it in the README.
+  const core = /^\| `core\.js` \| [^|]+ \| ([\d.]+) KB \|/m.exec(readme);
+  const stated = /<b>(\d+) KB<\/b><span>JS core/.exec(site);
+  if (!core || !stated || Math.round(core[1]) !== Number(stated[1])) errors.push(`site/index.html stat: the JS core weighs ${core ? core[1] : 'an unknown number of'} KB gzipped in README.md`);
   // Every stated count is the number of components, or of compositions, the catalogue shows.
   const counts = {
     components: [
@@ -451,6 +455,13 @@ if (catalog) {
     if (found.join() !== want.join()) errors.push(`site/index.html: section c-${s.id} shows ${found.join(', ')}; catalog.json says ${want.join(', ')}`);
     if (!block.includes(`<span class="g-count">${want.length}</span>`)) errors.push(`site/index.html: section c-${s.id} count is not ${want.length}`);
   });
+  // The index above the gallery names the same families, in the same order, with the same counts.
+  const count = (s) => catalog.components.filter((c) => c.section === s.id && !c.hidden).length;
+  const index = [...site.matchAll(/<li><a href="#c-([\w-]+)">([^<]+) <span>(\d+)<\/span><\/a><\/li>/g)].map((m) => m.slice(1).join(' '));
+  const families = shown.map((s) => `${s.id} ${s.name} ${count(s)}`);
+  if (index.join() !== families.join()) errors.push(`site/index.html: the gallery index lists ${index.join(', ') || 'nothing'}; catalog.json says ${families.join(', ')}`);
+  const total = shown.reduce((n, s) => n + count(s), 0);
+  if (!site.includes(`Search ${total} components<`)) errors.push(`site/index.html: the search button must say ${total} components`);
 }
 
 /* ── Report ── */

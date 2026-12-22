@@ -102,10 +102,10 @@ One piece with one job, in a plain version and in richer ones.
 | Checkbox | `glass-checkbox.css` | Native checkbox whose fill wells up as a drop while the tick draws itself |
 | Radio | `glass-radio.css` | Native radio whose fill flows from the old choice to the new one |
 | Toggle | `glass-toggle.css` | Thumb that becomes a lens while pressed |
-| Chip | `glass-chip.css` | Filter chip that floods with colour from the point you pressed |
 | Slider | `glass-slider.css` | Capsule thumb that becomes a lens while dragged |
-| Range Slider | `glass-range.css` | A lowest and a highest value on one track; the thumbs fuse like drops when they meet |
+| Chip | `glass-chip.css` | Filter chip that floods with colour from the point you pressed |
 | Stepper | `glass-stepper.css` | Minus, value and plus in one pill; the number rolls and the pill gives at its limit |
+| Range Slider | `glass-range.css` | A lowest and a highest value on one track; the thumbs fuse like drops when they meet |
 | Tabs | `glass-tab-bar.css` | Text tabs whose mark slides, with panels that come in from their side (`--inline`) |
 | Breadcrumb | `glass-breadcrumb.css` | The path in one pill; the steps in the middle fold to dots and open into their word |
 | Pagination | `glass-pagination.css` | Page numbers whose mark slides like a drop and can be dragged; arrows at both ends |

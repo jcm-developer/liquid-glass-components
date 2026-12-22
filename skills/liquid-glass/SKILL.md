@@ -523,10 +523,10 @@ composition already does it.
 | `checkbox` | `glass-checkbox.css` | No script | No engine |
 | `radio` | `glass-radio.css` | No script | `radio.js` |
 | `toggle` | `glass-toggle.css` | `usage/toggle.static.js` | `toggle.js` |
-| `chip` | `glass-chip.css` | No script | Core only |
 | `slider` | `glass-slider.css` | `usage/slider.static.js` | `slider.js` |
-| `range-slider` | `glass-range.css`, `glass-slider.css` | `usage/range.static.js` | `range.js` |
+| `chip` | `glass-chip.css` | No script | Core only |
 | `stepper` | `glass-stepper.css` | `usage/stepper.static.js` | `stepper.js` |
+| `range-slider` | `glass-range.css`, `glass-slider.css` | `usage/range.static.js` | `range.js` |
 | `tabs` | `glass-tab-bar.css` | `usage/tab-bar.static.js` | `indicator.js` |
 | `breadcrumb` | `glass-breadcrumb.css`, `glass-surface.css` | No script | Core only |
 | `pagination` | `glass-pagination.css`, `glass-surface.css` | `usage/pagination.static.js` | `indicator.js`, `pagination.js` |

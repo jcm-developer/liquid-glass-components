@@ -52,13 +52,15 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
    (`#nav-menu`, opened by `popovertarget`), so Escape and outside clicks close it for free.
    - The brand is the wordmark alone, "Liquid Glass" in tinted liquid glass, with no symbol
      beside it. It is two images in `site/brand/` (`wordmark-dark.png`, `wordmark-light.png`)
-     and `data-theme` shows the one for the page theme; the footer uses the same pair. The
+     and `data-theme` shows the one for the page theme; the footer uses the same pair. CSS
+     deepens the light one (`.brand-mark--light`), whose pastel tint is too pale for a light bar. The
      favicons and the Apple touch icon are a single glass "G" from the same renderer.
 2. **Hero.** Headline with a word-by-word blur-in, the install command in a copy pill, and the
    hero stage: an animated wallpaper (drifting blobs plus a feed of ten tiles and one
    heading) under real components. The draggable lens (pointer and arrow keys), the
    wallpaper segmented control, the refraction switch and strength slider, and the tab bar
-   are all live.
+   are all live. The switch sits at the top right, in the first screen; it and the strength panel
+   take a dark tint, since their small words lie over bright tiles.
    - The heading is placed on the feed's second row, left (`.f-word` `grid-area`), and the
      first row opens with the tallest tile, so at every width it rests where no glass does.
    - At rest, no tile's white bars sit under the strength panel or the tab bar: the
@@ -70,14 +72,12 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
      or Ocean recolours it.
    - The feed holds still until the first pointer, key or input on the stage (`.is-live`),
      then scrolls slowly (120s a loop). The "New" pill points at the latest addition.
-3. **Stats strip.** Facts a visitor checks: components, agents, the gzip size of
-   `liquid-glass.css` and of `liquid-glass.js`, and the licence. The sizes are the ones the two
-   files arrived with (`transferSize`, resource timing), so they never drift and cost no
-   download. A server that does not compress, like the local preview, makes the page fetch and
-   gzip them itself (`gzipSize`, `CompressionStream`); on `file://` those two stay hidden. GitHub stars show only on the nav button, from
+3. **Stats strip.** Facts a visitor checks: components, agents, dependencies, the gzipped weight
+   of the engine core (what every page loads; the whole bundle is not what a page needs) and the
+   licence. `check-docs.mjs` holds the weight to the README. GitHub stars show only on the nav button, from
    ten up, and the count is kept in `localStorage` (`lg-stars`) for an hour.
-4. **What's inside.** Three flat cards: the comparison across the full width, then spring
-   physics and accessibility side by side.
+4. **What's inside.** Four flat cards: the comparison and the agent example across the full
+   width, then spring physics and accessibility side by side (stacked from 1000px down).
    - The comparison (`#compare`) shows the same toolbar twice over diagonal stripes, blur on
      the left and refraction on the right, split by a divider the visitor drags (a range input,
      `#compare-range`, that sets `--split`; the refraction half is clipped with `clip-path`).
@@ -86,6 +86,13 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
    - Beside it, a row per browser family says where refraction runs and where the blur
      fallback does. When the engine is off (`html:not(.glass-refraction)`) a note says the
      visitor is seeing the fallback on both sides.
+   - The agent example (`.ask`) pairs a request in plain words with the steps the skill leads to
+     and the component that comes back, live. It is an illustration, not a recording: the steps
+     (`ASKS`) name the files `catalog.json` lists, so keep them true.
+   - The accessibility card (`#a11y-demo`) puts a real panel under one system setting at a time. A
+     page cannot turn a media feature on, so `fallbackRules` lifts the shipped rules out of their
+     `@media` blocks in `liquid-glass.css` and nests them under the demo. Never write a copy of a
+     fallback for it.
 5. **Components** (`#components`). The basic pieces, one mini wallpaper per card, in one
    section per catalogue section and in catalogue order: Buttons, Fields, Choices, Navigation,
    Menus and overlays, Feedback and Content. The compositions
@@ -95,8 +102,12 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
    after this one, on the aurora wallpaper, each card with a line saying what it is made of
    (`.g-parts`, the catalogue's `parts`), and the engine starts them as it does `#components`.
    Each section opens with a ruled heading (`.g-head`): the name, a count and
-   one line on what its components have in common. There is no in-page menu of the sections:
-   the headings are enough, and a second sticky bar under the nav crowded the page.
+   one line on what its components have in common.
+   - The index (`.g-index`) sits above the first section: a pill per family with its count, and
+     a button that opens the page palette over every component, the only way to it on a phone.
+     It scrolls away with the page: a second sticky bar under the nav crowded it.
+     `check-docs.mjs` holds its names, order and counts to the catalogue.
+
    "Code" opens a drawer with the component's animated and
    static copies (animated first, and shown by default), each as HTML, CSS and JS, and "Copy all"
    ([components.md](../domains/components.md#usage-files-and-the-two-copies)). A component with
@@ -110,15 +121,18 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
    layout, so the frame grows to hold a select's list or a tooltip before it opens (from 240px
    up to 60% of the window) and never shrinks while the copy is shown.
    Grid rules:
-   - 3 columns from 1024px, 2 down to 641px, 1 below; every stage is 260px tall.
+   - 3 columns from 1024px, 2 down to 641px, 1 below; every stage is 260px tall. In one column a
+     stage with `g-stage--short` is 176px: give it to a component that stays small, never to one
+     that opens or grows.
    - Every card is one cell, with no span class and no dense flow, so the DOM order is the
      visual order. When a section's count leaves the last row short, the CSS widens cards to
      close it (the last one when two are left over; the first and last of the final four when
      one is). Any count works; `check-docs.mjs` fails on a span class, a dense flow, or a
      section whose cards or count differ from `catalog.json`.
    - Which card the rule widens is chosen through the catalogue order, not a class: each
-     section is ordered so the widened slots hold demos that use the width (Modal
-     and Sheet in Menus and overlays; the other sections fill their rows). A section of
+     section is ordered so the widened slots hold demos that use the width (Textarea and File
+     Upload in Fields, the two sliders in Choices, Modal and Sheet in Menus and overlays; the
+     other sections fill their rows). A section of
      exactly four is two by two from 1024px, and one of two is halves
      (`.gallery:has(> .g-card:is(:nth-child(2), :nth-child(4)):last-child)`), since the rule
      would widen cards with little to fill them. After adding a component, check
@@ -136,18 +150,20 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
      one, and Live Search is followed frame by frame. A popover needs no wrapper, since
      it grows from the middle of its own button. The sheet alone sits on the bottom edge.
    - The colour tells the visitor where they are. In Components, one wallpaper per family:
-     Buttons sunset, Fields and Choices (both forms) ocean, Navigation amber, Menus and overlays
-     dusk, Feedback moss, Content mono. Every composition sits on aurora, which no component uses. No card departs from its section's
+     Buttons sunset, Fields ocean, Choices rose, Navigation amber, Menus and overlays
+     dusk, Feedback moss, Content mono. Every composition sits on aurora, which no component uses. The light falls from another side
+     on each card of a row (`--l1` to `--l4`), so a family does not read as one image repeated. No card departs from its section's
      wallpaper, and no watermark word sits behind the components.
    - A card's title and line are its catalogue `name` and `summary`, one line in one voice on
-     what the motion or behaviour does; `check-docs.mjs` holds them, and `parts`, equal.
-6. **Playground.** Sliders write `--glass-*` tokens on the preview elements (`.pg-glass`) and
+     what the motion or behaviour does; `check-docs.mjs` holds them, and `parts`, equal. Keep the
+     line under 38 characters, so it takes one row on a phone too.
+6. **Install.** Before the playground, since it is what most visitors came for. Steps on the left, a terminal with one tab per agent (plus "Any agent" for the
+   universal prompt) on the right.
+7. **Playground.** Sliders write `--glass-*` tokens on the preview elements (`.pg-glass`) and
    call `LiquidGlass.refresh`; "Copy tokens" exports a `:root` block. The preview is its own
    calm scene, not the hero's feed: a toolbar, a card with a toggle list and two buttons over
    the chosen wallpaper and a still grid of light lines (`.pg-lines`), where the bend at
    each bezel is easy to read. No text sits under the glass.
-7. **Install.** Steps on the left, a terminal with one tab per agent (plus "Any agent" for the
-   universal prompt) on the right.
 8. **CTA and footer**, with the full trademark notice.
 
 ## Demo rules
@@ -186,7 +202,7 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
 - Sweep and every composition have no card for now: they are `hidden` in `catalog.json`
   ([components.md](../domains/components.md#the-catalogue)). Their cards and demo scripts are in
   the git history of `site/index.html`.
-- `⌘K` anywhere on the page opens its own palette (`#page-palette`), which jumps to a
+- `⌘K` anywhere on the page, or the index's button, opens its own palette (`#page-palette`), which jumps to a
   component; the page script builds its rows from the gallery's cards before the engine starts.
 - A card shows its component's variants together: Menu holds the stretch menu and the icon
   menu.
