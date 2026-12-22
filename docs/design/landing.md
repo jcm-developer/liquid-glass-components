@@ -13,7 +13,10 @@ and copy around them; it never restyles a component.
 Dark by default (`#08080a`) with a light theme behind the theme button, persisted in
 `localStorage` (`lg-theme`) and applied before first paint, together with the matching
 `meta theme-color` so the mobile browser bar follows the theme. Type is Geist and Geist Mono; the
-snippets inherit it through `--glass-font-sans`. Every numbered section opens with the same
+snippets inherit it through `--glass-font-sans`. Both are latin variable files in `site/fonts/`
+(SIL OFL, licence beside them), declared in the page `<style>`, so the page asks no other
+origin for a font. Geist is preloaded and swaps in; Mono is `optional`, since its small labels
+are not worth a second reflow. Every numbered section opens with the same
 header (`.sec-head`): a mono kicker (`01 · What's inside`) and a large tight headline on the
 left, one short muted paragraph on the right. Sections are spaced by one value, the `.section`
 top padding `clamp(96px, 12vw, 160px)`; below 640px `.wrap` sets only the inline padding so it

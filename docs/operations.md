@@ -22,7 +22,7 @@ GitHub (the second base given to `site/copy.js`), which shows the last pushed ve
 GitHub Pages, built by `.github/workflows/pages.yml` on every push to `main` (and on manual
 dispatch). The job:
 
-1. copies `site/index.html` and `skills/` into `_site/`, and
+1. copies `site/index.html`, `site/brand/`, `site/fonts/` and `skills/` into `_site/`, and
    `.github/assets/social-preview.png` as `_site/og.png` (the landing's `og:image`);
 2. rewrites `../skills/` to `./skills/` in `_site/index.html`, so the page works at the site
    root;
