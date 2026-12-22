@@ -40,6 +40,10 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
 1. **Nav.** Transparent at the top; past 40px of scroll it contracts into a centred pill with a
    blur (`.nav.scrolled`). Below 760px the links move into a menu: a native popover
    (`#nav-menu`, opened by `popovertarget`), so Escape and outside clicks close it for free.
+   - The brand is the wordmark alone, "Liquid Glass" in tinted liquid glass, with no symbol
+     beside it. It is two images in `site/brand/` (`wordmark-dark.png`, `wordmark-light.png`)
+     and `data-theme` shows the one for the page theme; the footer uses the same pair. The
+     favicons and the Apple touch icon are a single glass "G" from the same renderer.
 2. **Hero.** Headline with a word-by-word blur-in, the install command in a copy pill, and the
    hero stage: an animated wallpaper (drifting blobs plus a feed of ten tiles and one
    heading) under real components. The draggable lens (pointer and arrow keys), the

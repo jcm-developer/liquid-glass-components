@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Liquid Glass logo assets</title>
+<!--
+  Renders the brand assets in site/brand/: the "Liquid Glass" wordmark as tinted liquid glass
+  (one file per page theme), the favicons and the Apple touch icon. Open this file in a
+  Chromium browser, check the previews and press "Download all"; move the files into
+  site/brand/. Steps and sizes: docs/operations.md, "Brand assets".
+
+  The glass is drawn on a canvas, not with the engine: the wordmark has to be a still image
+  with a transparent background, since the nav it sits in is glass over moving content.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 32px; background: #18181b; color: #a1a1aa; font: 500 14px/1.5 Geist, system-ui, sans-serif; }
+  h1 { margin: 0 0 6px; font-size: 18px; color: #f4f4f5; }
+  button { margin: 12px 0 24px; padding: 8px 16px; border: 0; border-radius: 999px; background: #f4f4f5; color: #111; font: inherit; cursor: pointer; }
+  .assets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  figure { margin: 0; padding: 20px; border-radius: 14px; }
+  figure.dark { background: #0a0a0b; }
+  figure.light { background: #fafafa; color: #52525b; }
+  figure img { display: block; margin-bottom: 10px; }
+  figcaption { font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>Liquid Glass logo assets</h1>
+<p>Each preview is shown at its CSS size on the page colour it is made for.</p>
+<button type="button" id="download" disabled>Download all</button>
+<div class="assets" id="assets"></div>
+<script>
+/** The brand gradient, shared with the old logo and the wallpapers. */
+const BRAND = ['#7aa7ff', '#b37bff', '#ff86c1'];
+/** The wordmark type: Geist at its heaviest weight, tightly tracked. */
+const WEIGHT = 800;
+const TRACKING = -0.035;
+
+/**
+ * Creates a canvas and paints it.
+ *
+ * @param {number} w - Width in pixels.
+ * @param {number} h - Height in pixels.
+ * @param {function(CanvasRenderingContext2D, number, number)} paint - Draws on the context.
+ * @return {HTMLCanvasElement} The painted canvas.
+ */
+function layer(w, h, paint) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  paint(canvas.getContext('2d'), w, h);
+  return canvas;
+}
+
+/**
+ * Sets the wordmark type on a context.
+ *
+ * @param {CanvasRenderingContext2D} c - The context.
+ * @param {number} fs - Font size in pixels.
+ */
+function setType(c, fs) {
+  c.font = WEIGHT + ' ' + fs + 'px Geist';
+  c.letterSpacing = (TRACKING * fs) + 'px';
+  c.textBaseline = 'alphabetic';
+}
+
+/**
+ * Renders text as tinted liquid glass: the brand gradient seen through letters with a narrow
+ * curved bezel, a frosted flat interior, a fine rim of light and a soft shadow.
+ *
+ * @param {Object} o - Options.
+ * @param {string} o.text - The text.
+ * @param {number} o.fs - Font size in pixels.
+ * @param {string} o.scheme - 'dark' or 'light': the page colour the image sits on.
+ * @param {number=} o.size - A square canvas of this size, the glyphs centred; otherwise the
+ *     canvas fits the text.
+ * @param {string=} o.tile - An opaque background colour; otherwise the image is transparent.
+ * @param {number=} o.bezel - Bezel width as a fraction of the font size.
+ * @return {HTMLCanvasElement} The rendered image.
+ */
+function renderGlass(o) {
+  const { text, fs, scheme } = o;
+  const light = scheme === 'light';
+  const metrics = layer(1, 1, c => setType(c, fs)).getContext('2d').measureText(text);
+  const pad = Math.ceil(fs * 0.14);
+  let w, h, x, y;
+  if (o.size) {
+    w = h = o.size;
+    x = (w - metrics.actualBoundingBoxRight - metrics.actualBoundingBoxLeft) / 2 + metrics.actualBoundingBoxLeft;
+    y = (h - metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2 + metrics.actualBoundingBoxAscent - fs * 0.02;
+  } else {
+    w = Math.ceil(metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight) + pad * 2;
+    h = Math.ceil(metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent) + pad * 2;
+    x = pad + metrics.actualBoundingBoxLeft;
+    y = pad + metrics.actualBoundingBoxAscent - fs * 0.02;
+  }
+  const bezel = fs * (o.bezel ?? 0.035);
+  const depth = fs * 0.1;
+  const mask = layer(w, h, c => { setType(c, fs); c.fillStyle = '#000'; c.fillText(text, x, y); });
+  const height = layer(w, h, c => { c.filter = 'blur(' + bezel + 'px)'; c.drawImage(mask, 0, 0); });
+  const shadow = layer(w, h, c => { c.filter = 'blur(' + fs * 0.05 + 'px)'; c.drawImage(mask, 0, fs * 0.045); });
+  const inner = layer(w, h, (c, cw, ch) => {
+    c.filter = 'blur(' + fs * 0.03 + 'px)';
+    const g = c.createLinearGradient(0, 0, cw, ch);
+    BRAND.forEach((color, i) => g.addColorStop([0, 0.55, 1][i], color));
+    c.fillStyle = g;
+    c.fillRect(-fs, -fs, cw + 2 * fs, ch + 2 * fs);
+  });
+  const data = canvas => canvas.getContext('2d').getImageData(0, 0, w, h).data;
+  const M = data(mask), H = data(height), S = data(shadow), I = data(inner);
+  const out = new ImageData(w, h);
+  const O = out.data;
+  const tile = o.tile && layer(1, 1, c => { c.fillStyle = o.tile; c.fillRect(0, 0, 1, 1); }).getContext('2d').getImageData(0, 0, 1, 1).data;
+  // A blurred step has a peak slope of 0.4 / sigma: this scales the gradient to 0..1 at the edge.
+  const norm = bezel / 0.4 / 255;
+  const lightDir = [-0.62, -0.78];
+  const shadowStrength = light ? 0.22 : 0.45;
+  const sample = (sx, sy, ch) => {
+    sx = Math.max(0, Math.min(w - 1, sx | 0));
+    sy = Math.max(0, Math.min(h - 1, sy | 0));
+    return I[(sy * w + sx) * 4 + ch];
+  };
+  for (let py = 1; py < h - 1; py++) {
+    for (let px = 1; px < w - 1; px++) {
+      const i = (py * w + px) * 4;
+      const m = M[i + 3] / 255;
+      const sh = S[i + 3] / 255 * shadowStrength;
+      let r = 0, g = 0, b = 0;
+      if (m > 0) {
+        const gx = (H[i + 7] - H[i - 1]) / 2 * norm;
+        const gy = (H[i + w * 4 + 3] - H[i - w * 4 + 3]) / 2 * norm;
+        const hv = H[i + 3] / 255;
+        // Sample inward, a little more for red than for blue: the bezel magnifies with a fringe.
+        const cr = sample(px + gx * depth * 1.12, py + gy * depth * 1.12, 0);
+        const cg = sample(px + gx * depth, py + gy * depth, 1);
+        const cb = sample(px + gx * depth * 0.88, py + gy * depth * 0.88, 2);
+        // The outward normal is minus the gradient: facing the light brightens, facing away shades.
+        const dot = -(gx * lightDir[0] + gy * lightDir[1]);
+        const spec = Math.pow(Math.max(0, dot), 3) * 0.6;
+        const shade = Math.max(0, -dot) * (light ? 0.12 : 0.18);
+        const rim = Math.exp(-Math.pow((hv - 0.55) / 0.13, 2));
+        // On a light page a white tint would wash the gradient out, so the light glass is clearer.
+        const tint = light ? 0.04 : 0.1;
+        r = (cr * (1 - tint) + 255 * tint) * (1 - shade);
+        g = (cg * (1 - tint) + 255 * tint) * (1 - shade);
+        b = (cb * (1 - tint) + 255 * tint) * (1 - shade);
+        const hi = Math.min(1, spec + rim * (0.3 + 0.6 * Math.abs(dot)));
+        r += (255 - r) * hi; g += (255 - g) * hi; b += (255 - b) * hi;
+        if (light) {
+          // On a white page the far rim needs a darker line to hold the letter.
+          const edge = rim * (0.2 + 0.4 * Math.max(0, -dot));
+          r *= 1 - edge; g *= 1 - edge; b *= 1 - edge;
+        }
+      }
+      if (tile) {
+        const keep = (1 - m) * (1 - sh);
+        O[i] = r * m + tile[0] * keep;
+        O[i + 1] = g * m + tile[1] * keep;
+        O[i + 2] = b * m + tile[2] * keep;
+        O[i + 3] = 255;
+      } else {
+        // Shadow is black at its own alpha; the glass covers it where the letter is.
+        const a = m + (1 - m) * sh;
+        O[i] = a ? r * m / a : 0;
+        O[i + 1] = a ? g * m / a : 0;
+        O[i + 2] = a ? b * m / a : 0;
+        O[i + 3] = a * 255;
+      }
+    }
+  }
+  return layer(w, h, c => c.putImageData(out, 0, 0));
+}
+
+/** Pixel density of the wordmark files: crisp on 3x phone screens. */
+const DENSITY = 3;
+/** CSS font size of the wordmark in the nav. */
+const NAV_FONT = 17;
+
+/** The files this page produces, with the page colour each preview is shown on. */
+const ASSETS = [
+  { file: 'wordmark-dark.png', scheme: 'dark', make: () => renderGlass({ text: 'Liquid Glass', fs: NAV_FONT * DENSITY, scheme: 'dark' }), density: DENSITY },
+  { file: 'wordmark-light.png', scheme: 'light', make: () => renderGlass({ text: 'Liquid Glass', fs: NAV_FONT * DENSITY, scheme: 'light' }), density: DENSITY },
+  { file: 'favicon-32.png', scheme: 'dark', make: () => renderGlass({ text: 'G', fs: 34, size: 32, scheme: 'dark', bezel: 0.06 }), density: 1 },
+  { file: 'favicon-96.png', scheme: 'light', make: () => renderGlass({ text: 'G', fs: 100, size: 96, scheme: 'dark', bezel: 0.05 }), density: 1 },
+  { file: 'apple-touch-icon.png', scheme: 'dark', make: () => renderGlass({ text: 'G', fs: 150, size: 180, scheme: 'dark', bezel: 0.045, tile: '#0a0a0b' }), density: 1 },
+];
+
+/** Rendered files as PNG data URLs, by file name; read by tooling that saves them. */
+window.brandAssets = {};
+
+document.fonts.load(WEIGHT + ' 100px Geist').then(() => {
+  const list = document.getElementById('assets');
+  for (const asset of ASSETS) {
+    const canvas = asset.make();
+    const url = canvas.toDataURL('image/png');
+    window.brandAssets[asset.file] = url;
+    const fig = document.createElement('figure');
+    fig.className = asset.scheme;
+    const img = new Image();
+    img.src = url;
+    img.width = canvas.width / asset.density;
+    img.height = canvas.height / asset.density;
+    fig.append(img);
+    fig.insertAdjacentHTML('beforeend', '<figcaption>' + asset.file + ', ' + canvas.width + ' × ' + canvas.height + '</figcaption>');
+    list.append(fig);
+  }
+  const button = document.getElementById('download');
+  button.disabled = false;
+  button.addEventListener('click', () => {
+    for (const [file, url] of Object.entries(window.brandAssets)) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = file;
+      a.click();
+    }
+  });
+  document.body.dataset.ready = '1';
+});
+</script>
+</body>
+</html>

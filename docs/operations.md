@@ -96,6 +96,17 @@ protocol. The deploy publishes the
 social preview as the landing's `og:image`; for the repository card it is uploaded by hand:
 repository Settings, General, Social preview.
 
+## Brand assets
+
+The files in `site/brand/` (the wordmark for each page theme, the 32 and 96 px favicons and
+the Apple touch icon) come from `.github/assets/logo.html`, which draws the tinted liquid glass
+on a canvas. Regenerate them after changing the renderer, the type or the brand gradient:
+open the page in a Chromium browser, check the previews and press "Download all", then move
+the files into `site/brand/`. Each file is also exposed as a data URL in `window.brandAssets`,
+so a DevTools protocol script can save them instead. If the wordmark's pixel size changes,
+update the `width`, `height` and the `.brand-mark` height in `site/index.html`. The deploy
+copies `site/brand/` to the site root.
+
 ## Release checks
 
 `check-docs.mjs` does not look at pixels. Before merging anything that changes how a component

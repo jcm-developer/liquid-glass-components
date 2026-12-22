@@ -329,3 +329,24 @@ purpose.
 Consequences: four more modules in `liquid-glass.js`. `scrollParent` moves into core, since the
 navigation bar, the tab bar and the header all follow a scroll container. `init(root)` now
 includes the root itself, so a `<dialog>` initialised on its own gets its behaviour.
+
+## D27. A wordmark in liquid glass, shipped as images (2026-12-22)
+
+Status: accepted
+
+Context: the logo was a frosted pane over an orb beside the name. At 28px it read as a blur,
+the frosting showed the very blur the project argues against, and the favicon, a `data:` SVG
+that search engines cannot use, did not match it.
+
+Decision: the brand is the name alone, "Liquid Glass" drawn as tinted liquid glass (the brand
+gradient seen through letters with a curved bezel, a fine rim and a shadow), and a single
+glass "G" for the favicons and the Apple touch icon. `.github/assets/logo.html` renders them
+on a canvas into `site/brand/` as PNGs: one wordmark per page theme, on a transparent
+background, since the nav they sit in is glass over moving content.
+
+Consequences: the wordmark is an image, not live text or engine glass. Real refraction through
+glyphs only works in Chromium and needs something behind it, and a still image looks the same
+everywhere. Changing the type, size or gradient means regenerating the files
+(`docs/operations.md`, "Brand assets"). The README banner and the social preview still carry
+the old mark until they are redrawn.
+
