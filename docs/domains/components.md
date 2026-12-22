@@ -20,7 +20,16 @@ All under `skills/liquid-glass/snippets/`.
 | `usage/` | Paste-ready markup and scripts per component ([usage files](#usage-files-and-the-two-copies)) |
 | `catalog.json` | The catalogue: one entry per component (see below) |
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
+| `glass-submit.css` | Submit button: a wrapper with a `glass-btn`, a ring and tick, and a status line (run by `LiquidGlass.submit` or `usage/submit.static.js`) |
+| `glass-hold.css` | Hold button: a `glass-btn` with its label twice, the second on the colour (timed by the engine or `usage/hold.static.js`) |
 | `glass-dock.css` | Dock with proximity magnification |
+| `glass-accordion.css` | Accordion: native `<details>` on a `glass-surface`; the height springs in CSS (`::details-content`, `interpolate-size`) |
+| `glass-avatar.css` | Avatar and avatar group: flat marks, pure CSS (faces give way with `mask`) |
+| `glass-banner.css` | Banner on a `glass-surface` (dismissed by the engine or `usage/banner.static.js`) |
+| `glass-breadcrumb.css` | Breadcrumb on a `glass-surface`; the fold is CSS |
+| `glass-pagination.css` | Pagination on a `glass-surface`; the mark is a `data-glass-indicator`, the arrows `js/pagination.js` or `usage/pagination.static.js` |
+| `glass-skeleton.css` | Skeleton: flat marks, pure CSS |
+| `glass-upload.css` | File upload on a `glass-surface` over a native file input (list by the engine or `usage/upload.static.js`) |
 | `glass-activity.css` | Live activity: a `glass-surface` pill with a compact face and a detail face (swell in the engine, or `usage/activity.static.js`) |
 | `glass-date.css` | Date picker: month grid inside a `glass-popover` panel (built and run by the engine) |
 | `glass-command.css` | Command palette: field and grouped rows in a `glass-modal` panel (filter, keys and motion in the engine or `usage/command.static.js`) |
@@ -32,7 +41,8 @@ All under `skills/liquid-glass/snippets/`.
 | `glass-popover.css` | Button that unfolds into a panel of text and actions (behaviour in the engine) |
 | `glass-tooltip.css` | Tooltip: a text tip that buds off its trigger on hover and focus (spring in the engine) |
 | `glass-fab.css` | Floating action button and its actions (opened by the engine or `usage/fab.static.js`) |
-| `glass-input.css` | Text field and textarea with label, hint and error |
+| `glass-input.css` | Fields: text, password, textarea and the plain search bar |
+| `glass-code.css` | Code field: one native input at `opacity: 0` over glass cells (filled by the engine or `usage/code.static.js`) |
 | `glass-stepper.css` | Stepper: glass pill, flat buttons, rolling number (roll, give and hold in the engine) |
 | `glass-badge.css` | Badge: count on a control's corner, hidden when empty (bud and pop in the engine) |
 | `glass-context-menu.css` | Context menu: target, glass menu and rows (opened by the engine or `usage/context-menu.static.js`) |
@@ -48,7 +58,8 @@ All under `skills/liquid-glass/snippets/`.
 | `glass-sweep.css` | Sweep: view transition and canvas of the wave a page turns behind (drawn by the engine) |
 | `glass-sidebar.css` | Navigation sidebar with sliding indicator |
 | `glass-slider.css` | Range slider with lens thumb |
-| `glass-tab-bar.css` | Tab bar with sliding indicator |
+| `glass-range.css` | Range slider: two native inputs and drawn thumbs, in a `glass-slider-wrap` (fused thumbs in the engine, or `usage/range.static.js`) |
+| `glass-tab-bar.css` | Tab bar with sliding indicator, and text tabs with panels (`--inline`, `__panel`) |
 | `glass-toast.css` | Toasts: the toaster's stack, list header and motion (built by the engine) |
 | `glass-toggle.css` | Switch with lens thumb |
 | `glass-toolbar.css` | Tool pill and its fixed variant, the website header |
@@ -57,8 +68,23 @@ All under `skills/liquid-glass/snippets/`.
 
 `catalog.json` is the one list of components. A component is what a user picks, not a file:
 Button, Icon Button and Reveal Button share `glass-button.css`, Modal, Sheet and Alert share `glass-modal.css`.
-A variant is not an entry: the stretch menu belongs to Menu, the fixed header to Toolbar, the
-panel to Surface ([../decisions.md](../decisions.md), D23). Each entry has:
+A variant nobody would look for by name is not an entry: the stretch menu belongs to Menu, the
+fixed header to Toolbar, the panel to Card (`glass-surface`) ([../decisions.md](../decisions.md), D23).
+
+Entries come in two groups, and the group belongs to the section (`sections[].group`):
+
+- **`components`**: one piece with one job (a button, a field, a menu). It makes sense alone
+  and goes inside other things.
+- **`compositions`**: several pieces working as one, or a whole part of a page (a sidebar, a
+  composer, a settings list). It carries `parts`.
+
+Two rules place an entry ([../decisions.md](../decisions.md), D30):
+
+- **What it is decides, not how it moves.** A button that opens into its word is a button, so
+  it sits beside Button.
+- **Every family has its plain version.** The richer ones sit next to it as entries of their
+  own (Button, Icon Button, Reveal Button; Search Bar, Live Search), so a visitor can take the
+  simplest that does the job. Each entry has:
 
 | Field | Meaning |
 |---|---|
@@ -66,11 +92,12 @@ panel to Surface ([../decisions.md](../decisions.md), D23). Each entry has:
 | `name` | The name used in the README table and on the landing card |
 | `section` | One of `sections`: where the component is grouped |
 | `summary` | One line on what its motion or behaviour does; also the landing card's line |
+| `parts` | Compositions only: what it is made of, shown on its card as "Made of A + B". A capitalised name is a component of the catalogue whose stylesheet it uses (it is in `css`); a lowercase one is a piece of its own |
 | `css` | Every CSS file it needs besides `tokens.css`, in load order |
 | `js` | The engine modules it needs after `js/core.js`, in load order (empty: the core only) |
 | `usage` | Its files in `usage/`: see below |
 | `static`, `animated` | Whether it has a version without the engine, and one with it (see below for when one is left out) |
-| `hidden` | Optional. `true` keeps the component out of the landing and out of every stated count; its files, its README row and its `SKILL.md` rows stay. Sweep and Dock are hidden for now |
+| `hidden` | Optional. `true` keeps the component out of the landing and out of every stated count; its files, its README row and its `SKILL.md` rows stay. Sweep and every composition are hidden for now |
 
 `check-docs.mjs` holds the catalogue, the snippet files, the engine modules, the `usage/` files,
 the landing cards, the README table and the component counts to each other. It also holds
@@ -99,7 +126,7 @@ A component offers both only when each is worth pasting:
   layers and results), Date Picker (the engine builds the month), Toast (`LiquidGlass.toast()`
   builds the pile) and Sweep.
 - **Static only** (`"animated": false`) when its motion is pure CSS and it has no
-  `data-refract`, so the engine would load for nothing: Checkbox and Spinner. The drawer shows
+  `data-refract`, so the engine would load for nothing: Checkbox, Spinner, Skeleton and Avatar. The drawer shows
   their one copy with no version switch.
 - **Both** for the rest: the static copy is a complete component, and the engine adds
   refraction, a press or a signature motion on top.
@@ -173,14 +200,14 @@ What makes the components read as one set. A new component follows these before 
   marks, chips, the selected text in the light scheme and the focus halo. It keeps white
   text at 4.7:1 (AA) in both schemes. The only other colours are `--glass-danger` (red text
   on menu rows and errors), `--glass-danger-fill` (the solid destructive action in a dialog,
-  white text at 5.4:1) and the badge red.
+  white text at 5.4:1), the badge red and the green of an avatar's status dot.
 - **One icon size.** Icons in controls and rows are `--glass-icon-size` (20px) drawn at
   `--glass-icon-stroke` (1.8); tab bars, the dock and the FAB use `--glass-icon-size-lg`
   (24px). Marks drawn by a control (ticks, chevrons, the radio dot) are sized by it.
 - **Bare or in a panel.** A control with glass of its own (Button, Segmented Control,
   Stepper, Chip, Slider in its wrap, Search) stands on the content by itself and is never put
   inside a glass panel. A control that is a flat fill (Toggle, Checkbox, Radio, Progress,
-  Spinner) always sits inside one, usually `glass-surface--panel`; on bare content it has
+  Spinner, Skeleton, Avatar) always sits inside one, usually `glass-surface--panel`; on bare content it has
   nothing to read against.
 
 ## Interaction
@@ -197,12 +224,39 @@ What makes the components read as one set. A new component follows these before 
   newly chosen `.glass-radio` gets `is-liquid` and `--glass-radio-x/y`, `-sx/sy` and `-dot`
   while the accent disc flies in from the old choice; those rules apply only while it is
   `:checked`, so a choice replaced mid flight empties at once.
+- **Working button.** `.glass-submit` keeps the button's measured width (`--glass-submit-w`)
+  while the button inside draws into a drop, so nothing around it moves. The width rides the
+  registered `--glass-submit-size` on the root, not on the button: `runPress` writes an inline
+  `transition` on a pressed button, which would cut a width transition there.
+- **Held button.** `.glass-hold` repeats its label in `__fill`, white on the colour, and a
+  `clip-path` capsule opens over it, so the words are legible at every point of the fill. The
+  time is the CSS transition's and the script's alike (`--glass-hold-time`). A click with
+  `detail` 0 comes from assistive technology, which cannot hold: it asks, then confirms.
+- **One input, many cells.** `.glass-code` never splits the code in several inputs: that breaks
+  pasting, the code a phone offers and screen readers.
+- **Fused thumbs.** A `.glass-range` draws its thumbs in `__thumbs`, over native ones that are
+  there but transparent. The engine's SVG filter (`#glass-range-goo`) blurs that layer and
+  sharpens its alpha, so near thumbs grow a neck. It cannot carry a translucent thumb, so the
+  held one is painted red, the filter cuts that shape out, and `.glass-range__lens` (added by
+  the engine) draws the clear lens there. The focus ring stays on the native thumb,
+  outside the filter.
 - **Refusing field.** A `.glass-input` with `aria-invalid="true"` shakes like gel
   (`glass-input-refuse`) and its `.glass-field__error` condenses out of it
   (`glass-field-condense`). In CSS both play as the state or the message appears; the engine
   plays them again on every refused try. A password field wraps the input and its
   `.glass-field__reveal` in `.glass-field__control`, which then shakes in the input's place.
   The eye is drawn by `aria-pressed`: the lid unfolds and the pupil wells up like a drop.
+- **Plain search bar.** A `.glass-field__control` with a `__icon` and a `__clear`: both are
+  flat on the field's glass. The clear button is drawn by `:placeholder-shown`, so the input
+  must have a placeholder; a script only empties the field and gives the caret back.
+- **Tab panels.** Choosing a `role="tab"` shows the `role="tabpanel"` its `aria-controls` names
+  and hides the others'. The engine writes the side it comes from (`--glass-tabs-from`), and
+  `.glass-tabs__panel` plays it whenever it stops being hidden.
+- **Parting faces.** In `.glass-avatars` each face has a bite the shape of the next one
+  (`mask`), so translucent faces never overlap. `--glass-avatar-lap` is registered: the bite
+  and the margins move together on one spring.
+- **Native upload.** The file input covers the well at `opacity: 0`, so the press, the keyboard
+  and the drop are the browser's; the scripts only list the files.
 - **Flooding chip.** A `.glass-chip` is a glass pill around a native checkbox or radio; its
   state comes from `:has(.glass-chip__input:checked)`, with no script. The colour is a
   `::before` clipped to a circle that opens at `--glass-mx`/`--glass-my` (its radius is the

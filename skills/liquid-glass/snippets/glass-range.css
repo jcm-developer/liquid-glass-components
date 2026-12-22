@@ -1,0 +1,184 @@
+/**
+ * Range Slider: a lowest and a highest value on one track. The thumbs fuse like drops when they meet.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-slider.css. Needs a script for the fill: usage/range.static.js, or liquid-glass.js (fused thumbs, springs, refraction).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-slider-wrap glass-slider-wrap--panel" data-refract>
+ *     <div class="glass-slider-header">
+ *       <span class="glass-slider-label" id="price">Price</span>
+ *       <output class="glass-slider-value">$40 – $120</output>
+ *     </div>
+ *     <div class="glass-range" role="group" aria-labelledby="price" data-prefix="$" style="--glass-range-lo: 0.2; --glass-range-hi: 0.6">
+ *       <span class="glass-range__track" aria-hidden="true"></span>
+ *       <input class="glass-range__input" type="range" name="min" min="0" max="200" value="40" aria-label="Lowest price">
+ *       <input class="glass-range__input" type="range" name="max" min="0" max="200" value="120" aria-label="Highest price">
+ *       <span class="glass-range__thumbs" aria-hidden="true"><span class="glass-range__thumb"></span><span class="glass-range__thumb"></span></span>
+ *     </div>
+ *   </div>
+ *
+ *   Two native range inputs, the lowest first, so forms, the arrow keys and screen readers work
+ *   as with any slider; both take the same min, max and step. data-gap is the least distance
+ *   between them (0). data-prefix and data-suffix dress the <output> of the same wrap.
+ *   glass:change ({ low, high }) fires on each move.
+ *
+ *   --glass-range-lo and --glass-range-hi are the values as shares of the track, 0 to 1. With
+ *   liquid-glass.js a press anywhere on the track takes the nearest thumb.
+ *   While held, a thumb swells into a clear lens, as in glass-slider.
+ */
+
+/* ── Base ── */
+
+.glass-range {
+  --glass-range-lo: 0;
+  --glass-range-hi: 1;
+  --glass-range-w: 34px;
+  position: relative;
+  height: 28px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+/* The ends of the fill sit at the middle of each thumb */
+.glass-range__track {
+  --glass-range-a: calc(var(--glass-range-w) / 2 + (100% - var(--glass-range-w)) * var(--glass-range-lo));
+  --glass-range-b: calc(var(--glass-range-w) / 2 + (100% - var(--glass-range-w)) * var(--glass-range-hi));
+  position: absolute;
+  inset: 11px 0;
+  border-radius: 3px;
+  background: linear-gradient(to right,
+    var(--glass-track) var(--glass-range-a),
+    var(--glass-track-fill) var(--glass-range-a) var(--glass-range-b),
+    var(--glass-track) var(--glass-range-b));
+}
+
+/* The inputs lie over each other; only their thumbs take the press */
+.glass-range__input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  outline: none;
+  pointer-events: none;
+}
+.glass-range__input::-webkit-slider-runnable-track { height: 100%; background: none; }
+.glass-range__input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 34px;
+  height: 22px;
+  margin-top: 3px;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: transparent;
+  pointer-events: auto;
+}
+.glass-range__input::-moz-range-track { background: none; }
+.glass-range__input::-moz-range-thumb {
+  width: 34px;
+  height: 22px;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: transparent;
+  pointer-events: auto;
+}
+/* Past the middle the lowest goes on top, so two thumbs at the far end can still be parted */
+.glass-range.is-far .glass-range__input:first-of-type { z-index: 1; }
+/* With the engine the track itself takes the press and picks the thumb */
+.glass-range.is-driven .glass-range__input::-webkit-slider-thumb { pointer-events: none; }
+.glass-range.is-driven .glass-range__input::-moz-range-thumb { pointer-events: none; }
+
+/* ── Thumbs ── */
+
+.glass-range__thumbs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.28));
+}
+/* The engine's filter melts what touches: near each other the thumbs grow a neck and fuse */
+.glass-range.is-liquid .glass-range__thumbs { filter: url(#glass-range-goo) drop-shadow(0 2px 4px rgb(0 0 0 / 0.28)); }
+
+.glass-range__thumb {
+  position: absolute;
+  top: 3px;
+  left: calc((100% - var(--glass-range-w)) * var(--glass-range-lo));
+  width: var(--glass-range-w);
+  height: 22px;
+  border-radius: var(--glass-radius-pill);
+  background: #ffffff;
+  transform: scale(var(--glass-range-sx, 1), var(--glass-range-sy, 1));
+  transition:
+    scale var(--glass-duration-normal) var(--glass-easing-spring),
+    background-color var(--glass-duration-fast),
+    box-shadow var(--glass-duration-fast);
+}
+.glass-range__thumb:last-child { left: calc((100% - var(--glass-range-w)) * var(--glass-range-hi)); }
+
+.glass-range__input:first-of-type:active ~ .glass-range__thumbs .glass-range__thumb:first-child,
+.glass-range__input:last-of-type:active ~ .glass-range__thumbs .glass-range__thumb:last-child {
+  scale: 1.4;
+  background: rgb(255 255 255 / 0.15);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.95), inset -1px -1px 0 rgb(255 255 255 / 0.5);
+}
+
+/* With the engine the held thumb is painted red, which its filter reads as a hole: the neck
+   still reaches it from the other thumb, and the lens is drawn in the hole, over the filter. */
+.glass-range.is-liquid .glass-range__thumb.is-held { z-index: -1; scale: 1.4; background: #ff0000; }
+.glass-range__lens {
+  position: absolute;
+  top: 3px;
+  left: calc((100% - var(--glass-range-w)) * var(--glass-range-at, 0));
+  width: var(--glass-range-w);
+  height: 22px;
+  border-radius: var(--glass-radius-pill);
+  background: rgb(255 255 255 / 0.15);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.95),
+    inset -1px -1px 0 rgb(255 255 255 / 0.5),
+    0 4px 14px rgb(0 0 0 / 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(var(--glass-range-sx, 1), var(--glass-range-sy, 1));
+  transition: scale var(--glass-duration-normal) var(--glass-easing-spring), opacity var(--glass-duration-fast);
+}
+.glass-range__lens.is-held { opacity: 1; scale: 1.4; }
+
+/* The ring goes on the native thumb, which lies exactly under the drawn one, not on the box */
+.glass-range .glass-range__input:focus-visible { outline: none; }
+/* is-pointed: the pointer put the focus there, which shows no ring, as on any slider */
+.glass-range:not(.is-pointed) .glass-range__input:focus-visible::-webkit-slider-thumb { box-shadow: var(--glass-focus-ring); }
+.glass-range:not(.is-pointed) .glass-range__input:focus-visible::-moz-range-thumb { box-shadow: var(--glass-focus-ring); }
+
+.glass-range:has(> .glass-range__input:disabled) { opacity: 0.4; pointer-events: none; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-range .glass-range__thumbs { filter: none !important; }
+  .glass-range .glass-range__thumb { background: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3); }
+  .glass-range__lens { display: none; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-range .glass-range__thumbs { filter: none !important; }
+  .glass-range .glass-range__thumb { background: #ffffff !important; outline: 2px solid #000000; }
+  .glass-range__lens { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-range__thumb,
+  .glass-range__lens { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-range__track { forced-color-adjust: none; background: linear-gradient(to right, CanvasText var(--glass-range-a), Highlight var(--glass-range-a) var(--glass-range-b), CanvasText var(--glass-range-b)); }
+  .glass-range .glass-range__thumbs { filter: none !important; }
+  .glass-range .glass-range__thumb { forced-color-adjust: none; background: ButtonFace !important; outline: 2px solid ButtonText; }
+  .glass-range__lens { display: none; }
+  .glass-range__input:focus-visible::-webkit-slider-thumb { outline: 3px solid Highlight; outline-offset: 3px; }
+  .glass-range__input:focus-visible::-moz-range-thumb { outline: 3px solid Highlight; outline-offset: 3px; }
+}

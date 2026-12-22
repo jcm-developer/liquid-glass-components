@@ -1,0 +1,157 @@
+/**
+ * Accordion: questions that open into their answers, one body of glass that stretches to hold
+ * them. Native <details>, so it opens, closes and is found by the page search with no script.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-surface.css. Optional: liquid-glass.js (refraction).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-surface glass-accordion" data-refract data-refract-bezel="20">
+ *     <details class="glass-accordion__item" name="faq" open>
+ *       <summary class="glass-accordion__summary">Can I cancel?
+ *         <svg class="glass-accordion__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+ *       </summary>
+ *       <div class="glass-accordion__body">Yes, at any moment, from your account.</div>
+ *     </details>
+ *     <details class="glass-accordion__item" name="faq">…</details>
+ *   </div>
+ *
+ *   Items that share a name open one at a time; leave the name out to let several stay open.
+ *   The height rides a spring where the browser can animate <details> (::details-content and
+ *   interpolate-size); elsewhere the answer opens at once.
+ *   Keep answers short: a long text belongs on the page, not on glass.
+ */
+
+/* ── Base ── */
+
+.glass-surface.glass-accordion {
+  box-sizing: border-box;
+  width: min(100%, 440px);
+  padding: 6px;
+  border-radius: var(--glass-radius-lg);
+  interpolate-size: allow-keywords;
+}
+
+.glass-accordion__item + .glass-accordion__item { border-top: 1px solid var(--glass-separator); }
+
+.glass-accordion__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: var(--glass-control-height);
+  padding: 10px 14px;
+  border-radius: calc(var(--glass-radius-lg) - 6px);
+  outline: 1px solid transparent;
+  outline-offset: -3px;
+  font: var(--glass-font-weight-heading) 0.9375rem/1.35 var(--glass-font-sans);
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--glass-duration-fast);
+}
+.glass-accordion__summary::-webkit-details-marker { display: none; }
+
+.glass-accordion__chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--glass-text-secondary);
+  transition: rotate var(--glass-duration-spring) var(--glass-easing-spring);
+}
+
+.glass-accordion__body {
+  padding: 0 14px 14px;
+  color: var(--glass-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.glass-accordion__body > :first-child { margin-top: 0; }
+.glass-accordion__body > :last-child { margin-bottom: 0; }
+
+/* ── States ── */
+
+/* The answer's box: the glass stretches a little past it and settles, and closes without a bounce */
+.glass-accordion__item::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size var(--glass-duration-exit) var(--glass-easing-exit),
+    content-visibility var(--glass-duration-exit) allow-discrete;
+}
+.glass-accordion__item[open]::details-content {
+  block-size: auto;
+  transition:
+    block-size var(--glass-duration-spring) var(--glass-easing-spring),
+    content-visibility var(--glass-duration-spring) allow-discrete;
+}
+
+/* The words surface once there is room for them */
+.glass-accordion__body {
+  opacity: 0;
+  translate: 0 -8px;
+  filter: blur(4px);
+  transition:
+    opacity var(--glass-duration-exit) var(--glass-easing-exit),
+    translate var(--glass-duration-exit) var(--glass-easing-exit),
+    filter var(--glass-duration-exit) var(--glass-easing-exit);
+}
+.glass-accordion__item[open] > .glass-accordion__body {
+  opacity: 1;
+  translate: 0 0;
+  filter: blur(0);
+  transition:
+    opacity var(--glass-duration-normal) var(--glass-easing-smooth) 60ms,
+    translate var(--glass-duration-spring) var(--glass-easing-spring) 60ms,
+    filter var(--glass-duration-normal) var(--glass-easing-smooth) 60ms;
+}
+.glass-accordion__item[open] > .glass-accordion__summary > .glass-accordion__chevron { rotate: 180deg; }
+
+.glass-accordion__summary:active { background: var(--glass-fill); }
+@media (hover: hover) {
+  .glass-accordion__summary:hover { background: var(--glass-fill-hover); }
+  .glass-accordion__summary:active { background: var(--glass-fill); }
+}
+
+.glass-accordion__summary:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: inset 0 0 0 2px rgb(var(--glass-accent-rgb) / 0.9), inset 0 0 0 5px rgb(var(--glass-accent-rgb) / 0.3);
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-accordion__item + .glass-accordion__item { border-color: var(--glass-solid-border); }
+  .glass-accordion__body,
+  .glass-accordion__chevron { color: inherit; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-accordion__item + .glass-accordion__item { border-color: currentColor; }
+  .glass-accordion__body,
+  .glass-accordion__chevron { color: inherit; }
+  .glass-accordion__summary:focus-visible { box-shadow: inset 0 0 0 3px currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-accordion__item::details-content,
+  .glass-accordion__item[open]::details-content,
+  .glass-accordion__item > .glass-accordion__body,
+  .glass-accordion__item[open] > .glass-accordion__body,
+  .glass-accordion__summary,
+  .glass-accordion__chevron { transition: none; }
+}
+
+@media (forced-colors: active) {
+  /* The panel is the frame; only focus outlines a question */
+  .glass-accordion__summary { outline: 0; }
+  .glass-accordion__item + .glass-accordion__item { border-color: CanvasText; }
+  .glass-accordion__body,
+  .glass-accordion__chevron { color: CanvasText; }
+  .glass-accordion__summary:focus-visible { outline: 3px solid Highlight; }
+}

@@ -1,0 +1,142 @@
+/**
+ * Avatar: a person as a photo or initials, with an optional status dot; and a group whose
+ * faces overlap like drops and part when you point at them.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css. No JavaScript.
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <!-- Initials -->
+ *   <span class="glass-avatar" role="img" aria-label="Ana Ruiz"><span class="glass-avatar__face">AR</span></span>
+ *
+ *   <!-- A photo, and a dot that says the person is there: say it in the label too -->
+ *   <span class="glass-avatar" role="img" aria-label="Leo Park, online">
+ *     <img class="glass-avatar__face" src="leo.jpg" alt="">
+ *     <span class="glass-avatar__status"></span>
+ *   </span>
+ *
+ *   <!-- A group -->
+ *   <span class="glass-avatars" role="group" aria-label="Shared with">
+ *     <span class="glass-avatar" role="img" aria-label="Ana Ruiz">…</span>
+ *     <span class="glass-avatar" role="img" aria-label="Leo Park">…</span>
+ *     <span class="glass-avatar" role="img" aria-label="3 more people"><span class="glass-avatar__face">+3</span></span>
+ *   </span>
+ *
+ *   Sizes: .glass-avatar--sm (28px) and .glass-avatar--lg (64px); 40px otherwise. In a group
+ *   put the size on .glass-avatars. Colour one with
+ *   .glass-avatar--tint and --glass-avatar-tint, a colour or a gradient dark enough for the
+ *   white initials it brings (4.5:1).
+ *   A flat mark, so it may sit inside a glass surface. To make it a control, put it inside a
+ *   <button> or an <a> and name that instead.
+ */
+
+/* ── Base ── */
+
+/* How far each face covers the one before it. Registered so the group can part on a spring. */
+@property --glass-avatar-lap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.glass-avatar {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--glass-avatar-size, 40px);
+  height: var(--glass-avatar-size, 40px);
+  color: var(--glass-text-primary);
+  vertical-align: middle;
+}
+
+.glass-avatar__face {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--glass-fill);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  font: var(--glass-font-weight-heading) calc(var(--glass-avatar-size, 40px) * 0.36)/1 var(--glass-font-sans);
+  letter-spacing: 0.01em;
+  text-shadow: var(--glass-text-shadow);
+  user-select: none;
+}
+img.glass-avatar__face { object-fit: cover; }
+
+/* The dot sits in a bite taken out of the face, so whatever is behind shows between the two */
+.glass-avatar__status {
+  --glass-avatar-dot: max(8px, calc(var(--glass-avatar-size, 40px) * 0.25));
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--glass-avatar-dot);
+  height: var(--glass-avatar-dot);
+  border-radius: 50%;
+  background: var(--glass-avatar-status, #30d158);
+  animation: glass-avatar-status var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-avatar:has(> .glass-avatar__status) > .glass-avatar__face {
+  --glass-avatar-bite: calc(max(8px, var(--glass-avatar-size, 40px) * 0.25) / 2);
+  mask: radial-gradient(circle calc(var(--glass-avatar-bite) + 2.5px) at calc(100% - var(--glass-avatar-bite)) calc(100% - var(--glass-avatar-bite)), transparent 96%, #000);
+}
+@keyframes glass-avatar-status { from { scale: 0; } }
+
+/* ── Variants ── */
+
+.glass-avatar--tint { color: #ffffff; }
+.glass-avatar--tint > .glass-avatar__face { background: var(--glass-avatar-tint, var(--glass-accent)); }
+
+:is(.glass-avatar, .glass-avatars).glass-avatar--sm { --glass-avatar-size: 28px; }
+:is(.glass-avatar, .glass-avatars).glass-avatar--lg { --glass-avatar-size: 64px; }
+
+/* ── Group ── */
+
+.glass-avatars {
+  --glass-avatar-lap: calc(var(--glass-avatar-size, 40px) * 0.2);
+  display: inline-flex;
+  align-items: center;
+  /* Room for the parted group, so what follows does not move */
+  transition: --glass-avatar-lap var(--glass-duration-exit) var(--glass-easing-exit);
+}
+.glass-avatars > * + * { margin-inline-start: calc(var(--glass-avatar-lap) * -1); }
+
+/* Each face gives way to the next one: a bite the shape of its neighbour, 2.5px wider */
+.glass-avatars > .glass-avatar:not(:last-child) {
+  mask: radial-gradient(circle calc(var(--glass-avatar-size, 40px) / 2 + 2.5px) at calc(var(--glass-avatar-size, 40px) * 1.5 - var(--glass-avatar-lap)) 50%, transparent 98%, #000);
+}
+[dir="rtl"] .glass-avatars > .glass-avatar:not(:last-child) {
+  mask: radial-gradient(circle calc(var(--glass-avatar-size, 40px) / 2 + 2.5px) at calc(var(--glass-avatar-lap) - var(--glass-avatar-size, 40px) * 0.5) 50%, transparent 98%, #000);
+}
+
+@media (hover: hover) {
+  .glass-avatars:hover {
+    --glass-avatar-lap: -4px;
+    transition: --glass-avatar-lap var(--glass-duration-spring) var(--glass-easing-spring);
+  }
+}
+.glass-avatars:focus-within { --glass-avatar-lap: -4px; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-avatar:not(.glass-avatar--tint) > span.glass-avatar__face {
+    background: var(--glass-solid-border);
+    color: var(--glass-solid-text);
+    text-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass-avatar__face { box-shadow: inset 0 0 0 2px currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-avatars, .glass-avatars:hover { transition: none; }
+  .glass-avatar__status { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-avatar__face { border: 1px solid CanvasText; box-shadow: none; }
+  .glass-avatar__status { background: Highlight; forced-color-adjust: none; }
+}

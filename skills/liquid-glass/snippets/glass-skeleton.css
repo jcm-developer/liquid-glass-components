@@ -1,0 +1,95 @@
+/**
+ * Skeleton: the shape of what is on its way, with one light that flows through all of it.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css. No JavaScript.
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-skeleton" role="status" aria-label="Loading">
+ *     <span class="glass-skeleton__circle"></span>
+ *     <div class="glass-skeleton__lines">
+ *       <span class="glass-skeleton__line"></span>
+ *       <span class="glass-skeleton__line" style="width: 60%"></span>
+ *     </div>
+ *   </div>
+ *
+ *   <!-- A picture and its caption: stacked -->
+ *   <div class="glass-skeleton glass-skeleton--stack" role="status" aria-label="Loading">
+ *     <span class="glass-skeleton__block"></span>
+ *     <span class="glass-skeleton__line"></span>
+ *   </div>
+ *
+ *   Draw what will be there, at its size, so nothing moves when it arrives; then replace the
+ *   whole element. One role="status" for the group, not one per piece.
+ *   A flat mark, so it may sit inside a glass surface. For a wait with no shape to show, use
+ *   glass-spinner; with an amount, glass-progress.
+ */
+
+/* ── Base ── */
+
+.glass-skeleton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.glass-skeleton__lines { display: grid; flex: 1; gap: 10px; min-width: 0; }
+
+.glass-skeleton__line,
+.glass-skeleton__circle,
+.glass-skeleton__block {
+  display: block;
+  box-sizing: border-box;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-fill-hover) linear-gradient(100deg, transparent 20%, var(--glass-fill) 50%, transparent 80%) no-repeat -260px 0 / 240px 100%;
+  /* The light has one width and one speed whatever the piece, so it reads as a single flow */
+  animation: glass-skeleton-flow 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.glass-skeleton__line { width: 100%; height: 12px; }
+.glass-skeleton__circle { flex: none; width: 44px; height: 44px; border-radius: 50%; }
+.glass-skeleton__block { width: 100%; height: 96px; border-radius: var(--glass-radius-sm); }
+
+/* It reaches each line a little after the one above */
+.glass-skeleton__line:nth-child(2) { animation-delay: 90ms; }
+.glass-skeleton__line:nth-child(3) { animation-delay: 180ms; }
+.glass-skeleton__line:nth-child(4) { animation-delay: 270ms; }
+
+@keyframes glass-skeleton-flow {
+  to { background-position-x: 640px; }
+}
+
+/* ── Variants ── */
+
+.glass-skeleton--stack { flex-direction: column; align-items: stretch; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-skeleton__line,
+  .glass-skeleton__circle,
+  .glass-skeleton__block { background-color: var(--glass-solid-border); }
+}
+
+@media (prefers-contrast: more) {
+  .glass-skeleton__line,
+  .glass-skeleton__circle,
+  .glass-skeleton__block { outline: 1px solid currentColor; outline-offset: -1px; }
+}
+
+/* A shape that stands still could be the content itself, so it breathes in place */
+@media (prefers-reduced-motion: reduce) {
+  .glass-skeleton__line,
+  .glass-skeleton__circle,
+  .glass-skeleton__block {
+    background-image: none;
+    animation: glass-skeleton-breathe 3s ease-in-out infinite alternate;
+  }
+}
+@keyframes glass-skeleton-breathe { to { opacity: 0.5; } }
+
+@media (forced-colors: active) {
+  .glass-skeleton__line,
+  .glass-skeleton__circle,
+  .glass-skeleton__block { background: Canvas; outline: 1px solid GrayText; outline-offset: -1px; }
+}

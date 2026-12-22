@@ -197,7 +197,7 @@
  */
 :where(
   [data-glass], .glass-surface, .glass-btn, .glass-tabs, .glass-toolbar,
-  .glass-segmented, .glass-input, .glass-search__field, .glass-search__goo, .glass-sidebar, .glass-dock,
+  .glass-segmented, .glass-input, .glass-code__cell, .glass-search__field, .glass-search__goo, .glass-sidebar, .glass-dock,
   .glass-toast, .glass-modal__panel, .glass-slider-wrap,
   .glass-toggle, .glass-nav-bar__group, .glass-select__trigger,
   .glass-select__list, .glass-select__goo, .glass-menu__trigger,
@@ -637,6 +637,164 @@
 }
 
 /**
+ * Accordion: questions that open into their answers, one body of glass that stretches to hold
+ * them. Native <details>, so it opens, closes and is found by the page search with no script.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-surface.css. Optional: liquid-glass.js (refraction).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-surface glass-accordion" data-refract data-refract-bezel="20">
+ *     <details class="glass-accordion__item" name="faq" open>
+ *       <summary class="glass-accordion__summary">Can I cancel?
+ *         <svg class="glass-accordion__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+ *       </summary>
+ *       <div class="glass-accordion__body">Yes, at any moment, from your account.</div>
+ *     </details>
+ *     <details class="glass-accordion__item" name="faq">…</details>
+ *   </div>
+ *
+ *   Items that share a name open one at a time; leave the name out to let several stay open.
+ *   The height rides a spring where the browser can animate <details> (::details-content and
+ *   interpolate-size); elsewhere the answer opens at once.
+ *   Keep answers short: a long text belongs on the page, not on glass.
+ */
+
+/* ── Base ── */
+
+.glass-surface.glass-accordion {
+  box-sizing: border-box;
+  width: min(100%, 440px);
+  padding: 6px;
+  border-radius: var(--glass-radius-lg);
+  interpolate-size: allow-keywords;
+}
+
+.glass-accordion__item + .glass-accordion__item { border-top: 1px solid var(--glass-separator); }
+
+.glass-accordion__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: var(--glass-control-height);
+  padding: 10px 14px;
+  border-radius: calc(var(--glass-radius-lg) - 6px);
+  outline: 1px solid transparent;
+  outline-offset: -3px;
+  font: var(--glass-font-weight-heading) 0.9375rem/1.35 var(--glass-font-sans);
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--glass-duration-fast);
+}
+.glass-accordion__summary::-webkit-details-marker { display: none; }
+
+.glass-accordion__chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--glass-text-secondary);
+  transition: rotate var(--glass-duration-spring) var(--glass-easing-spring);
+}
+
+.glass-accordion__body {
+  padding: 0 14px 14px;
+  color: var(--glass-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.glass-accordion__body > :first-child { margin-top: 0; }
+.glass-accordion__body > :last-child { margin-bottom: 0; }
+
+/* ── States ── */
+
+/* The answer's box: the glass stretches a little past it and settles, and closes without a bounce */
+.glass-accordion__item::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size var(--glass-duration-exit) var(--glass-easing-exit),
+    content-visibility var(--glass-duration-exit) allow-discrete;
+}
+.glass-accordion__item[open]::details-content {
+  block-size: auto;
+  transition:
+    block-size var(--glass-duration-spring) var(--glass-easing-spring),
+    content-visibility var(--glass-duration-spring) allow-discrete;
+}
+
+/* The words surface once there is room for them */
+.glass-accordion__body {
+  opacity: 0;
+  translate: 0 -8px;
+  filter: blur(4px);
+  transition:
+    opacity var(--glass-duration-exit) var(--glass-easing-exit),
+    translate var(--glass-duration-exit) var(--glass-easing-exit),
+    filter var(--glass-duration-exit) var(--glass-easing-exit);
+}
+.glass-accordion__item[open] > .glass-accordion__body {
+  opacity: 1;
+  translate: 0 0;
+  filter: blur(0);
+  transition:
+    opacity var(--glass-duration-normal) var(--glass-easing-smooth) 60ms,
+    translate var(--glass-duration-spring) var(--glass-easing-spring) 60ms,
+    filter var(--glass-duration-normal) var(--glass-easing-smooth) 60ms;
+}
+.glass-accordion__item[open] > .glass-accordion__summary > .glass-accordion__chevron { rotate: 180deg; }
+
+.glass-accordion__summary:active { background: var(--glass-fill); }
+@media (hover: hover) {
+  .glass-accordion__summary:hover { background: var(--glass-fill-hover); }
+  .glass-accordion__summary:active { background: var(--glass-fill); }
+}
+
+.glass-accordion__summary:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: inset 0 0 0 2px rgb(var(--glass-accent-rgb) / 0.9), inset 0 0 0 5px rgb(var(--glass-accent-rgb) / 0.3);
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-accordion__item + .glass-accordion__item { border-color: var(--glass-solid-border); }
+  .glass-accordion__body,
+  .glass-accordion__chevron { color: inherit; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-accordion__item + .glass-accordion__item { border-color: currentColor; }
+  .glass-accordion__body,
+  .glass-accordion__chevron { color: inherit; }
+  .glass-accordion__summary:focus-visible { box-shadow: inset 0 0 0 3px currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-accordion__item::details-content,
+  .glass-accordion__item[open]::details-content,
+  .glass-accordion__item > .glass-accordion__body,
+  .glass-accordion__item[open] > .glass-accordion__body,
+  .glass-accordion__summary,
+  .glass-accordion__chevron { transition: none; }
+}
+
+@media (forced-colors: active) {
+  /* The panel is the frame; only focus outlines a question */
+  .glass-accordion__summary { outline: 0; }
+  .glass-accordion__item + .glass-accordion__item { border-color: CanvasText; }
+  .glass-accordion__body,
+  .glass-accordion__chevron { color: CanvasText; }
+  .glass-accordion__summary:focus-visible { outline: 3px solid Highlight; }
+}
+
+/**
  * Live activity: a pill at the top of the screen that shows something under way, swells into
  * its details and shrinks back, as one drop of glass.
  *
@@ -849,6 +1007,149 @@
 }
 
 /**
+ * Avatar: a person as a photo or initials, with an optional status dot; and a group whose
+ * faces overlap like drops and part when you point at them.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css. No JavaScript.
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <!-- Initials -->
+ *   <span class="glass-avatar" role="img" aria-label="Ana Ruiz"><span class="glass-avatar__face">AR</span></span>
+ *
+ *   <!-- A photo, and a dot that says the person is there: say it in the label too -->
+ *   <span class="glass-avatar" role="img" aria-label="Leo Park, online">
+ *     <img class="glass-avatar__face" src="leo.jpg" alt="">
+ *     <span class="glass-avatar__status"></span>
+ *   </span>
+ *
+ *   <!-- A group -->
+ *   <span class="glass-avatars" role="group" aria-label="Shared with">
+ *     <span class="glass-avatar" role="img" aria-label="Ana Ruiz">…</span>
+ *     <span class="glass-avatar" role="img" aria-label="Leo Park">…</span>
+ *     <span class="glass-avatar" role="img" aria-label="3 more people"><span class="glass-avatar__face">+3</span></span>
+ *   </span>
+ *
+ *   Sizes: .glass-avatar--sm (28px) and .glass-avatar--lg (64px); 40px otherwise. In a group
+ *   put the size on .glass-avatars. Colour one with
+ *   .glass-avatar--tint and --glass-avatar-tint, a colour or a gradient dark enough for the
+ *   white initials it brings (4.5:1).
+ *   A flat mark, so it may sit inside a glass surface. To make it a control, put it inside a
+ *   <button> or an <a> and name that instead.
+ */
+
+/* ── Base ── */
+
+/* How far each face covers the one before it. Registered so the group can part on a spring. */
+@property --glass-avatar-lap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.glass-avatar {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--glass-avatar-size, 40px);
+  height: var(--glass-avatar-size, 40px);
+  color: var(--glass-text-primary);
+  vertical-align: middle;
+}
+
+.glass-avatar__face {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--glass-fill);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  font: var(--glass-font-weight-heading) calc(var(--glass-avatar-size, 40px) * 0.36)/1 var(--glass-font-sans);
+  letter-spacing: 0.01em;
+  text-shadow: var(--glass-text-shadow);
+  user-select: none;
+}
+img.glass-avatar__face { object-fit: cover; }
+
+/* The dot sits in a bite taken out of the face, so whatever is behind shows between the two */
+.glass-avatar__status {
+  --glass-avatar-dot: max(8px, calc(var(--glass-avatar-size, 40px) * 0.25));
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--glass-avatar-dot);
+  height: var(--glass-avatar-dot);
+  border-radius: 50%;
+  background: var(--glass-avatar-status, #30d158);
+  animation: glass-avatar-status var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-avatar:has(> .glass-avatar__status) > .glass-avatar__face {
+  --glass-avatar-bite: calc(max(8px, var(--glass-avatar-size, 40px) * 0.25) / 2);
+  mask: radial-gradient(circle calc(var(--glass-avatar-bite) + 2.5px) at calc(100% - var(--glass-avatar-bite)) calc(100% - var(--glass-avatar-bite)), transparent 96%, #000);
+}
+@keyframes glass-avatar-status { from { scale: 0; } }
+
+/* ── Variants ── */
+
+.glass-avatar--tint { color: #ffffff; }
+.glass-avatar--tint > .glass-avatar__face { background: var(--glass-avatar-tint, var(--glass-accent)); }
+
+:is(.glass-avatar, .glass-avatars).glass-avatar--sm { --glass-avatar-size: 28px; }
+:is(.glass-avatar, .glass-avatars).glass-avatar--lg { --glass-avatar-size: 64px; }
+
+/* ── Group ── */
+
+.glass-avatars {
+  --glass-avatar-lap: calc(var(--glass-avatar-size, 40px) * 0.2);
+  display: inline-flex;
+  align-items: center;
+  /* Room for the parted group, so what follows does not move */
+  transition: --glass-avatar-lap var(--glass-duration-exit) var(--glass-easing-exit);
+}
+.glass-avatars > * + * { margin-inline-start: calc(var(--glass-avatar-lap) * -1); }
+
+/* Each face gives way to the next one: a bite the shape of its neighbour, 2.5px wider */
+.glass-avatars > .glass-avatar:not(:last-child) {
+  mask: radial-gradient(circle calc(var(--glass-avatar-size, 40px) / 2 + 2.5px) at calc(var(--glass-avatar-size, 40px) * 1.5 - var(--glass-avatar-lap)) 50%, transparent 98%, #000);
+}
+[dir="rtl"] .glass-avatars > .glass-avatar:not(:last-child) {
+  mask: radial-gradient(circle calc(var(--glass-avatar-size, 40px) / 2 + 2.5px) at calc(var(--glass-avatar-lap) - var(--glass-avatar-size, 40px) * 0.5) 50%, transparent 98%, #000);
+}
+
+@media (hover: hover) {
+  .glass-avatars:hover {
+    --glass-avatar-lap: -4px;
+    transition: --glass-avatar-lap var(--glass-duration-spring) var(--glass-easing-spring);
+  }
+}
+.glass-avatars:focus-within { --glass-avatar-lap: -4px; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-avatar:not(.glass-avatar--tint) > span.glass-avatar__face {
+    background: var(--glass-solid-border);
+    color: var(--glass-solid-text);
+    text-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass-avatar__face { box-shadow: inset 0 0 0 2px currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-avatars, .glass-avatars:hover { transition: none; }
+  .glass-avatar__status { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-avatar__face { border: 1px solid CanvasText; box-shadow: none; }
+  .glass-avatar__status { background: Highlight; forced-color-adjust: none; }
+}
+
+/**
  * Badge: a count on a control's corner. It buds off the control when it appears, pops when the
  * count changes and sinks back in when it empties.
  *
@@ -935,6 +1236,332 @@
 
 @media (forced-colors: active) {
   .glass-badge { background: Highlight; color: HighlightText; forced-color-adjust: none; box-shadow: none; }
+}
+
+/**
+ * Banner: a message that stays in the page until it is dealt with, with an optional action.
+ * Dismissed, it draws into its close button like a drop and the page closes over its place.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-surface.css. Needs a script to dismiss: usage/banner.static.js, or liquid-glass.js (refraction, the way it leaves).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-surface glass-banner" role="status" data-refract>
+ *     <svg class="glass-banner__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+ *     <div class="glass-banner__text"><strong>A new version is ready.</strong> Reload to use it.</div>
+ *     <button class="glass-banner__action" type="button">Reload</button>
+ *     <button class="glass-banner__close" type="button" aria-label="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+ *   </div>
+ *
+ *   .glass-banner--danger is for something that failed and needs the reader: give it
+ *   role="alert" and leave the close button out until it is solved.
+ *   The close button fires the bubbling 'glass:close' first; preventDefault() keeps the banner.
+ *   Then it gets hidden; remove the attribute to show it again.
+ *   Something that just happened and can be missed is a glass-toast; a question that must be
+ *   answered is a glass-modal--alert.
+ */
+
+/* ── Base ── */
+
+.glass-surface.glass-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  min-height: var(--glass-control-height);
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--glass-radius-lg);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  animation: glass-banner-in var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-surface.glass-banner[hidden] { display: none; }
+[dir="rtl"] .glass-surface.glass-banner { padding: 8px 16px 8px 8px; }
+
+@keyframes glass-banner-in {
+  from { opacity: 0; translate: 0 -14px; scale: 0.96; }
+}
+
+.glass-banner__icon {
+  flex: none;
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--glass-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glass-banner__text { flex: 1; min-width: 0; padding-block: 5px; color: var(--glass-text-secondary); }
+.glass-banner__text strong { color: var(--glass-text-primary); font-weight: var(--glass-font-weight-heading); }
+
+/* Flat: the banner is the glass */
+.glass-banner__action,
+.glass-banner__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-height: 36px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: none;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: inherit;
+  font: var(--glass-font-weight-heading) 0.875rem/1 var(--glass-font-sans);
+  text-decoration: none;
+  text-shadow: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--glass-duration-fast),
+    scale var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-banner__action { padding: 0 14px; background: var(--glass-fill); }
+.glass-banner__close { width: 36px; padding: 0; }
+.glass-banner__close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* ── Variants ── */
+
+.glass-banner--danger .glass-banner__icon,
+.glass-banner--danger .glass-banner__text strong { color: var(--glass-danger); }
+
+/* ── States ── */
+
+@media (hover: hover) {
+  .glass-banner__close:hover { background: var(--glass-fill-hover); }
+  .glass-banner__action:hover { background: var(--glass-fill-hover); }
+}
+.glass-banner__action:active,
+.glass-banner__close:active { scale: var(--glass-press-scale); }
+
+.glass-banner__action:focus-visible,
+.glass-banner__close:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--glass-focus-ring);
+}
+
+/* Leaving: liquid-glass.js fixes the height first, so the place can close behind the drop */
+.glass-surface.glass-banner.is-closing {
+  min-height: 0;
+  height: 0;
+  margin-block: 0;
+  padding-block: 0;
+  overflow: clip;
+  opacity: 0;
+  scale: 0.3 0.6;
+  filter: blur(6px);
+  transform-origin: calc(100% - 26px) 50%;
+  pointer-events: none;
+  transition:
+    scale 320ms var(--glass-easing-exit),
+    opacity 200ms linear 120ms,
+    filter 320ms var(--glass-easing-exit),
+    height 320ms var(--glass-easing-smooth) 160ms,
+    min-height 320ms var(--glass-easing-smooth) 160ms,
+    padding 320ms var(--glass-easing-smooth) 160ms,
+    margin 320ms var(--glass-easing-smooth) 160ms;
+}
+[dir="rtl"] .glass-surface.glass-banner.is-closing { transform-origin: 26px 50%; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-banner__text,
+  .glass-banner:not(.glass-banner--danger) .glass-banner__text strong { color: inherit; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-banner__text,
+  .glass-banner:not(.glass-banner--danger) .glass-banner__text strong { color: inherit; }
+  .glass-banner__action,
+  .glass-banner__close { outline: 1px solid currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-surface.glass-banner { animation: none; }
+  .glass-surface.glass-banner.is-closing,
+  .glass-banner__action,
+  .glass-banner__close { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-banner__text,
+  .glass-banner__text strong,
+  .glass-banner--danger .glass-banner__icon { color: CanvasText; }
+  .glass-banner__action,
+  .glass-banner__close { background: ButtonFace; color: ButtonText; outline: 1px solid ButtonText; }
+  .glass-banner__action:focus-visible,
+  .glass-banner__close:focus-visible { outline: 3px solid Highlight; }
+}
+
+/**
+ * Breadcrumb: the path to this page in one pill. The steps in the middle fold to three dots
+ * and open into their word under the pointer or keyboard focus.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-surface.css. Optional: liquid-glass.js (refraction).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <nav class="glass-surface glass-breadcrumb" aria-label="Breadcrumb" data-refract>
+ *     <ol class="glass-breadcrumb__list">
+ *       <li class="glass-breadcrumb__item"><a class="glass-breadcrumb__link" href="/">Home</a></li>
+ *       <!-- Folded: the dots stand for the word until it is needed -->
+ *       <li class="glass-breadcrumb__item glass-breadcrumb__item--fold">
+ *         <a class="glass-breadcrumb__link" href="/projects"><span class="glass-breadcrumb__dots" aria-hidden="true">•••</span><span class="glass-breadcrumb__word">Projects</span></a>
+ *       </li>
+ *       <!-- This page: text, not a link -->
+ *       <li class="glass-breadcrumb__item"><span class="glass-breadcrumb__link" aria-current="page">Invoices</span></li>
+ *     </ol>
+ *   </nav>
+ *
+ *   Fold only steps in the middle; the first and the last always show. A folded word is always
+ *   there for a screen reader, and on a touch screen, which has no hover, nothing folds.
+ *   A path wider than its place scrolls inside the pill.
+ */
+
+/* ── Base ── */
+
+.glass-surface.glass-breadcrumb {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px;
+  border-radius: var(--glass-radius-pill);
+}
+
+.glass-breadcrumb__list {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  border-radius: inherit;
+  list-style: none;
+  scrollbar-width: none;
+}
+.glass-breadcrumb__list::-webkit-scrollbar { display: none; }
+
+.glass-breadcrumb__item { display: flex; flex: none; align-items: center; }
+
+/* The chevron between two steps, drawn from two borders so it takes the text colour */
+.glass-breadcrumb__item + .glass-breadcrumb__item::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-inline: 1px 5px;
+  border: solid var(--glass-text-secondary);
+  border-width: 1.5px 1.5px 0 0;
+  rotate: 45deg;
+}
+[dir="rtl"] .glass-breadcrumb__item + .glass-breadcrumb__item::before { rotate: -135deg; }
+
+.glass-breadcrumb__link {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--glass-radius-pill);
+  outline: 1px solid transparent;
+  outline-offset: -3px;
+  color: var(--glass-text-secondary);
+  font: var(--glass-font-weight-body) 0.875rem/1 var(--glass-font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--glass-duration-fast), color var(--glass-duration-fast);
+}
+.glass-breadcrumb__link[aria-current="page"] {
+  color: var(--glass-text-primary);
+  font-weight: var(--glass-font-weight-heading);
+}
+
+.glass-breadcrumb__dots { font-size: 0.5rem; letter-spacing: 0.15em; }
+
+/* ── Fold ── */
+
+/* Only where there is a pointer to open it. The dots and the word trade widths: on a spring
+   where the browser can animate to a word's own width (interpolate-size), at once elsewhere. */
+@media (hover: hover) {
+  .glass-breadcrumb__item--fold { interpolate-size: allow-keywords; }
+  .glass-breadcrumb__item--fold :is(.glass-breadcrumb__dots, .glass-breadcrumb__word) {
+    overflow: clip;
+    line-height: 36px;
+    transition:
+      width var(--glass-duration-exit) var(--glass-easing-exit),
+      opacity var(--glass-duration-exit) var(--glass-easing-exit),
+      filter var(--glass-duration-exit) var(--glass-easing-exit);
+  }
+  .glass-breadcrumb__item--fold .glass-breadcrumb__dots { width: auto; }
+  .glass-breadcrumb__item--fold .glass-breadcrumb__word { width: 0; opacity: 0; filter: blur(4px); }
+
+  .glass-breadcrumb__item--fold > .glass-breadcrumb__link:is(:hover, :focus-visible) > .glass-breadcrumb__dots { width: 0; opacity: 0; }
+  .glass-breadcrumb__item--fold > .glass-breadcrumb__link:is(:hover, :focus-visible) > .glass-breadcrumb__word {
+    width: auto;
+    opacity: 1;
+    filter: blur(0);
+    transition:
+      width var(--glass-duration-spring) var(--glass-easing-spring),
+      opacity var(--glass-duration-normal) var(--glass-easing-smooth),
+      filter var(--glass-duration-normal) var(--glass-easing-smooth);
+  }
+}
+@media (hover: none) {
+  .glass-breadcrumb__dots { display: none; }
+}
+
+/* ── States ── */
+
+a.glass-breadcrumb__link:active { background: var(--glass-fill); }
+@media (hover: hover) {
+  a.glass-breadcrumb__link:hover { background: var(--glass-fill-hover); color: var(--glass-text-primary); }
+  a.glass-breadcrumb__link:active { background: var(--glass-fill); }
+}
+
+/* Inside the step: the list clips what is drawn around it when it scrolls */
+.glass-breadcrumb__link:focus-visible {
+  outline: 2px solid transparent;
+  color: var(--glass-text-primary);
+  box-shadow: inset 0 0 0 2px rgb(var(--glass-accent-rgb) / 0.9), inset 0 0 0 5px rgb(var(--glass-accent-rgb) / 0.3);
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-breadcrumb__link,
+  .glass-breadcrumb__link[aria-current="page"] { color: inherit; }
+  .glass-breadcrumb__item + .glass-breadcrumb__item::before { border-color: currentColor; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-breadcrumb__link,
+  .glass-breadcrumb__link[aria-current="page"] { color: inherit; }
+  a.glass-breadcrumb__link { text-decoration: underline; text-underline-offset: 3px; }
+  .glass-breadcrumb__item + .glass-breadcrumb__item::before { border-color: currentColor; }
+  .glass-breadcrumb__link:focus-visible { box-shadow: inset 0 0 0 3px currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-breadcrumb__link,
+  .glass-breadcrumb__link > :is(.glass-breadcrumb__dots, .glass-breadcrumb__word) { transition: none !important; }
+}
+
+@media (forced-colors: active) {
+  /* The pill is the frame; only focus outlines a step */
+  .glass-breadcrumb__link { outline: 0; }
+  .glass-breadcrumb__link[aria-current="page"] { color: CanvasText; }
+  a.glass-breadcrumb__link { color: LinkText; }
+  .glass-breadcrumb__item + .glass-breadcrumb__item::before { border-color: CanvasText; }
+  .glass-breadcrumb__link:focus-visible { outline: 3px solid Highlight; }
 }
 
 /**
@@ -1338,6 +1965,212 @@
   .glass-chip:has(.glass-chip__input:checked) { background: Highlight; color: HighlightText; }
   .glass-chip:has(.glass-chip__input:focus-visible) { outline: 3px solid Highlight; }
   .glass-chip:has(.glass-chip__input:disabled) { color: GrayText; opacity: 1; }
+}
+
+/**
+ * Code Field: a one-time code whose digits drop into their cells.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css. Needs a script to fill the cells: usage/code.static.js, or liquid-glass.js (refraction).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-code">
+ *     <input class="glass-code__input" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Six-digit code">
+ *     <span class="glass-code__cells" aria-hidden="true">
+ *       <span class="glass-code__cell" data-refract></span>
+ *       <span class="glass-code__cell" data-refract></span>
+ *       <span class="glass-code__cell" data-refract></span>
+ *       <span class="glass-code__cell" data-refract></span>
+ *       <span class="glass-code__cell" data-refract></span>
+ *       <span class="glass-code__cell" data-refract></span>
+ *     </span>
+ *   </div>
+ *
+ *   One real input lies over the cells, unseen: pasting, the code a phone offers from a message,
+ *   the keyboard and screen readers work as in any field. Use as many cells as maxlength.
+ *
+ *   glass:complete ({ value }) fires when the last digit is in. Set aria-invalid="true" on the
+ *   input to refuse the code: the cells shake one after another (is-refused) and typing again
+ *   clears it. Add is-accepted to the root to send a wave through them.
+ */
+
+/* ── Base ── */
+
+.glass-code {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--glass-text-primary);
+  font-family: var(--glass-font-sans);
+}
+
+/* 16px, or iOS zooms the page in on focus */
+.glass-code__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font-size: 16px;
+  cursor: text;
+}
+
+.glass-code__cells {
+  display: flex;
+  gap: var(--glass-gap);
+}
+
+.glass-code__cell {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 0 1 44px;
+  min-width: 0;
+  width: 44px;
+  height: 54px;
+  border-radius: var(--glass-radius-sm);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  text-shadow: var(--glass-text-shadow);
+  font-size: 1.375rem;
+  font-weight: var(--glass-font-weight-heading);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    background-color var(--glass-duration-fast),
+    box-shadow var(--glass-duration-fast);
+}
+.glass-code:hover .glass-code__cell { background: var(--glass-bg-hover); }
+
+/* The cell the next digit falls into. As in any field it brightens, with no ring: a text field
+   shows focus even when clicked. */
+.glass-code__input:focus ~ .glass-code__cells .glass-code__cell.is-current {
+  scale: 1.06;
+  background: var(--glass-bg-hover);
+  box-shadow: var(--glass-shadow-rim), inset 0 0 0 1.5px rgb(255 255 255 / 0.55), var(--glass-shadow);
+}
+.glass-code__input:focus ~ .glass-code__cells .glass-code__cell.is-current:empty::after {
+  content: "";
+  width: 2px;
+  height: 22px;
+  border-radius: 1px;
+  background: currentColor;
+  animation: glass-code-caret 1.1s steps(1) infinite;
+}
+@keyframes glass-code-caret { 50% { opacity: 0; } }
+
+/* ── Digits ── */
+
+/* It falls stretched, lands flat and gathers; the cell gives under it */
+.glass-code__digit { animation: glass-code-drop 480ms ease-out; }
+.glass-code__cell:has(> .glass-code__digit) { animation: glass-code-take 480ms ease-out; }
+
+@keyframes glass-code-drop {
+  0% { opacity: 0; translate: 0 -30px; scale: 0.6 1.5; filter: blur(3px); }
+  34% { opacity: 1; translate: 0 3px; scale: 1.25 0.72; filter: blur(0); }
+  58% { translate: 0 -2px; scale: 0.94 1.08; }
+  80% { translate: 0 0; scale: 1.02 0.98; }
+}
+@keyframes glass-code-take {
+  30% { transform: none; }
+  46% { transform: scale(1.09, 0.92); }
+  68% { transform: scale(0.98, 1.03); }
+}
+
+/* ── Refused and accepted ── */
+
+.glass-code__input[aria-invalid="true"] ~ .glass-code__cells .glass-code__cell {
+  box-shadow: var(--glass-shadow-rim), inset 0 0 0 1.5px var(--glass-danger), var(--glass-shadow);
+}
+.glass-code.is-refused .glass-code__cell {
+  animation: glass-code-refuse 560ms ease-out calc(var(--glass-code-i, 0) * 28ms);
+}
+.glass-code.is-accepted .glass-code__cell {
+  animation: glass-code-accept 560ms ease-out calc(var(--glass-code-i, 0) * 55ms);
+}
+@keyframes glass-code-refuse {
+  14% { translate: -8px 0; }
+  30% { translate: 6px 0; }
+  46% { translate: -4px 0; }
+  62% { translate: 2px 0; }
+  78% { translate: -1px 0; }
+}
+@keyframes glass-code-accept {
+  30% { translate: 0 -9px; transform: scale(0.95, 1.08); }
+  58% { translate: 0 2px; transform: scale(1.06, 0.94); }
+  80% { translate: 0 -1px; }
+}
+
+.glass-code:has(> .glass-code__input:disabled) { opacity: 0.5; }
+.glass-code__input:disabled { cursor: not-allowed; }
+
+/* Inside glass (a dialog, a popover, a panel, any [data-glass] root) the cells are flat fills,
+   never glass on glass. Leave data-refract off them there. */
+:is(.glass-modal__panel, .glass-popover__panel, .glass-surface, .glass-toolbar, .glass-sidebar, .glass-nav-bar__group, [data-glass]) .glass-code__cell {
+  --glass-bg: var(--glass-fill-hover);
+  --glass-bg-hover: var(--glass-fill);
+  --glass-shadow-rim: 0 0 0 0 transparent;
+  --glass-shadow: 0 0 0 0 transparent;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-code__cell,
+  .glass-code:hover .glass-code__cell {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline-color: var(--glass-solid-border);
+    text-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass-code__cell,
+  .glass-code:hover .glass-code__cell {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    outline: 2px solid currentColor;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  .glass-code__input:focus ~ .glass-code__cells .glass-code__cell.is-current { outline-width: 4px; }
+  .glass-code__input[aria-invalid="true"] ~ .glass-code__cells .glass-code__cell { outline-color: var(--glass-danger); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-code .glass-code__cell,
+  .glass-code__digit { transition: none; animation: none; }
+  .glass-code__input:focus ~ .glass-code__cells .glass-code__cell.is-current { scale: 1; }
+}
+
+@media (forced-colors: active) {
+  .glass-code__cell,
+  .glass-code:hover .glass-code__cell {
+    background: Field;
+    color: FieldText;
+    outline: 1px solid FieldText;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+  }
+  .glass-code__input:focus ~ .glass-code__cells .glass-code__cell.is-current { outline: 3px solid Highlight; }
+  .glass-code__input[aria-invalid="true"] ~ .glass-code__cells .glass-code__cell { outline-style: dashed; }
 }
 
 /**
@@ -2715,9 +3548,99 @@
 }
 
 /**
- * Text field: a label, a glass input or textarea, and a hint or an error under it.
+ * Hold Button: confirms by being held. The glass fills while you hold it and empties if you let go.
  *
- * Liquid Glass Components v3.1.0. Requires tokens.css. Needs a script for the password eye: usage/input.static.js, or liquid-glass.js (refraction, the shake, the eye).
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-button.css. Needs a script to time the hold: usage/hold.static.js, or liquid-glass.js (refraction, liquid press).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <button class="glass-btn glass-hold glass-hold--danger" type="button" data-confirm="Press again to delete" data-done="Deleted" data-refract>
+ *     <span class="glass-hold__label">Hold to delete</span>
+ *     <span class="glass-hold__fill" aria-hidden="true">Hold to delete</span>
+ *   </button>
+ *
+ *   Listen for glass:hold, never for click: a tap does nothing. The fill repeats the label, so
+ *   the words turn white where the colour has reached them. The label must say to hold.
+ *
+ *   Enter and Space hold it from the keyboard. A press with no hold behind it, as a screen
+ *   reader or a switch sends, asks once with data-confirm and confirms on the second press.
+ *   data-done is what the button says for a moment afterwards.
+ *
+ *   --glass-hold-time (1200ms) is how long the hold takes. The script adds is-holding,
+ *   is-armed and is-held.
+ */
+
+/* ── Base ── */
+
+.glass-hold {
+  --glass-hold-time: 1200ms;
+  --glass-hold-fill: var(--glass-accent);
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+.glass-hold--danger { --glass-hold-fill: var(--glass-danger-fill); }
+
+/* The colour, with the label in white on it. It is cut to a capsule whose round front moves
+   along the button; let go, and it runs back. */
+.glass-hold__fill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--glass-hold-fill);
+  color: #ffffff;
+  text-shadow: none;
+  pointer-events: none;
+  clip-path: inset(0 100% 0 0 round var(--glass-control-height));
+  transition: clip-path 380ms var(--glass-easing-smooth);
+}
+.glass-hold.is-holding .glass-hold__fill {
+  clip-path: inset(0 0 0 0 round var(--glass-control-height));
+  transition: clip-path var(--glass-hold-time) linear;
+}
+.glass-hold.is-armed .glass-hold__fill,
+.glass-hold.is-held .glass-hold__fill {
+  clip-path: inset(0 0 0 0 round var(--glass-control-height));
+}
+
+/* Held from the keyboard it swells as under a finger */
+.glass-hold.is-holding { scale: var(--glass-press-scale); }
+
+/* Full: it gives once, like a drop that has taken all it can */
+.glass-hold.is-held { animation: glass-hold-full 620ms ease-out; }
+@keyframes glass-hold-full {
+  0% { scale: var(--glass-press-scale); }
+  25% { scale: 1.16 0.92; }
+  50% { scale: 0.97 1.05; }
+  75% { scale: 1.02 0.98; }
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-hold__fill { box-shadow: none; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-hold__fill { outline: 2px solid currentColor; outline-offset: -2px; }
+}
+
+/* The fill still moves: it is how long is left, not decoration */
+@media (prefers-reduced-motion: reduce) {
+  .glass-hold__fill { transition: none; }
+  .glass-hold.is-holding { scale: 1; }
+  .glass-hold.is-held { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-hold__fill { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+
+/**
+ * Fields: text, password, several lines and a simple search bar, each with a label, a hint or
+ * an error.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css. Needs a script for the password eye and the clear button: usage/input.static.js, or liquid-glass.js (refraction, the shake, the eye).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:
@@ -2745,11 +3668,21 @@
  *     </div>
  *   </div>
  *
- *   <textarea class="glass-input" rows="3" aria-label="Message" data-refract></textarea>
+ *   <!-- Several lines: --grow makes it as tall as its text, up to --glass-input-max (240px) -->
+ *   <textarea class="glass-input glass-input--grow" rows="3" aria-label="Message" data-refract></textarea>
+ *
+ *   <!-- Search bar: a field with an icon and a button that clears it. Nothing opens under it -->
+ *   <form class="glass-field__control" role="search">
+ *     <svg class="glass-field__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+ *     <input class="glass-input" type="search" name="q" placeholder="Search" aria-label="Search" data-refract>
+ *     <button class="glass-field__clear" type="button" aria-label="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+ *   </form>
  *
  *   Sizes: .glass-input--sm (36px) and --lg (56px); the default is --glass-control-height
  *   (48px), above the minimum touch target. Focus brightens the glass, as a text field shows
- *   focus even when clicked. For a search with results, use glass-search.
+ *   focus even when clicked. The clear button needs the input to have a
+ *   placeholder: that is how the CSS knows it is empty. For a search that shows results as you
+ *   type, use glass-search.
  *
  *   Motion: when the page sets aria-invalid="true" the field shakes like gel and its error
  *   condenses out of it. In CSS that plays as the state starts; with liquid-glass.js a spring
@@ -2944,7 +3877,88 @@ textarea.glass-input {
 }
 .glass-field__reveal[aria-pressed="true"] .glass-field__lashes { opacity: 0; }
 
+/* ── Search bar ── */
+
+.glass-field__icon {
+  justify-self: start;
+  z-index: 1;
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
+  margin-inline-start: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  color: var(--glass-text-secondary);
+  pointer-events: none;
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    rotate var(--glass-duration-spring) var(--glass-easing-spring),
+    color var(--glass-duration-fast);
+}
+.glass-field__control:has(> .glass-field__icon) > .glass-input { padding-inline-start: 46px; }
+/* The glass leans in to look */
+.glass-field__control:focus-within > .glass-field__icon { scale: 1.15; rotate: -12deg; color: var(--glass-text-primary); }
+
+/* The browser's own cross would stand beside this one */
+.glass-field__control:has(> .glass-field__clear) > .glass-input::-webkit-search-cancel-button { display: none; }
+
+.glass-field__clear {
+  justify-self: end;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--glass-target);
+  height: var(--glass-target);
+  margin: 0;
+  margin-inline-end: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--glass-text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A drop that wells up with the first letter and sinks back when the field is empty */
+.glass-field__clear svg {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--glass-fill);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-field__clear:hover svg { scale: 1.12; }
+.glass-field__clear:active svg { scale: 1.25; }
+.glass-field__clear:focus-visible { outline: 2px solid transparent; }
+.glass-field__clear:focus-visible svg { box-shadow: var(--glass-focus-ring); }
+.glass-input:placeholder-shown ~ .glass-field__clear {
+  visibility: hidden;
+  transition: visibility 0s var(--glass-duration-exit);
+}
+.glass-input:placeholder-shown ~ .glass-field__clear svg {
+  scale: 0;
+  transition: scale var(--glass-duration-exit) var(--glass-easing-exit);
+}
+
 /* ── Sizes ── */
+
+/* As tall as its text where the browser can (field-sizing); a plain textarea elsewhere */
+textarea.glass-input--grow {
+  field-sizing: content;
+  max-height: var(--glass-input-max, 240px);
+  resize: none;
+}
+@supports not (field-sizing: content) {
+  textarea.glass-input--grow { resize: vertical; }
+}
+
 
 .glass-input--sm { --glass-input-h: 36px; padding-inline: 14px; font-size: 0.875rem; }
 .glass-input--lg { --glass-input-h: 56px; padding-inline: 24px; font-size: 1rem; }
@@ -2986,11 +4000,15 @@ textarea.glass-input {
   .glass-input:focus-visible { outline-width: 3px; box-shadow: none; }
   .glass-input[aria-invalid="true"] { outline-color: var(--glass-danger); }
   .glass-field__hint { color: var(--glass-text-primary); }
+  .glass-field__icon { color: var(--glass-solid-text); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .glass-input,
   .glass-field__reveal,
+  .glass-field__icon,
+  .glass-field__clear,
+  .glass-field__clear svg,
   .glass-field__lid,
   .glass-field__pupil,
   .glass-field__lashes { transition: none !important; }
@@ -3013,6 +4031,8 @@ textarea.glass-input {
   .glass-input[aria-invalid="true"] { outline-style: dashed; }
   .glass-field__error { color: CanvasText; }
   .glass-field__reveal { color: ButtonText; background: transparent; }
+  .glass-field__clear svg { background: ButtonFace; color: ButtonText; outline: 1px solid ButtonText; }
+  .glass-field__clear:focus-visible svg { outline: 3px solid Highlight; }
   .glass-field__reveal:focus-visible { outline: 2px solid Highlight; }
 }
 
@@ -4386,6 +5406,185 @@ textarea.glass-input {
 }
 
 /**
+ * Pagination: the pages of a list in one pill. The mark slides to the chosen page as a drop,
+ * and can be dragged across the numbers.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-surface.css. Needs a script to change page in place: usage/pagination.static.js, or liquid-glass.js (refraction, the sliding mark, the arrows).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <nav class="glass-surface glass-pagination" aria-label="Pages" data-glass-indicator data-refract>
+ *     <button class="glass-pagination__step" type="button" data-step="-1" aria-label="Previous page">
+ *       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+ *     </button>
+ *     <a class="glass-pagination__page" data-glass-item href="?page=1" aria-label="Page 1" aria-current="page">1</a>
+ *     <a class="glass-pagination__page" data-glass-item href="?page=2" aria-label="Page 2">2</a>
+ *     <a class="glass-pagination__page" data-glass-item href="?page=3" aria-label="Page 3">3</a>
+ *     <button class="glass-pagination__step" type="button" data-step="1" aria-label="Next page">
+ *       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+ *     </button>
+ *   </nav>
+ *
+ *   The arrows press the number next to the current one, so they follow its link too; at either
+ *   end theirs gets aria-disabled="true". 'glass:change' ({ item, value, index }) says which
+ *   page was chosen, for a list that changes in place.
+ *   With many pages show a few numbers around the current one and a
+ *   <span class="glass-pagination__gap">…</span> where some are missing, and make the arrows
+ *   links (<a class="glass-pagination__step" href>) to the page they lead to.
+ *   For a carousel use glass-page-control.
+ */
+
+/* ── Base ── */
+
+.glass-surface.glass-pagination {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: var(--glass-radius-pill);
+}
+
+.glass-pagination__page,
+.glass-pagination__step {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 0 1 auto;
+  place-items: center;
+  box-sizing: border-box;
+  width: 40px;
+  min-width: 28px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: none;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: inherit;
+  font: var(--glass-font-weight-body) 0.9375rem/1 var(--glass-font-sans);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  text-shadow: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--glass-duration-fast), opacity var(--glass-duration-fast);
+}
+.glass-pagination__page[aria-current="page"] { font-weight: var(--glass-font-weight-heading); }
+
+.glass-pagination__step svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate var(--glass-duration-spring) var(--glass-easing-spring);
+}
+[dir="rtl"] .glass-pagination__step svg { rotate: 180deg; }
+
+.glass-pagination__gap {
+  flex: 0 1 auto;
+  width: 28px;
+  color: var(--glass-text-secondary);
+  text-align: center;
+}
+
+/* ── States ── */
+
+/* Static selection when liquid-glass.js is not loaded */
+.glass-pagination:not(.is-enhanced) .glass-pagination__page[aria-current="page"] { background: var(--glass-fill); }
+
+@media (hover: hover) {
+  .glass-pagination__page:not([aria-current="page"]):hover { background: var(--glass-fill-hover); }
+  /* The arrow leans towards the page it leads to */
+  .glass-pagination__step[data-step="-1"]:hover svg { translate: -2px 0; }
+  .glass-pagination__step[data-step="1"]:hover svg { translate: 2px 0; }
+}
+.glass-pagination__step:active { background: var(--glass-fill); }
+
+.glass-pagination__step[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+.glass-pagination__step[aria-disabled="true"]:active { background: none; }
+.glass-pagination__step[aria-disabled="true"] svg { translate: 0 0 !important; }
+
+.glass-pagination__page:focus-visible,
+.glass-pagination__step:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--glass-focus-ring);
+}
+
+/* The sliding mark (inserted by liquid-glass.js) */
+.glass-pagination > .glass-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: var(--glass-ind-w, 0);
+  height: var(--glass-ind-h, 0);
+  translate: var(--glass-ind-x, 0) var(--glass-ind-y, 0);
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-fill);
+  box-shadow:
+    inset 1px 1px 0 -0.5px rgb(255 255 255 / 0.75),
+    inset -1px -1px 0 -0.5px rgb(255 255 255 / 0.35),
+    0 2px 10px rgb(var(--glass-shadow-color) / 0.15);
+  pointer-events: none;
+  transition:
+    translate var(--glass-duration-spring) var(--glass-easing-spring),
+    width var(--glass-duration-spring) var(--glass-easing-spring),
+    height var(--glass-duration-spring) var(--glass-easing-spring),
+    scale 250ms var(--glass-easing-smooth);
+}
+.glass-pagination > .glass-indicator.is-stretching { scale: 1.12 0.88; }
+.glass-pagination > .glass-indicator.is-instant { transition: none; }
+
+/* While held or travelling it turns into a clear lens */
+.glass-pagination > .glass-indicator.is-lens {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow:
+    inset 1.5px 1.5px 0 -0.5px rgb(255 255 255 / 0.95),
+    inset -1px -1px 0 -0.5px rgb(255 255 255 / 0.6),
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 6px 18px rgb(var(--glass-shadow-color) / 0.25);
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-pagination__gap { color: inherit; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-pagination__gap { color: inherit; }
+  .glass-pagination > .glass-indicator,
+  .glass-pagination:not(.is-enhanced) .glass-pagination__page[aria-current="page"] { outline: 2px solid currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-pagination > .glass-indicator,
+  .glass-pagination__page,
+  .glass-pagination__step,
+  .glass-pagination__step svg { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-pagination > .glass-indicator,
+  .glass-pagination:not(.is-enhanced) .glass-pagination__page[aria-current="page"] {
+    background: Highlight;
+    box-shadow: none;
+    forced-color-adjust: none;
+  }
+  .glass-pagination__page[aria-current="page"] { color: HighlightText; forced-color-adjust: none; }
+  .glass-pagination__step[aria-disabled="true"] { opacity: 1; color: GrayText; }
+  .glass-pagination__page:focus-visible,
+  .glass-pagination__step:focus-visible { outline: 3px solid Highlight; }
+}
+
+/**
  * Popover its button unfolds into, right where the button is: the button is thrown by its own
  * weight, the panel grows out of it and comes up into place, the label goes and the content
  * comes into focus. Closing, the content fades first, the panel slides back into the button,
@@ -5013,6 +6212,191 @@ textarea.glass-input {
   .glass-radio__mark::after { background: HighlightText; }
   .glass-radio__input:focus-visible + .glass-radio__mark { outline: 3px solid Highlight; }
   .glass-radio:has(.glass-radio__input:disabled) { color: GrayText; opacity: 1; }
+}
+
+/**
+ * Range Slider: a lowest and a highest value on one track. The thumbs fuse like drops when they meet.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-slider.css. Needs a script for the fill: usage/range.static.js, or liquid-glass.js (fused thumbs, springs, refraction).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-slider-wrap glass-slider-wrap--panel" data-refract>
+ *     <div class="glass-slider-header">
+ *       <span class="glass-slider-label" id="price">Price</span>
+ *       <output class="glass-slider-value">$40 – $120</output>
+ *     </div>
+ *     <div class="glass-range" role="group" aria-labelledby="price" data-prefix="$" style="--glass-range-lo: 0.2; --glass-range-hi: 0.6">
+ *       <span class="glass-range__track" aria-hidden="true"></span>
+ *       <input class="glass-range__input" type="range" name="min" min="0" max="200" value="40" aria-label="Lowest price">
+ *       <input class="glass-range__input" type="range" name="max" min="0" max="200" value="120" aria-label="Highest price">
+ *       <span class="glass-range__thumbs" aria-hidden="true"><span class="glass-range__thumb"></span><span class="glass-range__thumb"></span></span>
+ *     </div>
+ *   </div>
+ *
+ *   Two native range inputs, the lowest first, so forms, the arrow keys and screen readers work
+ *   as with any slider; both take the same min, max and step. data-gap is the least distance
+ *   between them (0). data-prefix and data-suffix dress the <output> of the same wrap.
+ *   glass:change ({ low, high }) fires on each move.
+ *
+ *   --glass-range-lo and --glass-range-hi are the values as shares of the track, 0 to 1. With
+ *   liquid-glass.js a press anywhere on the track takes the nearest thumb.
+ *   While held, a thumb swells into a clear lens, as in glass-slider.
+ */
+
+/* ── Base ── */
+
+.glass-range {
+  --glass-range-lo: 0;
+  --glass-range-hi: 1;
+  --glass-range-w: 34px;
+  position: relative;
+  height: 28px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+/* The ends of the fill sit at the middle of each thumb */
+.glass-range__track {
+  --glass-range-a: calc(var(--glass-range-w) / 2 + (100% - var(--glass-range-w)) * var(--glass-range-lo));
+  --glass-range-b: calc(var(--glass-range-w) / 2 + (100% - var(--glass-range-w)) * var(--glass-range-hi));
+  position: absolute;
+  inset: 11px 0;
+  border-radius: 3px;
+  background: linear-gradient(to right,
+    var(--glass-track) var(--glass-range-a),
+    var(--glass-track-fill) var(--glass-range-a) var(--glass-range-b),
+    var(--glass-track) var(--glass-range-b));
+}
+
+/* The inputs lie over each other; only their thumbs take the press */
+.glass-range__input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  outline: none;
+  pointer-events: none;
+}
+.glass-range__input::-webkit-slider-runnable-track { height: 100%; background: none; }
+.glass-range__input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 34px;
+  height: 22px;
+  margin-top: 3px;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: transparent;
+  pointer-events: auto;
+}
+.glass-range__input::-moz-range-track { background: none; }
+.glass-range__input::-moz-range-thumb {
+  width: 34px;
+  height: 22px;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: transparent;
+  pointer-events: auto;
+}
+/* Past the middle the lowest goes on top, so two thumbs at the far end can still be parted */
+.glass-range.is-far .glass-range__input:first-of-type { z-index: 1; }
+/* With the engine the track itself takes the press and picks the thumb */
+.glass-range.is-driven .glass-range__input::-webkit-slider-thumb { pointer-events: none; }
+.glass-range.is-driven .glass-range__input::-moz-range-thumb { pointer-events: none; }
+
+/* ── Thumbs ── */
+
+.glass-range__thumbs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.28));
+}
+/* The engine's filter melts what touches: near each other the thumbs grow a neck and fuse */
+.glass-range.is-liquid .glass-range__thumbs { filter: url(#glass-range-goo) drop-shadow(0 2px 4px rgb(0 0 0 / 0.28)); }
+
+.glass-range__thumb {
+  position: absolute;
+  top: 3px;
+  left: calc((100% - var(--glass-range-w)) * var(--glass-range-lo));
+  width: var(--glass-range-w);
+  height: 22px;
+  border-radius: var(--glass-radius-pill);
+  background: #ffffff;
+  transform: scale(var(--glass-range-sx, 1), var(--glass-range-sy, 1));
+  transition:
+    scale var(--glass-duration-normal) var(--glass-easing-spring),
+    background-color var(--glass-duration-fast),
+    box-shadow var(--glass-duration-fast);
+}
+.glass-range__thumb:last-child { left: calc((100% - var(--glass-range-w)) * var(--glass-range-hi)); }
+
+.glass-range__input:first-of-type:active ~ .glass-range__thumbs .glass-range__thumb:first-child,
+.glass-range__input:last-of-type:active ~ .glass-range__thumbs .glass-range__thumb:last-child {
+  scale: 1.4;
+  background: rgb(255 255 255 / 0.15);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.95), inset -1px -1px 0 rgb(255 255 255 / 0.5);
+}
+
+/* With the engine the held thumb is painted red, which its filter reads as a hole: the neck
+   still reaches it from the other thumb, and the lens is drawn in the hole, over the filter. */
+.glass-range.is-liquid .glass-range__thumb.is-held { z-index: -1; scale: 1.4; background: #ff0000; }
+.glass-range__lens {
+  position: absolute;
+  top: 3px;
+  left: calc((100% - var(--glass-range-w)) * var(--glass-range-at, 0));
+  width: var(--glass-range-w);
+  height: 22px;
+  border-radius: var(--glass-radius-pill);
+  background: rgb(255 255 255 / 0.15);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.95),
+    inset -1px -1px 0 rgb(255 255 255 / 0.5),
+    0 4px 14px rgb(0 0 0 / 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(var(--glass-range-sx, 1), var(--glass-range-sy, 1));
+  transition: scale var(--glass-duration-normal) var(--glass-easing-spring), opacity var(--glass-duration-fast);
+}
+.glass-range__lens.is-held { opacity: 1; scale: 1.4; }
+
+/* The ring goes on the native thumb, which lies exactly under the drawn one, not on the box */
+.glass-range .glass-range__input:focus-visible { outline: none; }
+/* is-pointed: the pointer put the focus there, which shows no ring, as on any slider */
+.glass-range:not(.is-pointed) .glass-range__input:focus-visible::-webkit-slider-thumb { box-shadow: var(--glass-focus-ring); }
+.glass-range:not(.is-pointed) .glass-range__input:focus-visible::-moz-range-thumb { box-shadow: var(--glass-focus-ring); }
+
+.glass-range:has(> .glass-range__input:disabled) { opacity: 0.4; pointer-events: none; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-range .glass-range__thumbs { filter: none !important; }
+  .glass-range .glass-range__thumb { background: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3); }
+  .glass-range__lens { display: none; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-range .glass-range__thumbs { filter: none !important; }
+  .glass-range .glass-range__thumb { background: #ffffff !important; outline: 2px solid #000000; }
+  .glass-range__lens { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-range__thumb,
+  .glass-range__lens { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-range__track { forced-color-adjust: none; background: linear-gradient(to right, CanvasText var(--glass-range-a), Highlight var(--glass-range-a) var(--glass-range-b), CanvasText var(--glass-range-b)); }
+  .glass-range .glass-range__thumbs { filter: none !important; }
+  .glass-range .glass-range__thumb { forced-color-adjust: none; background: ButtonFace !important; outline: 2px solid ButtonText; }
+  .glass-range__lens { display: none; }
+  .glass-range__input:focus-visible::-webkit-slider-thumb { outline: 3px solid Highlight; outline-offset: 3px; }
+  .glass-range__input:focus-visible::-moz-range-thumb { outline: 3px solid Highlight; outline-offset: 3px; }
 }
 
 /**
@@ -6210,6 +7594,102 @@ textarea.glass-input {
 }
 
 /**
+ * Skeleton: the shape of what is on its way, with one light that flows through all of it.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css. No JavaScript.
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-skeleton" role="status" aria-label="Loading">
+ *     <span class="glass-skeleton__circle"></span>
+ *     <div class="glass-skeleton__lines">
+ *       <span class="glass-skeleton__line"></span>
+ *       <span class="glass-skeleton__line" style="width: 60%"></span>
+ *     </div>
+ *   </div>
+ *
+ *   <!-- A picture and its caption: stacked -->
+ *   <div class="glass-skeleton glass-skeleton--stack" role="status" aria-label="Loading">
+ *     <span class="glass-skeleton__block"></span>
+ *     <span class="glass-skeleton__line"></span>
+ *   </div>
+ *
+ *   Draw what will be there, at its size, so nothing moves when it arrives; then replace the
+ *   whole element. One role="status" for the group, not one per piece.
+ *   A flat mark, so it may sit inside a glass surface. For a wait with no shape to show, use
+ *   glass-spinner; with an amount, glass-progress.
+ */
+
+/* ── Base ── */
+
+.glass-skeleton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.glass-skeleton__lines { display: grid; flex: 1; gap: 10px; min-width: 0; }
+
+.glass-skeleton__line,
+.glass-skeleton__circle,
+.glass-skeleton__block {
+  display: block;
+  box-sizing: border-box;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-fill-hover) linear-gradient(100deg, transparent 20%, var(--glass-fill) 50%, transparent 80%) no-repeat -260px 0 / 240px 100%;
+  /* The light has one width and one speed whatever the piece, so it reads as a single flow */
+  animation: glass-skeleton-flow 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.glass-skeleton__line { width: 100%; height: 12px; }
+.glass-skeleton__circle { flex: none; width: 44px; height: 44px; border-radius: 50%; }
+.glass-skeleton__block { width: 100%; height: 96px; border-radius: var(--glass-radius-sm); }
+
+/* It reaches each line a little after the one above */
+.glass-skeleton__line:nth-child(2) { animation-delay: 90ms; }
+.glass-skeleton__line:nth-child(3) { animation-delay: 180ms; }
+.glass-skeleton__line:nth-child(4) { animation-delay: 270ms; }
+
+@keyframes glass-skeleton-flow {
+  to { background-position-x: 640px; }
+}
+
+/* ── Variants ── */
+
+.glass-skeleton--stack { flex-direction: column; align-items: stretch; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-skeleton__line,
+  .glass-skeleton__circle,
+  .glass-skeleton__block { background-color: var(--glass-solid-border); }
+}
+
+@media (prefers-contrast: more) {
+  .glass-skeleton__line,
+  .glass-skeleton__circle,
+  .glass-skeleton__block { outline: 1px solid currentColor; outline-offset: -1px; }
+}
+
+/* A shape that stands still could be the content itself, so it breathes in place */
+@media (prefers-reduced-motion: reduce) {
+  .glass-skeleton__line,
+  .glass-skeleton__circle,
+  .glass-skeleton__block {
+    background-image: none;
+    animation: glass-skeleton-breathe 3s ease-in-out infinite alternate;
+  }
+}
+@keyframes glass-skeleton-breathe { to { opacity: 0.5; } }
+
+@media (forced-colors: active) {
+  .glass-skeleton__line,
+  .glass-skeleton__circle,
+  .glass-skeleton__block { background: Canvas; outline: 1px solid GrayText; outline-offset: -1px; }
+}
+
+/**
  * Range slider whose capsule thumb turns into a lens while dragged.
  *
  * Liquid Glass Components v3.1.0. Requires tokens.css. Needs a script for the fill: usage/slider.static.js, or liquid-glass.js (fill + <output> sync).
@@ -6658,6 +8138,164 @@ textarea.glass-input {
 }
 
 /**
+ * Submit Button: draws into a drop while it works, and opens again with a tick.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-button.css. Needs a script to run the work: usage/submit.static.js, or liquid-glass.js (LiquidGlass.submit, refraction, liquid press).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <span class="glass-submit" data-busy="Saving" data-done="Saved" data-error="Could not save">
+ *     <button class="glass-btn glass-btn--prominent glass-submit__btn" type="button" data-refract>
+ *       <span class="glass-submit__label">Save changes</span>
+ *       <svg class="glass-submit__mark" viewBox="0 0 24 24" aria-hidden="true"><circle class="glass-submit__ring" cx="12" cy="12" r="9" pathLength="100"/><path class="glass-submit__tick" d="m7.8 12.4 2.9 2.9 5.6-6.2" pathLength="100"/></svg>
+ *     </button>
+ *     <span class="glass-submit__status" role="status"></span>
+ *   </span>
+ *
+ *   LiquidGlass.submit(el, () => fetch('/save', { method: 'POST' })) runs the work and shows it:
+ *   is-busy while the promise is pending, is-done with a tick when it resolves, is-refused with
+ *   a shake when it rejects. Then the button is itself again. A press while it works does
+ *   nothing. data-busy, data-done and data-error are what a screen reader hears.
+ *
+ *   The root keeps the button's width, so nothing around it moves. The script measures that
+ *   width (--glass-submit-w); the CSS springs between it and one control's height.
+ */
+
+/* Registered so the width springs on the root: the press writes its own inline transition on
+   the button, which would cut a width transition there. */
+@property --glass-submit-size {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* ── Base ── */
+
+.glass-submit {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--glass-submit-w, 0);
+  --glass-submit-size: var(--glass-submit-w, 0px);
+  transition: --glass-submit-size var(--glass-duration-spring) var(--glass-easing-spring);
+}
+
+.glass-submit .glass-submit__btn {
+  display: inline-grid;
+  grid-template-columns: auto;
+  place-content: center;
+  place-items: center;
+}
+.glass-submit__btn > * { grid-area: 1 / 1; }
+
+/* Measured: the width is the spring's. The button closes faster than its words can fade, so
+   they are cut at its edge instead of showing past it. */
+.glass-submit.is-sized .glass-submit__btn {
+  overflow: hidden;
+  width: var(--glass-submit-size);
+  padding-inline: 0;
+}
+.glass-submit:is(.is-busy, .is-done) { --glass-submit-size: var(--glass-control-height); }
+
+/* Busy is not disabled: it keeps its full colour */
+.glass-submit .glass-submit__btn[aria-disabled="true"] { opacity: 1; }
+
+.glass-submit__label {
+  transition: opacity var(--glass-duration-normal) var(--glass-easing-smooth), scale var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-submit:is(.is-busy, .is-done) .glass-submit__label {
+  opacity: 0;
+  scale: 0.7;
+  transition-duration: 90ms;
+  transition-timing-function: ease-out;
+}
+
+/* ── Ring and tick ── */
+
+.glass-submit .glass-submit__mark {
+  width: var(--glass-icon-size-lg);
+  height: var(--glass-icon-size-lg);
+  overflow: visible;
+  stroke-width: 2.4;
+  opacity: 0;
+  scale: 0.4;
+  transition: opacity var(--glass-duration-exit), scale var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-submit:is(.is-busy, .is-done) .glass-submit__mark { opacity: 1; scale: 1; }
+
+.glass-submit__ring {
+  transform-origin: 12px 12px;
+  stroke-dasharray: 28 100;
+}
+.glass-submit.is-busy .glass-submit__ring { animation: glass-submit-turn 900ms linear infinite; }
+.glass-submit.is-done .glass-submit__ring { stroke-dasharray: 100 100; animation: glass-submit-close 320ms var(--glass-easing-smooth); }
+
+.glass-submit__tick {
+  opacity: 0;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+}
+.glass-submit.is-done .glass-submit__tick {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 280ms var(--glass-easing-smooth) 200ms;
+}
+
+/* The drop lands on its tick */
+.glass-submit.is-done { animation: glass-submit-land 620ms ease-out 160ms; }
+.glass-submit.is-refused { animation: glass-submit-refuse 560ms ease-out; }
+
+@keyframes glass-submit-turn { to { transform: rotate(1turn); } }
+@keyframes glass-submit-close { from { stroke-dasharray: 28 100; } }
+@keyframes glass-submit-land {
+  25% { scale: 1.16 1.1; }
+  50% { scale: 0.95 1.03; }
+  72% { scale: 1.03 0.98; }
+}
+@keyframes glass-submit-refuse {
+  14% { translate: -8px 0; scale: 1.035 0.97; }
+  30% { translate: 6px 0; scale: 1.025 0.98; }
+  46% { translate: -4px 0; scale: 1.015 0.99; }
+  62% { translate: 2px 0; }
+  78% { translate: -1px 0; }
+}
+
+/* What a screen reader hears */
+.glass-submit__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-submit .glass-submit__mark { stroke-width: 2.6; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-submit .glass-submit__mark { stroke-width: 3; }
+}
+
+/* The ring keeps turning, slowly: a wait that stands still says nothing */
+@media (prefers-reduced-motion: reduce) {
+  .glass-submit,
+  .glass-submit__label,
+  .glass-submit .glass-submit__mark,
+  .glass-submit.is-done .glass-submit__tick { transition: none; }
+  .glass-submit.is-done,
+  .glass-submit.is-refused,
+  .glass-submit.is-done .glass-submit__ring { animation: none; }
+  .glass-submit.is-busy .glass-submit__ring { animation-duration: 3s; }
+}
+
+@media (forced-colors: active) {
+  .glass-submit .glass-submit__mark { stroke: ButtonText; }
+}
+
+/**
  * Sweep: a page that turns behind a wave of colour. When the work behind a press is done, a wave
  * gathers where it will leave from and crosses the screen, colour on its front, its colour left
  * on the edges of the screen and specks of light thrown out ahead, with the new page behind it.
@@ -6765,7 +8403,8 @@ html[data-glass-sweep]::view-transition-old(glass-sweep-keep):only-child { displ
 }
 
 /**
- * Tab bar with stacked icon and label tabs and a sliding indicator.
+ * Tab bar with stacked icon and label tabs and a sliding indicator, and plain text tabs that
+ * switch panels.
  *
  * Liquid Glass Components v3.1.0. Requires tokens.css. Needs a script to choose: usage/tab-bar.static.js, or liquid-glass.js (sliding, draggable lens indicator, arrow keys).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
@@ -6789,8 +8428,15 @@ html[data-glass-sweep]::view-transition-old(glass-sweep-keep):only-child { displ
  *     <button class="glass-tabs__tab" type="button" role="tab" aria-selected="false" aria-controls="panel-albums">…</button>
  *   </div>
  *
- *   <!-- Text-only, horizontal tabs -->
- *   <nav class="glass-tabs glass-tabs--inline" aria-label="Sections">…</nav>
+ *   <!-- Text-only, horizontal tabs, and the panels they switch: every one but the first hidden -->
+ *   <div class="glass-tabs glass-tabs--inline" role="tablist" aria-label="Plan" data-refract>
+ *     <button class="glass-tabs__tab" type="button" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true">Overview</button>
+ *     <button class="glass-tabs__tab" type="button" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false">Files</button>
+ *   </div>
+ *   <div class="glass-tabs__panel" id="panel-a" role="tabpanel" aria-labelledby="tab-a" tabindex="0">…</div>
+ *   <div class="glass-tabs__panel" id="panel-b" role="tabpanel" aria-labelledby="tab-b" tabindex="0" hidden>…</div>
+ *   Either script shows the chosen tab's panel and hides the rest; with the engine the panel
+ *   comes in from the side its tab is on.
  *
  *   <!-- Shrinks to its icons while the page scrolls down (needs liquid-glass.js) -->
  *   <nav class="glass-tabs glass-tabs--minimize" aria-label="Main" data-refract>…</nav>
@@ -6883,6 +8529,18 @@ html[data-glass-sweep]::view-transition-old(glass-sweep-keep):only-child { displ
 .glass-tabs--inline .glass-tabs__tab--active {
   color: var(--glass-text-primary);
   font-weight: var(--glass-font-weight-heading);
+}
+
+/* A panel is the page's content: no glass, only the way it arrives. The engine sets the side it
+   comes from; without it the panel is simply there. */
+.glass-tabs__panel {
+  margin-block-start: 14px;
+  animation: glass-tabs-panel var(--glass-duration-spring) var(--glass-easing-smooth);
+}
+.glass-tabs__panel[hidden] { display: none; }
+.glass-tabs__panel:focus-visible { outline: 2px solid transparent; border-radius: var(--glass-radius-xs); box-shadow: var(--glass-focus-ring); }
+@keyframes glass-tabs-panel {
+  from { opacity: var(--glass-tabs-o, 1); translate: var(--glass-tabs-from, 0) 0; filter: blur(var(--glass-tabs-blur, 0)); }
 }
 
 /* Minimize: opening carries the spring, so the tabs widen past their size and the labels
@@ -6997,6 +8655,9 @@ html[data-glass-sweep]::view-transition-old(glass-sweep-keep):only-child { displ
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .glass-tabs__panel {
+  margin-block-start: 14px;
+  animation: none; }
   .glass-tabs > .glass-indicator,
   .glass-tabs__tab,
   .glass-tabs--minimize .glass-tabs__tab,
@@ -7018,8 +8679,7 @@ html[data-glass-sweep]::view-transition-old(glass-sweep-keep):only-child { displ
     background: Highlight;
     forced-color-adjust: none;
   }
-  .glass-tabs__tab[aria-selected="true"],
-  .glass-tabs__tab[aria-current="page"] { color: HighlightText; forced-color-adjust: none; }
+  .glass-tabs .glass-tabs__tab:is([aria-selected="true"], [aria-current="page"]) { color: HighlightText; forced-color-adjust: none; }
 }
 
 /**
@@ -8091,4 +9751,158 @@ html[data-glass-sweep]::view-transition-old(glass-sweep-keep):only-child { displ
     text-shadow: none;
   }
   .glass-tooltip__tip::after { display: none; }
+}
+
+/**
+ * File upload: a glass well that swells when files are dragged over it, and lists what fell in.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-surface.css. Needs a script to list the files: usage/upload.static.js, or liquid-glass.js (refraction, the list, the swell).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-surface glass-upload" data-refract data-refract-bezel="20">
+ *     <div class="glass-upload__well">
+ *       <input class="glass-upload__input" id="files" type="file" multiple aria-describedby="files-hint">
+ *       <svg class="glass-upload__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+ *       <label class="glass-upload__label" for="files">Drop files here, or choose them</label>
+ *       <span class="glass-upload__hint" id="files-hint">PDF or images, up to 10 MB</span>
+ *     </div>
+ *     <ul class="glass-upload__list" aria-live="polite"></ul>
+ *   </div>
+ *
+ *   A native file input covers the well, so a press, the keyboard and a drop all work without a
+ *   script, and the files go with the form. The script only writes their names and sizes in the
+ *   list and marks the well (is-over) while something is dragged over it.
+ *   Read the files from the input's own 'change' event, and check type and size there: accept
+ *   is a hint a drop can ignore. Show the upload itself with glass-progress.
+ */
+
+/* ── Base ── */
+
+.glass-surface.glass-upload {
+  box-sizing: border-box;
+  width: min(100%, 420px);
+  padding: 8px;
+  border-radius: var(--glass-radius-lg);
+}
+
+.glass-upload__well {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  padding: 22px 16px;
+  border: 1.5px dashed var(--glass-track);
+  border-radius: calc(var(--glass-radius-lg) - 8px);
+  text-align: center;
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    background-color var(--glass-duration-fast),
+    border-color var(--glass-duration-fast);
+}
+
+/* Over the whole well, unseen: the browser gives it the press, the keys and the drop */
+.glass-upload__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.glass-upload__input::file-selector-button { cursor: pointer; }
+
+.glass-upload__icon {
+  width: var(--glass-icon-size-lg);
+  height: var(--glass-icon-size-lg);
+  margin-bottom: 4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--glass-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate var(--glass-duration-spring) var(--glass-easing-spring);
+}
+
+.glass-upload__label { font-size: 0.9375rem; font-weight: var(--glass-font-weight-heading); }
+.glass-upload__hint { color: var(--glass-text-secondary); font-size: 0.8125rem; }
+
+/* ── List ── */
+
+.glass-upload__list {
+  display: grid;
+  max-height: 160px;
+  margin: 0;
+  padding: 6px 8px 2px;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.glass-upload__list:empty { display: none; }
+
+.glass-upload__file {
+  display: flex;
+  gap: 12px;
+  padding: 5px 4px;
+  font-size: 0.8125rem;
+  transform-origin: 50% 0;
+  animation: glass-upload-fall var(--glass-duration-spring) var(--glass-easing-spring) backwards;
+  animation-delay: calc(var(--glass-upload-i, 0) * 50ms);
+}
+/* Each name falls out of the well above it */
+@keyframes glass-upload-fall {
+  from { opacity: 0; translate: 0 -16px; scale: 0.94 0.5; filter: blur(4px); }
+}
+.glass-upload__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.glass-upload__size { color: var(--glass-text-secondary); font-variant-numeric: tabular-nums; }
+
+/* ── States ── */
+
+@media (hover: hover) {
+  .glass-upload__well:hover { background: var(--glass-fill-hover); }
+  .glass-upload__well:hover .glass-upload__icon { translate: 0 -2px; }
+}
+
+/* Files are over it: the well swells to meet them */
+.glass-upload.is-over .glass-upload__well {
+  scale: 1.03;
+  border-color: currentColor;
+  background: var(--glass-fill);
+}
+.glass-upload.is-over .glass-upload__icon { translate: 0 -5px; }
+
+.glass-upload__well:has(> .glass-upload__input:focus-visible) {
+  border-style: solid;
+  border-color: transparent;
+  box-shadow: var(--glass-focus-ring);
+}
+.glass-upload__well:has(> .glass-upload__input:disabled) { opacity: 0.4; }
+.glass-upload__input:disabled { cursor: default; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-upload__well { border-color: var(--glass-solid-border); }
+  .glass-upload__hint,
+  .glass-upload__size { color: inherit; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-upload__well { border-color: currentColor; }
+  .glass-upload__hint,
+  .glass-upload__size { color: inherit; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-upload__well,
+  .glass-upload__icon { transition: none; }
+  .glass-upload__file { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-upload__well { border-color: CanvasText; }
+  .glass-upload__well:has(> .glass-upload__input:focus-visible) { outline: 3px solid Highlight; }
+  .glass-upload.is-over .glass-upload__well { border-color: Highlight; }
 }

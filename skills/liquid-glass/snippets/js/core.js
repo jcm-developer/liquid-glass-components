@@ -26,11 +26,13 @@
  *       clear lens (is-lens) while held or travelling; horizontal bars can be scrubbed by
  *       dragging it; roving focus and arrow keys for tabs and radios, while links
  *       (aria-current="page") keep the tab order and a scrub released on one follows it.
+ *       A tab with aria-controls shows its role="tabpanel" and hides the others'.
  *       A tab bar's lens magnifies the tab under it; a sidebar's indicator trails like gel
  *   .glass-tabs--minimize  folds to icons while the page scrolls down (is-minimized)
  *   .glass-btn, [data-glass-press]
  *       liquid press: swells, follows a drag like a rubber band, wobbles back like gel
  *   .glass-btn--reveal icon button that opens into its word on a spring; a finger keeps it a moment
+ *   .glass-hold        confirms by being held: fills while it is, empties if it is let go
  *   .glass-tooltip     text tip that buds off its trigger as a droplet; Escape closes it
  *   .glass-fab         floating button whose actions bud off upward as a chain of droplets
  *   .glass-select
@@ -43,10 +45,15 @@
  *   .glass-date        date picker: a month grid inside a popover, with the ARIA grid keys
  *   .glass-toggle      aria-checked switching
  *   .glass-input       shakes like gel each time aria-invalid turns "true"; .glass-field__reveal
- *       shows and hides a password
+ *       shows and hides a password, .glass-field__clear empties a search bar
+ *   .glass-code        one-time code whose digits drop into their cells; shakes when refused
+ *   .glass-upload      lists the files its input holds and swells while some are dragged over it
+ *   .glass-pagination  arrows that press the page beside the current one; its mark is an indicator
+ *   .glass-banner      draws into its close button when dismissed
  *   .glass-composer    message field that grows like gel; Enter sends, suggestions fill it
  *   .glass-radio       the fill travels from the old choice to the new one
  *   .glass-slider      fill percentage and linked <output>
+ *   .glass-range       two values on one track; its thumbs fuse like drops when they meet
  *   .glass-progress    the fill follows aria-valuenow on a spring and its head swells
  *   .glass-stepper     the number rolls, press and hold repeats, the pill gives at a limit
  *   .glass-page-control the current dot travels as a worm; arrow keys
@@ -66,6 +73,8 @@
  *   LiquidGlass.sweep({ change, work, from, control, colors })
  *       a page that turns behind a wave of colour, inside a view transition (glass-sweep.css;
  *       ported from Liquid Glass UI and Distortion Waves, MIT); returns false when nothing plays
+ *   LiquidGlass.submit(el, work)
+ *       a .glass-submit that draws into a drop while work() is pending and opens with a tick
  *   LiquidGlass.search(el, { layers, onAction })
  *       a .glass-search that looks in several layers, buds them off its end as droplets and
  *       grows into its results (glass-search.css; ported from Liquid Glass UI, MIT)
@@ -85,9 +94,9 @@
  *   data-glass-auto="off"        skips auto-init; call LiquidGlass.init() yourself
  *
  * Events: 'glass:change' bubbles from indicators ({ item, value, index }), toggles
- * ({ checked }), selects ({ value, item }) and date pickers ({ value }); 'glass:select' from menus ({ value, item, checked })
+ * ({ checked }), range sliders ({ low, high }), selects ({ value, item }) and date pickers ({ value }); 'glass:select' from menus ({ value, item, checked })
  * and command palettes ({ value, item }), and floating action buttons ({ item, index }); 'glass:send' from composers ({ value }), which
- * keep their text when it is cancelled. Live activities fire 'glass:change' ({ open }).
+ * keep their text when it is cancelled; 'glass:hold' from hold buttons; 'glass:complete' from code fields ({ value }); 'glass:close' from banners, which stay when it is cancelled. Live activities fire 'glass:change' ({ open }).
  */
 (function (global) {
   'use strict';
@@ -874,7 +883,7 @@
     get supported() { return active; },
     /**
      * What the modules in js/ share: not a public API, and it may change in any release.
-     * The modules add select, sweep, toast, toaster, activity and search to LiquidGlass.
+     * The modules add select, submit, sweep, toast, toaster, activity and search to LiquidGlass.
      */
     _core: {
       html, mq, blockers, coarse, reducedMotion, isChromium, SVG_NS, num, resizeObserver,

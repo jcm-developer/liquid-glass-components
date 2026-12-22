@@ -1,5 +1,6 @@
 /**
- * Tab bar with stacked icon and label tabs and a sliding indicator.
+ * Tab bar with stacked icon and label tabs and a sliding indicator, and plain text tabs that
+ * switch panels.
  *
  * Liquid Glass Components v3.1.0. Requires tokens.css. Needs a script to choose: usage/tab-bar.static.js, or liquid-glass.js (sliding, draggable lens indicator, arrow keys).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
@@ -23,8 +24,15 @@
  *     <button class="glass-tabs__tab" type="button" role="tab" aria-selected="false" aria-controls="panel-albums">…</button>
  *   </div>
  *
- *   <!-- Text-only, horizontal tabs -->
- *   <nav class="glass-tabs glass-tabs--inline" aria-label="Sections">…</nav>
+ *   <!-- Text-only, horizontal tabs, and the panels they switch: every one but the first hidden -->
+ *   <div class="glass-tabs glass-tabs--inline" role="tablist" aria-label="Plan" data-refract>
+ *     <button class="glass-tabs__tab" type="button" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true">Overview</button>
+ *     <button class="glass-tabs__tab" type="button" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false">Files</button>
+ *   </div>
+ *   <div class="glass-tabs__panel" id="panel-a" role="tabpanel" aria-labelledby="tab-a" tabindex="0">…</div>
+ *   <div class="glass-tabs__panel" id="panel-b" role="tabpanel" aria-labelledby="tab-b" tabindex="0" hidden>…</div>
+ *   Either script shows the chosen tab's panel and hides the rest; with the engine the panel
+ *   comes in from the side its tab is on.
  *
  *   <!-- Shrinks to its icons while the page scrolls down (needs liquid-glass.js) -->
  *   <nav class="glass-tabs glass-tabs--minimize" aria-label="Main" data-refract>…</nav>
@@ -117,6 +125,18 @@
 .glass-tabs--inline .glass-tabs__tab--active {
   color: var(--glass-text-primary);
   font-weight: var(--glass-font-weight-heading);
+}
+
+/* A panel is the page's content: no glass, only the way it arrives. The engine sets the side it
+   comes from; without it the panel is simply there. */
+.glass-tabs__panel {
+  margin-block-start: 14px;
+  animation: glass-tabs-panel var(--glass-duration-spring) var(--glass-easing-smooth);
+}
+.glass-tabs__panel[hidden] { display: none; }
+.glass-tabs__panel:focus-visible { outline: 2px solid transparent; border-radius: var(--glass-radius-xs); box-shadow: var(--glass-focus-ring); }
+@keyframes glass-tabs-panel {
+  from { opacity: var(--glass-tabs-o, 1); translate: var(--glass-tabs-from, 0) 0; filter: blur(var(--glass-tabs-blur, 0)); }
 }
 
 /* Minimize: opening carries the spring, so the tabs widen past their size and the labels
@@ -231,6 +251,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .glass-tabs__panel {
+  margin-block-start: 14px;
+  animation: none; }
   .glass-tabs > .glass-indicator,
   .glass-tabs__tab,
   .glass-tabs--minimize .glass-tabs__tab,
@@ -252,6 +275,5 @@
     background: Highlight;
     forced-color-adjust: none;
   }
-  .glass-tabs__tab[aria-selected="true"],
-  .glass-tabs__tab[aria-current="page"] { color: HighlightText; forced-color-adjust: none; }
+  .glass-tabs .glass-tabs__tab:is([aria-selected="true"], [aria-current="page"]) { color: HighlightText; forced-color-adjust: none; }
 }

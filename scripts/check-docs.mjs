@@ -10,8 +10,9 @@
  * (ADAPTER_TERMS), and a catalogue (catalog.json) that
  * disagrees with the snippet files, the engine modules, the usage/ files, the landing cards,
  * the README table or the counts, or the per-component table in SKILL.md and the snippet headers
- * ("What each component needs"), and a gallery section that differs from the catalogue or
- * could leave a hole (a span class or a dense flow).
+ * ("What each component needs"), and a gallery section that differs from the catalogue, sits
+ * in the wrong group (Components or Compositions) or could leave a hole (a span class or a
+ * dense flow).
  * Run from anywhere: `node scripts/check-docs.mjs`. No dependencies.
  */
 import { execFileSync } from 'node:child_process';
@@ -23,6 +24,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EM_DASH = String.fromCharCode(0x2014);
 const BINARY = /\.(png|jpe?g|gif|ico|webp|svg|woff2?|ttf|otf|pdf|zip|mp4|webm)$/i;
 const SNIPPETS = 'skills/liquid-glass/snippets';
+/** The two groups a catalogue section belongs to; each is a section of the landing by that id. */
+const GROUPS = ['components', 'compositions'];
 
 const errors = [];
 
@@ -280,7 +283,10 @@ try {
   errors.push(`catalog.json: ${err.message}`);
 }
 if (catalog) {
-  const sections = new Set(catalog.sections.map((s) => s.id));
+  const sections = new Map(catalog.sections.map((s) => [s.id, s.group]));
+  for (const s of catalog.sections) {
+    if (!GROUPS.includes(s.group)) errors.push(`catalog.json: section ${s.id} must have a group: ${GROUPS.join(' or ')}`);
+  }
   const ids = new Set();
   const used = new Set();
   const usedUsage = new Set();
@@ -292,6 +298,9 @@ if (catalog) {
     if (ids.has(c.id)) errors.push(`catalog.json: duplicate id ${c.id}`);
     ids.add(c.id);
     if (!sections.has(c.section)) errors.push(`catalog.json: ${c.id} has unknown section ${c.section}`);
+    // A composition says what it is made of; a component is one piece, so it has nothing to say.
+    const composed = sections.get(c.section) === 'compositions';
+    if (composed !== !!(c.parts && c.parts.length)) errors.push(`catalog.json: ${c.id} must ${composed ? '' : 'not '}have parts, as its section is in ${sections.get(c.section)}`);
     for (const file of c.css) {
       if (!snippets.includes(file)) errors.push(`catalog.json: ${c.id} needs ${file}, which does not exist`);
       used.add(file);
@@ -315,6 +324,7 @@ if (catalog) {
     }
     if (!site.includes(`data-component="${c.id}"`)) errors.push(`site/index.html: no card with data-component="${c.id}"`);
     if (!site.includes(`<h4>${c.name}</h4><p>${c.summary}</p>`)) errors.push(`site/index.html: the ${c.id} card's title and line must be its catalogue name and summary`);
+    if (c.parts && !site.includes(`<p>${c.summary}</p><p class="g-parts">Made of ${c.parts.join(' + ')}</p>`)) errors.push(`site/index.html: the ${c.id} card must say "Made of ${c.parts.join(' + ')}"`);
   }
   for (const file of snippets.filter((f) => f.startsWith('glass-') && f.endsWith('.css'))) {
     if (!used.has(file)) errors.push(`catalog.json: no component uses ${file}`);
@@ -325,15 +335,27 @@ if (catalog) {
   for (const [, id] of site.matchAll(/data-component="([\w-]+)"/g)) {
     if (!ids.has(id)) errors.push(`site/index.html: card ${id} is not in catalog.json`);
   }
-  // Every stated count of components is the number of components the catalogue shows.
-  const count = String(catalog.components.filter((c) => !c.hidden).length);
-  const counts = [
-    ['README.md badge', (readme.match(/badge\/components-(\d+)-/) || [])[1]],
-    ['site/index.html hero', (site.match(/<strong>(\d+) accessible components/) || [])[1]],
-    ['site/index.html stat', (site.match(/<b>(\d+)<\/b><span>Components/) || [])[1]],
-  ];
-  for (const [where, n] of counts) {
-    if (n !== count) errors.push(`${where}: says ${n || 'nothing'} components, catalog.json has ${count}`);
+  // Every stated count is the number of components, or of compositions, the catalogue shows.
+  const counts = {
+    components: [
+      ['README.md badge', /badge\/components-(\d+)-/, readme],
+      ['site/index.html hero', /<strong>(\d+) accessible components/, site],
+      ['site/index.html stat', /<b>(\d+)<\/b><span>Components/, site],
+    ],
+    compositions: [
+      ['README.md badge', /badge\/compositions-(\d+)-/, readme],
+      ['site/index.html hero', /<strong>[^<]*?(\d+) compositions/, site],
+      ['site/index.html stat', /<b>(\d+)<\/b><span>Compositions/, site],
+    ],
+  };
+  for (const group of GROUPS) {
+    const count = String(catalog.components.filter((c) => !c.hidden && sections.get(c.section) === group).length);
+    for (const [where, pattern, text] of counts[group]) {
+      const n = (text.match(pattern) || [])[1];
+      // A group with nothing to show is not mentioned at all.
+      if (count === '0' && !n) continue;
+      if (n !== count) errors.push(`${where}: says ${n || 'nothing'} ${group}, catalog.json has ${count}`);
+    }
   }
 }
 
@@ -409,7 +431,12 @@ if (catalog) {
   if (/\.gallery\s*\{[^}]*grid-auto-flow:\s*dense/.test(site)) errors.push('site/index.html: the gallery must not use grid-auto-flow: dense');
   if (/class="[^"]*\bg-card\b[^"]*\b(wide|full|tall)\b/.test(site)) errors.push('site/index.html: a gallery card has a wide, full or tall class');
   if (!site.includes('.gallery > .g-card:nth-child(3n+1):nth-last-child(4)')) errors.push('site/index.html: the rule that closes short gallery rows is missing');
-  const starts = catalog.sections.map((s) => ({ s, at: site.indexOf(`<section class="g-section" id="c-${s.id}"`) }));
+  // A section whose components are all hidden has none on the landing.
+  const shown = catalog.sections.filter((s) => catalog.components.some((c) => c.section === s.id && !c.hidden));
+  for (const s of catalog.sections) {
+    if (!shown.includes(s) && site.includes(`id="c-${s.id}"`)) errors.push(`site/index.html: section c-${s.id} has nothing to show; catalog.json hides all of it`);
+  }
+  const starts = shown.map((s) => ({ s, at: site.indexOf(`<section class="g-section" id="c-${s.id}"`) }));
   starts.forEach(({ s, at }, i) => {
     if (at < 0) {
       errors.push(`site/index.html: no gallery section c-${s.id}`);
@@ -417,6 +444,8 @@ if (catalog) {
     }
     const end = starts.slice(i + 1).map((n) => n.at).find((n) => n > at) || site.indexOf('</section>\n      </div>', at);
     const block = site.slice(at, end);
+    const group = GROUPS.filter((g) => site.includes(`<section class="section wrap" id="${g}"`) && site.indexOf(`<section class="section wrap" id="${g}"`) < at).pop();
+    if (group !== s.group) errors.push(`site/index.html: section c-${s.id} is under ${group}; catalog.json says ${s.group}`);
     const found = [...block.matchAll(/data-component="([\w-]+)"/g)].map((m) => m[1]);
     const want = catalog.components.filter((c) => c.section === s.id && !c.hidden).map((c) => c.id);
     if (found.join() !== want.join()) errors.push(`site/index.html: section c-${s.id} shows ${found.join(', ')}; catalog.json says ${want.join(', ')}`);

@@ -1,0 +1,178 @@
+/**
+ * Pagination: the pages of a list in one pill. The mark slides to the chosen page as a drop,
+ * and can be dragged across the numbers.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-surface.css. Needs a script to change page in place: usage/pagination.static.js, or liquid-glass.js (refraction, the sliding mark, the arrows).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <nav class="glass-surface glass-pagination" aria-label="Pages" data-glass-indicator data-refract>
+ *     <button class="glass-pagination__step" type="button" data-step="-1" aria-label="Previous page">
+ *       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+ *     </button>
+ *     <a class="glass-pagination__page" data-glass-item href="?page=1" aria-label="Page 1" aria-current="page">1</a>
+ *     <a class="glass-pagination__page" data-glass-item href="?page=2" aria-label="Page 2">2</a>
+ *     <a class="glass-pagination__page" data-glass-item href="?page=3" aria-label="Page 3">3</a>
+ *     <button class="glass-pagination__step" type="button" data-step="1" aria-label="Next page">
+ *       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+ *     </button>
+ *   </nav>
+ *
+ *   The arrows press the number next to the current one, so they follow its link too; at either
+ *   end theirs gets aria-disabled="true". 'glass:change' ({ item, value, index }) says which
+ *   page was chosen, for a list that changes in place.
+ *   With many pages show a few numbers around the current one and a
+ *   <span class="glass-pagination__gap">…</span> where some are missing, and make the arrows
+ *   links (<a class="glass-pagination__step" href>) to the page they lead to.
+ *   For a carousel use glass-page-control.
+ */
+
+/* ── Base ── */
+
+.glass-surface.glass-pagination {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: var(--glass-radius-pill);
+}
+
+.glass-pagination__page,
+.glass-pagination__step {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 0 1 auto;
+  place-items: center;
+  box-sizing: border-box;
+  width: 40px;
+  min-width: 28px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: none;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: inherit;
+  font: var(--glass-font-weight-body) 0.9375rem/1 var(--glass-font-sans);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  text-shadow: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--glass-duration-fast), opacity var(--glass-duration-fast);
+}
+.glass-pagination__page[aria-current="page"] { font-weight: var(--glass-font-weight-heading); }
+
+.glass-pagination__step svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate var(--glass-duration-spring) var(--glass-easing-spring);
+}
+[dir="rtl"] .glass-pagination__step svg { rotate: 180deg; }
+
+.glass-pagination__gap {
+  flex: 0 1 auto;
+  width: 28px;
+  color: var(--glass-text-secondary);
+  text-align: center;
+}
+
+/* ── States ── */
+
+/* Static selection when liquid-glass.js is not loaded */
+.glass-pagination:not(.is-enhanced) .glass-pagination__page[aria-current="page"] { background: var(--glass-fill); }
+
+@media (hover: hover) {
+  .glass-pagination__page:not([aria-current="page"]):hover { background: var(--glass-fill-hover); }
+  /* The arrow leans towards the page it leads to */
+  .glass-pagination__step[data-step="-1"]:hover svg { translate: -2px 0; }
+  .glass-pagination__step[data-step="1"]:hover svg { translate: 2px 0; }
+}
+.glass-pagination__step:active { background: var(--glass-fill); }
+
+.glass-pagination__step[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+.glass-pagination__step[aria-disabled="true"]:active { background: none; }
+.glass-pagination__step[aria-disabled="true"] svg { translate: 0 0 !important; }
+
+.glass-pagination__page:focus-visible,
+.glass-pagination__step:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--glass-focus-ring);
+}
+
+/* The sliding mark (inserted by liquid-glass.js) */
+.glass-pagination > .glass-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: var(--glass-ind-w, 0);
+  height: var(--glass-ind-h, 0);
+  translate: var(--glass-ind-x, 0) var(--glass-ind-y, 0);
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-fill);
+  box-shadow:
+    inset 1px 1px 0 -0.5px rgb(255 255 255 / 0.75),
+    inset -1px -1px 0 -0.5px rgb(255 255 255 / 0.35),
+    0 2px 10px rgb(var(--glass-shadow-color) / 0.15);
+  pointer-events: none;
+  transition:
+    translate var(--glass-duration-spring) var(--glass-easing-spring),
+    width var(--glass-duration-spring) var(--glass-easing-spring),
+    height var(--glass-duration-spring) var(--glass-easing-spring),
+    scale 250ms var(--glass-easing-smooth);
+}
+.glass-pagination > .glass-indicator.is-stretching { scale: 1.12 0.88; }
+.glass-pagination > .glass-indicator.is-instant { transition: none; }
+
+/* While held or travelling it turns into a clear lens */
+.glass-pagination > .glass-indicator.is-lens {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow:
+    inset 1.5px 1.5px 0 -0.5px rgb(255 255 255 / 0.95),
+    inset -1px -1px 0 -0.5px rgb(255 255 255 / 0.6),
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 6px 18px rgb(var(--glass-shadow-color) / 0.25);
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-pagination__gap { color: inherit; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-pagination__gap { color: inherit; }
+  .glass-pagination > .glass-indicator,
+  .glass-pagination:not(.is-enhanced) .glass-pagination__page[aria-current="page"] { outline: 2px solid currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-pagination > .glass-indicator,
+  .glass-pagination__page,
+  .glass-pagination__step,
+  .glass-pagination__step svg { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-pagination > .glass-indicator,
+  .glass-pagination:not(.is-enhanced) .glass-pagination__page[aria-current="page"] {
+    background: Highlight;
+    box-shadow: none;
+    forced-color-adjust: none;
+  }
+  .glass-pagination__page[aria-current="page"] { color: HighlightText; forced-color-adjust: none; }
+  .glass-pagination__step[aria-disabled="true"] { opacity: 1; color: GrayText; }
+  .glass-pagination__page:focus-visible,
+  .glass-pagination__step:focus-visible { outline: 3px solid Highlight; }
+}

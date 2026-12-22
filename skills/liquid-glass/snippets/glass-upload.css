@@ -1,0 +1,153 @@
+/**
+ * File upload: a glass well that swells when files are dragged over it, and lists what fell in.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-surface.css. Needs a script to list the files: usage/upload.static.js, or liquid-glass.js (refraction, the list, the swell).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-surface glass-upload" data-refract data-refract-bezel="20">
+ *     <div class="glass-upload__well">
+ *       <input class="glass-upload__input" id="files" type="file" multiple aria-describedby="files-hint">
+ *       <svg class="glass-upload__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+ *       <label class="glass-upload__label" for="files">Drop files here, or choose them</label>
+ *       <span class="glass-upload__hint" id="files-hint">PDF or images, up to 10 MB</span>
+ *     </div>
+ *     <ul class="glass-upload__list" aria-live="polite"></ul>
+ *   </div>
+ *
+ *   A native file input covers the well, so a press, the keyboard and a drop all work without a
+ *   script, and the files go with the form. The script only writes their names and sizes in the
+ *   list and marks the well (is-over) while something is dragged over it.
+ *   Read the files from the input's own 'change' event, and check type and size there: accept
+ *   is a hint a drop can ignore. Show the upload itself with glass-progress.
+ */
+
+/* ── Base ── */
+
+.glass-surface.glass-upload {
+  box-sizing: border-box;
+  width: min(100%, 420px);
+  padding: 8px;
+  border-radius: var(--glass-radius-lg);
+}
+
+.glass-upload__well {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  padding: 22px 16px;
+  border: 1.5px dashed var(--glass-track);
+  border-radius: calc(var(--glass-radius-lg) - 8px);
+  text-align: center;
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    background-color var(--glass-duration-fast),
+    border-color var(--glass-duration-fast);
+}
+
+/* Over the whole well, unseen: the browser gives it the press, the keys and the drop */
+.glass-upload__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.glass-upload__input::file-selector-button { cursor: pointer; }
+
+.glass-upload__icon {
+  width: var(--glass-icon-size-lg);
+  height: var(--glass-icon-size-lg);
+  margin-bottom: 4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--glass-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate var(--glass-duration-spring) var(--glass-easing-spring);
+}
+
+.glass-upload__label { font-size: 0.9375rem; font-weight: var(--glass-font-weight-heading); }
+.glass-upload__hint { color: var(--glass-text-secondary); font-size: 0.8125rem; }
+
+/* ── List ── */
+
+.glass-upload__list {
+  display: grid;
+  max-height: 160px;
+  margin: 0;
+  padding: 6px 8px 2px;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.glass-upload__list:empty { display: none; }
+
+.glass-upload__file {
+  display: flex;
+  gap: 12px;
+  padding: 5px 4px;
+  font-size: 0.8125rem;
+  transform-origin: 50% 0;
+  animation: glass-upload-fall var(--glass-duration-spring) var(--glass-easing-spring) backwards;
+  animation-delay: calc(var(--glass-upload-i, 0) * 50ms);
+}
+/* Each name falls out of the well above it */
+@keyframes glass-upload-fall {
+  from { opacity: 0; translate: 0 -16px; scale: 0.94 0.5; filter: blur(4px); }
+}
+.glass-upload__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.glass-upload__size { color: var(--glass-text-secondary); font-variant-numeric: tabular-nums; }
+
+/* ── States ── */
+
+@media (hover: hover) {
+  .glass-upload__well:hover { background: var(--glass-fill-hover); }
+  .glass-upload__well:hover .glass-upload__icon { translate: 0 -2px; }
+}
+
+/* Files are over it: the well swells to meet them */
+.glass-upload.is-over .glass-upload__well {
+  scale: 1.03;
+  border-color: currentColor;
+  background: var(--glass-fill);
+}
+.glass-upload.is-over .glass-upload__icon { translate: 0 -5px; }
+
+.glass-upload__well:has(> .glass-upload__input:focus-visible) {
+  border-style: solid;
+  border-color: transparent;
+  box-shadow: var(--glass-focus-ring);
+}
+.glass-upload__well:has(> .glass-upload__input:disabled) { opacity: 0.4; }
+.glass-upload__input:disabled { cursor: default; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-upload__well { border-color: var(--glass-solid-border); }
+  .glass-upload__hint,
+  .glass-upload__size { color: inherit; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-upload__well { border-color: currentColor; }
+  .glass-upload__hint,
+  .glass-upload__size { color: inherit; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-upload__well,
+  .glass-upload__icon { transition: none; }
+  .glass-upload__file { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-upload__well { border-color: CanvasText; }
+  .glass-upload__well:has(> .glass-upload__input:focus-visible) { outline: 3px solid Highlight; }
+  .glass-upload.is-over .glass-upload__well { border-color: Highlight; }
+}

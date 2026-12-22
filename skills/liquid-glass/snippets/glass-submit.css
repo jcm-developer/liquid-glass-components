@@ -1,0 +1,157 @@
+/**
+ * Submit Button: draws into a drop while it works, and opens again with a tick.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-button.css. Needs a script to run the work: usage/submit.static.js, or liquid-glass.js (LiquidGlass.submit, refraction, liquid press).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <span class="glass-submit" data-busy="Saving" data-done="Saved" data-error="Could not save">
+ *     <button class="glass-btn glass-btn--prominent glass-submit__btn" type="button" data-refract>
+ *       <span class="glass-submit__label">Save changes</span>
+ *       <svg class="glass-submit__mark" viewBox="0 0 24 24" aria-hidden="true"><circle class="glass-submit__ring" cx="12" cy="12" r="9" pathLength="100"/><path class="glass-submit__tick" d="m7.8 12.4 2.9 2.9 5.6-6.2" pathLength="100"/></svg>
+ *     </button>
+ *     <span class="glass-submit__status" role="status"></span>
+ *   </span>
+ *
+ *   LiquidGlass.submit(el, () => fetch('/save', { method: 'POST' })) runs the work and shows it:
+ *   is-busy while the promise is pending, is-done with a tick when it resolves, is-refused with
+ *   a shake when it rejects. Then the button is itself again. A press while it works does
+ *   nothing. data-busy, data-done and data-error are what a screen reader hears.
+ *
+ *   The root keeps the button's width, so nothing around it moves. The script measures that
+ *   width (--glass-submit-w); the CSS springs between it and one control's height.
+ */
+
+/* Registered so the width springs on the root: the press writes its own inline transition on
+   the button, which would cut a width transition there. */
+@property --glass-submit-size {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* ── Base ── */
+
+.glass-submit {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--glass-submit-w, 0);
+  --glass-submit-size: var(--glass-submit-w, 0px);
+  transition: --glass-submit-size var(--glass-duration-spring) var(--glass-easing-spring);
+}
+
+.glass-submit .glass-submit__btn {
+  display: inline-grid;
+  grid-template-columns: auto;
+  place-content: center;
+  place-items: center;
+}
+.glass-submit__btn > * { grid-area: 1 / 1; }
+
+/* Measured: the width is the spring's. The button closes faster than its words can fade, so
+   they are cut at its edge instead of showing past it. */
+.glass-submit.is-sized .glass-submit__btn {
+  overflow: hidden;
+  width: var(--glass-submit-size);
+  padding-inline: 0;
+}
+.glass-submit:is(.is-busy, .is-done) { --glass-submit-size: var(--glass-control-height); }
+
+/* Busy is not disabled: it keeps its full colour */
+.glass-submit .glass-submit__btn[aria-disabled="true"] { opacity: 1; }
+
+.glass-submit__label {
+  transition: opacity var(--glass-duration-normal) var(--glass-easing-smooth), scale var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-submit:is(.is-busy, .is-done) .glass-submit__label {
+  opacity: 0;
+  scale: 0.7;
+  transition-duration: 90ms;
+  transition-timing-function: ease-out;
+}
+
+/* ── Ring and tick ── */
+
+.glass-submit .glass-submit__mark {
+  width: var(--glass-icon-size-lg);
+  height: var(--glass-icon-size-lg);
+  overflow: visible;
+  stroke-width: 2.4;
+  opacity: 0;
+  scale: 0.4;
+  transition: opacity var(--glass-duration-exit), scale var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-submit:is(.is-busy, .is-done) .glass-submit__mark { opacity: 1; scale: 1; }
+
+.glass-submit__ring {
+  transform-origin: 12px 12px;
+  stroke-dasharray: 28 100;
+}
+.glass-submit.is-busy .glass-submit__ring { animation: glass-submit-turn 900ms linear infinite; }
+.glass-submit.is-done .glass-submit__ring { stroke-dasharray: 100 100; animation: glass-submit-close 320ms var(--glass-easing-smooth); }
+
+.glass-submit__tick {
+  opacity: 0;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+}
+.glass-submit.is-done .glass-submit__tick {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 280ms var(--glass-easing-smooth) 200ms;
+}
+
+/* The drop lands on its tick */
+.glass-submit.is-done { animation: glass-submit-land 620ms ease-out 160ms; }
+.glass-submit.is-refused { animation: glass-submit-refuse 560ms ease-out; }
+
+@keyframes glass-submit-turn { to { transform: rotate(1turn); } }
+@keyframes glass-submit-close { from { stroke-dasharray: 28 100; } }
+@keyframes glass-submit-land {
+  25% { scale: 1.16 1.1; }
+  50% { scale: 0.95 1.03; }
+  72% { scale: 1.03 0.98; }
+}
+@keyframes glass-submit-refuse {
+  14% { translate: -8px 0; scale: 1.035 0.97; }
+  30% { translate: 6px 0; scale: 1.025 0.98; }
+  46% { translate: -4px 0; scale: 1.015 0.99; }
+  62% { translate: 2px 0; }
+  78% { translate: -1px 0; }
+}
+
+/* What a screen reader hears */
+.glass-submit__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-submit .glass-submit__mark { stroke-width: 2.6; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-submit .glass-submit__mark { stroke-width: 3; }
+}
+
+/* The ring keeps turning, slowly: a wait that stands still says nothing */
+@media (prefers-reduced-motion: reduce) {
+  .glass-submit,
+  .glass-submit__label,
+  .glass-submit .glass-submit__mark,
+  .glass-submit.is-done .glass-submit__tick { transition: none; }
+  .glass-submit.is-done,
+  .glass-submit.is-refused,
+  .glass-submit.is-done .glass-submit__ring { animation: none; }
+  .glass-submit.is-busy .glass-submit__ring { animation-duration: 3s; }
+}
+
+@media (forced-colors: active) {
+  .glass-submit .glass-submit__mark { stroke: ButtonText; }
+}

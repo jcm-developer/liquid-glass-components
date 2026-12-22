@@ -11,7 +11,7 @@
 [![Live demo](https://img.shields.io/badge/live_demo-open-7c5cff?style=flat-square)](https://jcm-developer.github.io/liquid-glass-components/)
 [![MIT License](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
 [![Version](https://img.shields.io/badge/version-3.1.0-4f7cff?style=flat-square)](docs/operations.md#versioning)
-[![Components](https://img.shields.io/badge/components-36-19c6e6?style=flat-square)](#components)
+[![Components](https://img.shields.io/badge/components-43-19c6e6?style=flat-square)](#basic-components)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-ff6fae?style=flat-square)](#quick-start)
 [![CI](https://img.shields.io/github/actions/workflow/status/jcm-developer/liquid-glass-components/ci.yml?branch=main&label=docs%20check&style=flat-square)](.github/workflows/ci.yml)
 
@@ -77,46 +77,72 @@ Rows marked "not on the demo yet" ship in the skill but are left out of the demo
 For whole screens that combine them (a website shell, an app screen, a settings sheet), see
 [`skills/liquid-glass/examples/`](skills/liquid-glass/examples/).
 
+### Basic components
+
+One piece with one job, in a plain version and in richer ones.
+
 | Component | File | Highlights |
 |---|---|---|
-| Surface | `glass-surface.css` | Base material for custom glass elements |
 | Button | `glass-button.css` | Regular, prominent, small and plain variants |
 | Icon Button | `glass-button.css` | Round icon action, one control tall (48px) |
 | Reveal Button | `glass-button.css` | An icon that opens into its word under the pointer, a press or focus |
-| Tab Bar | `glass-tab-bar.css` | Icon and label tabs; the indicator magnifies what it crosses, and `--minimize` shrinks the bar on scroll |
-| Toolbar | `glass-toolbar.css` | Floating pill of tools that buds contextual tools; a header that splits in two on scroll |
-| Segmented Control | `glass-segmented.css` | Selection that slides and stretches |
+| Submit Button | `glass-submit.css` | Draws into a drop with a running ring while it works, then opens again with a tick, or shakes |
+| Hold Button | `glass-hold.css` | Confirms by being held: the glass fills, and runs back if you let go |
+| Floating Action Button | `glass-fab.css` | A round button whose actions bud off upward as a chain of droplets |
+| Input | `glass-input.css` | Text field with label, hint and error; a wrong entry shakes it like gel |
+| Password | `glass-input.css` | The same field with an eye that opens like a drop |
+| Code Field | `glass-code.css` | One-time code: each digit drops into its cell, and a wrong code shakes them one after another |
+| Textarea | `glass-input.css` | Several lines; `--grow` makes it as tall as its text |
+| Search Bar | `glass-input.css` | A plain search field: an icon, and a clear button that wells up as you type |
+| Live Search | `glass-search.css` | Looks in several layers; they bud off its end as droplets, and it grows into its results |
+| File Upload | `glass-upload.css` | A well that swells under dragged files and lists what fell in; a native file input |
 | Select | `glass-select.css` | List that stretches out of its button on a liquid neck |
 | Date Picker | `glass-date.css` | The button unfolds into a month grid; months slide, the chosen day wells up like a drop |
-| Toggle | `glass-toggle.css` | Thumb that becomes a lens while pressed |
+| Segmented Control | `glass-segmented.css` | Selection that slides and stretches |
 | Checkbox | `glass-checkbox.css` | Native checkbox whose fill wells up as a drop while the tick draws itself |
 | Radio | `glass-radio.css` | Native radio whose fill flows from the old choice to the new one |
+| Toggle | `glass-toggle.css` | Thumb that becomes a lens while pressed |
 | Chip | `glass-chip.css` | Filter chip that floods with colour from the point you pressed |
-| Stepper | `glass-stepper.css` | Minus, value and plus in one pill; the number rolls and the pill gives at its limit |
 | Slider | `glass-slider.css` | Capsule thumb that becomes a lens while dragged |
+| Range Slider | `glass-range.css` | A lowest and a highest value on one track; the thumbs fuse like drops when they meet |
+| Stepper | `glass-stepper.css` | Minus, value and plus in one pill; the number rolls and the pill gives at its limit |
+| Tabs | `glass-tab-bar.css` | Text tabs whose mark slides, with panels that come in from their side (`--inline`) |
+| Breadcrumb | `glass-breadcrumb.css` | The path in one pill; the steps in the middle fold to dots and open into their word |
+| Pagination | `glass-pagination.css` | Page numbers whose mark slides like a drop and can be dragged; arrows at both ends |
+| Page Control | `glass-page-control.css` | Carousel dots whose current dot travels like a worm |
+| Menu | `glass-menu.css` | The button's glass grows into the menu: shortcuts, checkbox and radio rows |
+| Context Menu | `glass-context-menu.css` | Right click or a long press lifts the target and the menu wells up from that point |
+| Popover | `glass-popover.css` | The button unfolds into a panel; its label returns letter by letter |
+| Modal | `glass-modal.css` | Centred dialog on the native `<dialog>` that grows out of its button |
+| Tooltip | `glass-tooltip.css` | A text tip that buds off its trigger as a droplet, on hover and focus |
+| Alert | `glass-modal.css` | Pops in and refuses a press outside with a wobble; stacked actions make an action sheet |
+| Sheet | `glass-modal.css` | Panel that rises from the bottom edge and drags between detents (`glass-modal--sheet`) |
+| Sweep | `glass-sweep.css` | The page turns behind a wave of colour, from a button or an edge (not on the demo yet) |
+| Toast | `glass-toast.css` | Arrives on a spring, piles up, opens into a list; swipe to dismiss |
+| Banner | `glass-banner.css` | A message that stays in the page, with an action; dismissed, it draws into its button |
+| Badge | `glass-badge.css` | A count that buds off its control, pops on each change and sinks back when cleared |
 | Progress | `glass-progress.css` | Bar whose fill surges like liquid in a tube; a running drop while the amount is unknown |
 | Spinner | `glass-spinner.css` | A drop that runs around a ring, stretching and gathering |
-| Badge | `glass-badge.css` | A count that buds off its control, pops on each change and sinks back when cleared |
-| Settings List | `glass-list.css` | Grouped rows in one panel: a value, a switch or a chevron; a pressed row lights up from the press point |
-| Input | `glass-input.css` | Text field with label, hint, error and password eye; a wrong entry shakes it like gel |
-| Composer | `glass-composer.css` | Message field that grows like gel, with attach, suggestions and a send button that wells up once there is text |
-| Search | `glass-search.css` | Looks in several layers; they bud off its end as droplets, and it grows into its results |
-| Navigation Bar | `glass-nav-bar.css` | Glass button groups, a large title that collapses on scroll |
-| Modal | `glass-modal.css` | Centred dialog on the native `<dialog>` that grows out of its button |
-| Sheet | `glass-modal.css` | Panel that rises from the bottom edge and drags between detents (`glass-modal--sheet`) |
-| Alert | `glass-modal.css` | Pops in and refuses a press outside with a wobble; stacked actions make an action sheet |
-| Context Menu | `glass-context-menu.css` | Right click or a long press lifts the target and the menu wells up from that point |
-| Toast | `glass-toast.css` | Arrives on a spring, piles up, opens into a list; swipe to dismiss |
-| Live Activity | `glass-activity.css` | A pill at the top with something under way; it swells into its details, or opens for a moment when there is news |
-| Command Palette | `glass-command.css` | ⌘K dialog that filters grouped commands from the keyboard; it grows from its button and springs to its results |
-| Menu | `glass-menu.css` | The button's glass grows into the menu: shortcuts, checkbox and radio rows |
-| Popover | `glass-popover.css` | The button unfolds into a panel; its label returns letter by letter |
-| Tooltip | `glass-tooltip.css` | A text tip that buds off its trigger as a droplet, on hover and focus |
-| Floating Action Button | `glass-fab.css` | A round button whose actions bud off upward as a chain of droplets |
-| Sweep | `glass-sweep.css` | The page turns behind a wave of colour, from a button or an edge (not on the demo yet) |
-| Page Control | `glass-page-control.css` | Carousel dots whose current dot travels like a worm |
-| Sidebar | `glass-sidebar.css` | Navigation whose indicator trails like gel; `--rail` opens from icons into words |
+| Skeleton | `glass-skeleton.css` | The shape of what is coming, with one light flowing through it |
+| Card | `glass-surface.css` | The base glass as a padded panel, or as any shape of your own |
+| Avatar | `glass-avatar.css` | A photo or initials with a status dot; a group overlaps like drops and parts on hover |
+| Accordion | `glass-accordion.css` | Native `<details>` in one glass that stretches to hold each answer |
+
+### Compositions
+
+Several pieces working as one, for a whole part of a page.
+
+| Composition | File | Highlights |
+|---|---|---|
+| Navigation Bar | `glass-nav-bar.css` | Glass button groups, a large title that collapses on scroll (not on the demo yet) |
+| Tab Bar | `glass-tab-bar.css` | Icon and label tabs; the indicator magnifies what it crosses, and `--minimize` shrinks the bar on scroll (not on the demo yet) |
+| Sidebar | `glass-sidebar.css` | Navigation whose indicator trails like gel; `--rail` opens from icons into words (not on the demo yet) |
 | Dock | `glass-dock.css` | Proximity magnification (not on the demo yet) |
+| Composer | `glass-composer.css` | Message field that grows like gel, with attach, suggestions and a send button that wells up once there is text (not on the demo yet) |
+| Toolbar | `glass-toolbar.css` | Floating pill of tools that buds contextual tools; a header that splits in two on scroll (not on the demo yet) |
+| Command Palette | `glass-command.css` | ⌘K dialog that filters grouped commands from the keyboard; it grows from its button and springs to its results (not on the demo yet) |
+| Live Activity | `glass-activity.css` | A pill at the top with something under way; it swells into its details, or opens for a moment when there is news (not on the demo yet) |
+| Settings List | `glass-list.css` | Grouped rows in one panel: a value, a switch or a chevron; a pressed row lights up from the press point (not on the demo yet) |
 
 ## Quick start
 
@@ -145,9 +171,9 @@ For whole screens that combine them (a website shell, an app screen, a settings 
 it over photos, video, wallpapers or scrolling content.
 
 <!-- engine-sizes:start -->
-`liquid-glass.js` (328.1 KB, 88.4 KB gzipped) holds every behaviour. To ship less, load
+`liquid-glass.js` (355.7 KB, 95.0 KB gzipped) holds every behaviour. To ship less, load
 `js/core.js` (refraction, springs, press) and then only the modules you use, in this order:
-`indicator`, `toggle`, `input`, `composer`, `radio`, `slider`, `progress`, `stepper`, `dock`, `nav-bar`, `page-control`, `reveal`, `tooltip`, `fab`, `badge`, `context-menu`, `modal`, `command`, `toolbar`, `popup`, `select`, `menu`, `popover`, `date`, `sweep`, `activity`, `toast`, `search`. The select, menus, popover and search also need
+`indicator`, `toggle`, `input`, `code`, `upload`, `composer`, `radio`, `slider`, `range`, `progress`, `stepper`, `dock`, `nav-bar`, `page-control`, `pagination`, `reveal`, `submit`, `hold`, `tooltip`, `fab`, `badge`, `banner`, `context-menu`, `modal`, `command`, `toolbar`, `popup`, `select`, `menu`, `popover`, `date`, `sweep`, `activity`, `toast`, `search`. The select, menus, popover and search also need
 `popup.js` before them.
 
 ```html
@@ -159,27 +185,34 @@ Sizes at v3.1.0, unminified and gzipped:
 
 | Module | Size | Gzip | Needed by |
 |---|---|---|---|
-| `core.js` | 35.3 KB | 11.7 KB | Everything: refraction, springs, the liquid press |
-| `indicator.js` | 16.4 KB | 5.3 KB | Segmented Control, Tab Bar, Sidebar |
+| `core.js` | 36.3 KB | 12.0 KB | Everything: refraction, springs, the liquid press |
+| `indicator.js` | 17.5 KB | 5.6 KB | Segmented Control, Tabs, Pagination, Tab Bar, Sidebar |
 | `toggle.js` | 1.1 KB | 0.6 KB | Toggle, Settings List |
-| `input.js` | 4.5 KB | 1.8 KB | Input |
+| `input.js` | 5.2 KB | 2.0 KB | Input, Password, Textarea, Search Bar |
+| `code.js` | 3.5 KB | 1.4 KB | Code Field |
+| `upload.js` | 2.5 KB | 1.1 KB | File Upload |
 | `composer.js` | 5.9 KB | 2.3 KB | Composer |
 | `radio.js` | 4.3 KB | 1.7 KB | Radio |
 | `slider.js` | 1.3 KB | 0.7 KB | Slider |
-| `progress.js` | 3.1 KB | 1.3 KB | Live Activity, Progress |
+| `range.js` | 7.9 KB | 2.9 KB | Range Slider |
+| `progress.js` | 3.1 KB | 1.3 KB | Progress, Live Activity |
 | `stepper.js` | 6.1 KB | 2.3 KB | Stepper |
 | `dock.js` | 2.3 KB | 1.0 KB | Dock |
 | `nav-bar.js` | 1.7 KB | 0.8 KB | Navigation Bar |
 | `page-control.js` | 5.1 KB | 2.0 KB | Page Control |
+| `pagination.js` | 1.6 KB | 0.8 KB | Pagination |
 | `reveal.js` | 3.5 KB | 1.4 KB | Reveal Button |
+| `submit.js` | 3.1 KB | 1.3 KB | Submit Button |
+| `hold.js` | 4.5 KB | 1.7 KB | Hold Button |
 | `tooltip.js` | 4.7 KB | 1.8 KB | Tooltip |
 | `fab.js` | 5.1 KB | 2.0 KB | Floating Action Button |
 | `badge.js` | 3.1 KB | 1.3 KB | Badge |
+| `banner.js` | 1.8 KB | 0.8 KB | Banner |
 | `context-menu.js` | 9.0 KB | 2.9 KB | Context Menu |
-| `modal.js` | 13.8 KB | 4.5 KB | Command Palette, Modal, Sheet |
+| `modal.js` | 13.8 KB | 4.5 KB | Modal, Sheet, Command Palette |
 | `command.js` | 9.6 KB | 3.4 KB | Command Palette |
 | `toolbar.js` | 6.4 KB | 2.3 KB | Toolbar |
-| `popup.js` | 44.7 KB | 13.6 KB | Search, Select, Date Picker, Menu, Popover |
+| `popup.js` | 44.7 KB | 13.6 KB | Live Search, Select, Date Picker, Menu, Popover |
 | `select.js` | 6.1 KB | 1.9 KB | Select |
 | `menu.js` | 6.0 KB | 2.0 KB | Menu |
 | `popover.js` | 3.1 KB | 1.2 KB | Date Picker, Popover |
@@ -187,8 +220,8 @@ Sizes at v3.1.0, unminified and gzipped:
 | `sweep.js` | 49.1 KB | 15.5 KB | Sweep |
 | `activity.js` | 6.0 KB | 2.2 KB | Live Activity |
 | `toast.js` | 27.5 KB | 8.2 KB | Toast |
-| `search.js` | 30.8 KB | 9.5 KB | Search |
-| `liquid-glass.js` | 328.1 KB | 88.4 KB | All of the above in one file |
+| `search.js` | 30.8 KB | 9.5 KB | Live Search |
+| `liquid-glass.js` | 355.7 KB | 95.0 KB | All of the above in one file |
 <!-- engine-sizes:end -->
 
 > [!TIP]

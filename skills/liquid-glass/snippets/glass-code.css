@@ -1,0 +1,205 @@
+/**
+ * Code Field: a one-time code whose digits drop into their cells.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css. Needs a script to fill the cells: usage/code.static.js, or liquid-glass.js (refraction).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-code">
+ *     <input class="glass-code__input" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Six-digit code">
+ *     <span class="glass-code__cells" aria-hidden="true">
+ *       <span class="glass-code__cell" data-refract></span>
+ *       <span class="glass-code__cell" data-refract></span>
+ *       <span class="glass-code__cell" data-refract></span>
+ *       <span class="glass-code__cell" data-refract></span>
+ *       <span class="glass-code__cell" data-refract></span>
+ *       <span class="glass-code__cell" data-refract></span>
+ *     </span>
+ *   </div>
+ *
+ *   One real input lies over the cells, unseen: pasting, the code a phone offers from a message,
+ *   the keyboard and screen readers work as in any field. Use as many cells as maxlength.
+ *
+ *   glass:complete ({ value }) fires when the last digit is in. Set aria-invalid="true" on the
+ *   input to refuse the code: the cells shake one after another (is-refused) and typing again
+ *   clears it. Add is-accepted to the root to send a wave through them.
+ */
+
+/* ── Base ── */
+
+.glass-code {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--glass-text-primary);
+  font-family: var(--glass-font-sans);
+}
+
+/* 16px, or iOS zooms the page in on focus */
+.glass-code__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font-size: 16px;
+  cursor: text;
+}
+
+.glass-code__cells {
+  display: flex;
+  gap: var(--glass-gap);
+}
+
+.glass-code__cell {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 0 1 44px;
+  min-width: 0;
+  width: 44px;
+  height: 54px;
+  border-radius: var(--glass-radius-sm);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur-fallback)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  text-shadow: var(--glass-text-shadow);
+  font-size: 1.375rem;
+  font-weight: var(--glass-font-weight-heading);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    background-color var(--glass-duration-fast),
+    box-shadow var(--glass-duration-fast);
+}
+.glass-code:hover .glass-code__cell { background: var(--glass-bg-hover); }
+
+/* The cell the next digit falls into. As in any field it brightens, with no ring: a text field
+   shows focus even when clicked. */
+.glass-code__input:focus ~ .glass-code__cells .glass-code__cell.is-current {
+  scale: 1.06;
+  background: var(--glass-bg-hover);
+  box-shadow: var(--glass-shadow-rim), inset 0 0 0 1.5px rgb(255 255 255 / 0.55), var(--glass-shadow);
+}
+.glass-code__input:focus ~ .glass-code__cells .glass-code__cell.is-current:empty::after {
+  content: "";
+  width: 2px;
+  height: 22px;
+  border-radius: 1px;
+  background: currentColor;
+  animation: glass-code-caret 1.1s steps(1) infinite;
+}
+@keyframes glass-code-caret { 50% { opacity: 0; } }
+
+/* ── Digits ── */
+
+/* It falls stretched, lands flat and gathers; the cell gives under it */
+.glass-code__digit { animation: glass-code-drop 480ms ease-out; }
+.glass-code__cell:has(> .glass-code__digit) { animation: glass-code-take 480ms ease-out; }
+
+@keyframes glass-code-drop {
+  0% { opacity: 0; translate: 0 -30px; scale: 0.6 1.5; filter: blur(3px); }
+  34% { opacity: 1; translate: 0 3px; scale: 1.25 0.72; filter: blur(0); }
+  58% { translate: 0 -2px; scale: 0.94 1.08; }
+  80% { translate: 0 0; scale: 1.02 0.98; }
+}
+@keyframes glass-code-take {
+  30% { transform: none; }
+  46% { transform: scale(1.09, 0.92); }
+  68% { transform: scale(0.98, 1.03); }
+}
+
+/* ── Refused and accepted ── */
+
+.glass-code__input[aria-invalid="true"] ~ .glass-code__cells .glass-code__cell {
+  box-shadow: var(--glass-shadow-rim), inset 0 0 0 1.5px var(--glass-danger), var(--glass-shadow);
+}
+.glass-code.is-refused .glass-code__cell {
+  animation: glass-code-refuse 560ms ease-out calc(var(--glass-code-i, 0) * 28ms);
+}
+.glass-code.is-accepted .glass-code__cell {
+  animation: glass-code-accept 560ms ease-out calc(var(--glass-code-i, 0) * 55ms);
+}
+@keyframes glass-code-refuse {
+  14% { translate: -8px 0; }
+  30% { translate: 6px 0; }
+  46% { translate: -4px 0; }
+  62% { translate: 2px 0; }
+  78% { translate: -1px 0; }
+}
+@keyframes glass-code-accept {
+  30% { translate: 0 -9px; transform: scale(0.95, 1.08); }
+  58% { translate: 0 2px; transform: scale(1.06, 0.94); }
+  80% { translate: 0 -1px; }
+}
+
+.glass-code:has(> .glass-code__input:disabled) { opacity: 0.5; }
+.glass-code__input:disabled { cursor: not-allowed; }
+
+/* Inside glass (a dialog, a popover, a panel, any [data-glass] root) the cells are flat fills,
+   never glass on glass. Leave data-refract off them there. */
+:is(.glass-modal__panel, .glass-popover__panel, .glass-surface, .glass-toolbar, .glass-sidebar, .glass-nav-bar__group, [data-glass]) .glass-code__cell {
+  --glass-bg: var(--glass-fill-hover);
+  --glass-bg-hover: var(--glass-fill);
+  --glass-shadow-rim: 0 0 0 0 transparent;
+  --glass-shadow: 0 0 0 0 transparent;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-code__cell,
+  .glass-code:hover .glass-code__cell {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline-color: var(--glass-solid-border);
+    text-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass-code__cell,
+  .glass-code:hover .glass-code__cell {
+    background: var(--glass-solid-bg);
+    color: var(--glass-solid-text);
+    outline: 2px solid currentColor;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  .glass-code__input:focus ~ .glass-code__cells .glass-code__cell.is-current { outline-width: 4px; }
+  .glass-code__input[aria-invalid="true"] ~ .glass-code__cells .glass-code__cell { outline-color: var(--glass-danger); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-code .glass-code__cell,
+  .glass-code__digit { transition: none; animation: none; }
+  .glass-code__input:focus ~ .glass-code__cells .glass-code__cell.is-current { scale: 1; }
+}
+
+@media (forced-colors: active) {
+  .glass-code__cell,
+  .glass-code:hover .glass-code__cell {
+    background: Field;
+    color: FieldText;
+    outline: 1px solid FieldText;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+  }
+  .glass-code__input:focus ~ .glass-code__cells .glass-code__cell.is-current { outline: 3px solid Highlight; }
+  .glass-code__input[aria-invalid="true"] ~ .glass-code__cells .glass-code__cell { outline-style: dashed; }
+}

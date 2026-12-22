@@ -1,0 +1,159 @@
+/**
+ * Breadcrumb: the path to this page in one pill. The steps in the middle fold to three dots
+ * and open into their word under the pointer or keyboard focus.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-surface.css. Optional: liquid-glass.js (refraction).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <nav class="glass-surface glass-breadcrumb" aria-label="Breadcrumb" data-refract>
+ *     <ol class="glass-breadcrumb__list">
+ *       <li class="glass-breadcrumb__item"><a class="glass-breadcrumb__link" href="/">Home</a></li>
+ *       <!-- Folded: the dots stand for the word until it is needed -->
+ *       <li class="glass-breadcrumb__item glass-breadcrumb__item--fold">
+ *         <a class="glass-breadcrumb__link" href="/projects"><span class="glass-breadcrumb__dots" aria-hidden="true">•••</span><span class="glass-breadcrumb__word">Projects</span></a>
+ *       </li>
+ *       <!-- This page: text, not a link -->
+ *       <li class="glass-breadcrumb__item"><span class="glass-breadcrumb__link" aria-current="page">Invoices</span></li>
+ *     </ol>
+ *   </nav>
+ *
+ *   Fold only steps in the middle; the first and the last always show. A folded word is always
+ *   there for a screen reader, and on a touch screen, which has no hover, nothing folds.
+ *   A path wider than its place scrolls inside the pill.
+ */
+
+/* ── Base ── */
+
+.glass-surface.glass-breadcrumb {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px;
+  border-radius: var(--glass-radius-pill);
+}
+
+.glass-breadcrumb__list {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  border-radius: inherit;
+  list-style: none;
+  scrollbar-width: none;
+}
+.glass-breadcrumb__list::-webkit-scrollbar { display: none; }
+
+.glass-breadcrumb__item { display: flex; flex: none; align-items: center; }
+
+/* The chevron between two steps, drawn from two borders so it takes the text colour */
+.glass-breadcrumb__item + .glass-breadcrumb__item::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-inline: 1px 5px;
+  border: solid var(--glass-text-secondary);
+  border-width: 1.5px 1.5px 0 0;
+  rotate: 45deg;
+}
+[dir="rtl"] .glass-breadcrumb__item + .glass-breadcrumb__item::before { rotate: -135deg; }
+
+.glass-breadcrumb__link {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--glass-radius-pill);
+  outline: 1px solid transparent;
+  outline-offset: -3px;
+  color: var(--glass-text-secondary);
+  font: var(--glass-font-weight-body) 0.875rem/1 var(--glass-font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--glass-duration-fast), color var(--glass-duration-fast);
+}
+.glass-breadcrumb__link[aria-current="page"] {
+  color: var(--glass-text-primary);
+  font-weight: var(--glass-font-weight-heading);
+}
+
+.glass-breadcrumb__dots { font-size: 0.5rem; letter-spacing: 0.15em; }
+
+/* ── Fold ── */
+
+/* Only where there is a pointer to open it. The dots and the word trade widths: on a spring
+   where the browser can animate to a word's own width (interpolate-size), at once elsewhere. */
+@media (hover: hover) {
+  .glass-breadcrumb__item--fold { interpolate-size: allow-keywords; }
+  .glass-breadcrumb__item--fold :is(.glass-breadcrumb__dots, .glass-breadcrumb__word) {
+    overflow: clip;
+    line-height: 36px;
+    transition:
+      width var(--glass-duration-exit) var(--glass-easing-exit),
+      opacity var(--glass-duration-exit) var(--glass-easing-exit),
+      filter var(--glass-duration-exit) var(--glass-easing-exit);
+  }
+  .glass-breadcrumb__item--fold .glass-breadcrumb__dots { width: auto; }
+  .glass-breadcrumb__item--fold .glass-breadcrumb__word { width: 0; opacity: 0; filter: blur(4px); }
+
+  .glass-breadcrumb__item--fold > .glass-breadcrumb__link:is(:hover, :focus-visible) > .glass-breadcrumb__dots { width: 0; opacity: 0; }
+  .glass-breadcrumb__item--fold > .glass-breadcrumb__link:is(:hover, :focus-visible) > .glass-breadcrumb__word {
+    width: auto;
+    opacity: 1;
+    filter: blur(0);
+    transition:
+      width var(--glass-duration-spring) var(--glass-easing-spring),
+      opacity var(--glass-duration-normal) var(--glass-easing-smooth),
+      filter var(--glass-duration-normal) var(--glass-easing-smooth);
+  }
+}
+@media (hover: none) {
+  .glass-breadcrumb__dots { display: none; }
+}
+
+/* ── States ── */
+
+a.glass-breadcrumb__link:active { background: var(--glass-fill); }
+@media (hover: hover) {
+  a.glass-breadcrumb__link:hover { background: var(--glass-fill-hover); color: var(--glass-text-primary); }
+  a.glass-breadcrumb__link:active { background: var(--glass-fill); }
+}
+
+/* Inside the step: the list clips what is drawn around it when it scrolls */
+.glass-breadcrumb__link:focus-visible {
+  outline: 2px solid transparent;
+  color: var(--glass-text-primary);
+  box-shadow: inset 0 0 0 2px rgb(var(--glass-accent-rgb) / 0.9), inset 0 0 0 5px rgb(var(--glass-accent-rgb) / 0.3);
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-breadcrumb__link,
+  .glass-breadcrumb__link[aria-current="page"] { color: inherit; }
+  .glass-breadcrumb__item + .glass-breadcrumb__item::before { border-color: currentColor; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-breadcrumb__link,
+  .glass-breadcrumb__link[aria-current="page"] { color: inherit; }
+  a.glass-breadcrumb__link { text-decoration: underline; text-underline-offset: 3px; }
+  .glass-breadcrumb__item + .glass-breadcrumb__item::before { border-color: currentColor; }
+  .glass-breadcrumb__link:focus-visible { box-shadow: inset 0 0 0 3px currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-breadcrumb__link,
+  .glass-breadcrumb__link > :is(.glass-breadcrumb__dots, .glass-breadcrumb__word) { transition: none !important; }
+}
+
+@media (forced-colors: active) {
+  /* The pill is the frame; only focus outlines a step */
+  .glass-breadcrumb__link { outline: 0; }
+  .glass-breadcrumb__link[aria-current="page"] { color: CanvasText; }
+  a.glass-breadcrumb__link { color: LinkText; }
+  .glass-breadcrumb__item + .glass-breadcrumb__item::before { border-color: CanvasText; }
+  .glass-breadcrumb__link:focus-visible { outline: 3px solid Highlight; }
+}

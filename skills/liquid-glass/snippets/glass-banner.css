@@ -1,0 +1,165 @@
+/**
+ * Banner: a message that stays in the page until it is dealt with, with an optional action.
+ * Dismissed, it draws into its close button like a drop and the page closes over its place.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-surface.css. Needs a script to dismiss: usage/banner.static.js, or liquid-glass.js (refraction, the way it leaves).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-surface glass-banner" role="status" data-refract>
+ *     <svg class="glass-banner__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+ *     <div class="glass-banner__text"><strong>A new version is ready.</strong> Reload to use it.</div>
+ *     <button class="glass-banner__action" type="button">Reload</button>
+ *     <button class="glass-banner__close" type="button" aria-label="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+ *   </div>
+ *
+ *   .glass-banner--danger is for something that failed and needs the reader: give it
+ *   role="alert" and leave the close button out until it is solved.
+ *   The close button fires the bubbling 'glass:close' first; preventDefault() keeps the banner.
+ *   Then it gets hidden; remove the attribute to show it again.
+ *   Something that just happened and can be missed is a glass-toast; a question that must be
+ *   answered is a glass-modal--alert.
+ */
+
+/* ── Base ── */
+
+.glass-surface.glass-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  min-height: var(--glass-control-height);
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--glass-radius-lg);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  animation: glass-banner-in var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-surface.glass-banner[hidden] { display: none; }
+[dir="rtl"] .glass-surface.glass-banner { padding: 8px 16px 8px 8px; }
+
+@keyframes glass-banner-in {
+  from { opacity: 0; translate: 0 -14px; scale: 0.96; }
+}
+
+.glass-banner__icon {
+  flex: none;
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--glass-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glass-banner__text { flex: 1; min-width: 0; padding-block: 5px; color: var(--glass-text-secondary); }
+.glass-banner__text strong { color: var(--glass-text-primary); font-weight: var(--glass-font-weight-heading); }
+
+/* Flat: the banner is the glass */
+.glass-banner__action,
+.glass-banner__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-height: 36px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: none;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: inherit;
+  font: var(--glass-font-weight-heading) 0.875rem/1 var(--glass-font-sans);
+  text-decoration: none;
+  text-shadow: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--glass-duration-fast),
+    scale var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-banner__action { padding: 0 14px; background: var(--glass-fill); }
+.glass-banner__close { width: 36px; padding: 0; }
+.glass-banner__close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* ── Variants ── */
+
+.glass-banner--danger .glass-banner__icon,
+.glass-banner--danger .glass-banner__text strong { color: var(--glass-danger); }
+
+/* ── States ── */
+
+@media (hover: hover) {
+  .glass-banner__close:hover { background: var(--glass-fill-hover); }
+  .glass-banner__action:hover { background: var(--glass-fill-hover); }
+}
+.glass-banner__action:active,
+.glass-banner__close:active { scale: var(--glass-press-scale); }
+
+.glass-banner__action:focus-visible,
+.glass-banner__close:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--glass-focus-ring);
+}
+
+/* Leaving: liquid-glass.js fixes the height first, so the place can close behind the drop */
+.glass-surface.glass-banner.is-closing {
+  min-height: 0;
+  height: 0;
+  margin-block: 0;
+  padding-block: 0;
+  overflow: clip;
+  opacity: 0;
+  scale: 0.3 0.6;
+  filter: blur(6px);
+  transform-origin: calc(100% - 26px) 50%;
+  pointer-events: none;
+  transition:
+    scale 320ms var(--glass-easing-exit),
+    opacity 200ms linear 120ms,
+    filter 320ms var(--glass-easing-exit),
+    height 320ms var(--glass-easing-smooth) 160ms,
+    min-height 320ms var(--glass-easing-smooth) 160ms,
+    padding 320ms var(--glass-easing-smooth) 160ms,
+    margin 320ms var(--glass-easing-smooth) 160ms;
+}
+[dir="rtl"] .glass-surface.glass-banner.is-closing { transform-origin: 26px 50%; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-banner__text,
+  .glass-banner:not(.glass-banner--danger) .glass-banner__text strong { color: inherit; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-banner__text,
+  .glass-banner:not(.glass-banner--danger) .glass-banner__text strong { color: inherit; }
+  .glass-banner__action,
+  .glass-banner__close { outline: 1px solid currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-surface.glass-banner { animation: none; }
+  .glass-surface.glass-banner.is-closing,
+  .glass-banner__action,
+  .glass-banner__close { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-banner__text,
+  .glass-banner__text strong,
+  .glass-banner--danger .glass-banner__icon { color: CanvasText; }
+  .glass-banner__action,
+  .glass-banner__close { background: ButtonFace; color: ButtonText; outline: 1px solid ButtonText; }
+  .glass-banner__action:focus-visible,
+  .glass-banner__close:focus-visible { outline: 3px solid Highlight; }
+}

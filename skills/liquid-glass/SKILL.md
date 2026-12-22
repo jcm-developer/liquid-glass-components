@@ -366,9 +366,14 @@ short:
 | Side navigation with many sections | `glass-sidebar` |
 | A floating group of tools or formatting actions | `glass-toolbar` |
 | One icon action whose word appears on hover or focus (Back, Share) | `glass-btn--reveal` |
+| A button that starts work and says how it went (save, send, pay) | `glass-submit` around a `glass-btn`, run by `LiquidGlass.submit(el, work)`; `work` is a function that returns the promise |
+| A press that cannot be taken back, confirmed in place (delete, stop, pay) | `glass-hold`, `--danger` for a destructive one; listen for `glass:hold`, never `click`. When the reader must be told the consequences it is `glass-modal--alert` |
 | Related tools or actions in one pill (formatting, Archive and Report) | `glass-toolbar` |
 | A launcher of apps or shortcuts | `glass-dock` |
 | A choice between two to five views in place | `glass-segmented` |
+| Text tabs that switch panels in the page | `glass-tabs--inline` with `role="tab"` and a `glass-tabs__panel` each; a choice of a value, or of how one view looks, is `glass-segmented` |
+| The path to the current page | `glass-breadcrumb` on a `glass-surface`, from the third level down |
+| The pages of a long list or of search results | `glass-pagination` on a `glass-surface`; the pages of a carousel are `glass-page-control` |
 | A short question that must be answered (confirm a delete) | `glass-modal--alert` with `role="alertdialog"`; a list of actions from the bottom is a sheet with `glass-modal__actions--stack` |
 | Actions for one thing on right click or long press (a photo, a file, a message) | `glass-context`; always also reachable another way (a `⋯` menu) |
 | A dialog, or a panel from the bottom on mobile | `glass-modal`, `glass-modal--sheet` |
@@ -380,18 +385,26 @@ short:
 | Filters over content that switch on and off (Open now, Nearby) | `glass-chip` in a `glass-chip-group`; inside a glass surface use `glass-checkbox` |
 | Several independent options to tick, or one to accept (terms, filters) | `glass-checkbox`; a setting that applies at once is `glass-toggle` |
 | A settings, account or detail screen: rows with a value, a switch or a chevron | `glass-list` on a `glass-surface`, one group per subject; a feed or a list of content stays solid |
+| Short questions whose answers fold away | `glass-accordion` on a `glass-surface`, native `<details>`; long texts stay on the page |
+| A person, or who shares something | `glass-avatar`, several in a `glass-avatars`; inside a glass surface or on the page |
 | One choice out of two to six, all visible | `glass-radio` in a `glass-radio-group`; more options go in `glass-select` |
 | A wait with a known amount (upload, steps done) | `glass-progress` with `aria-valuenow`; leave it out while the amount is unknown |
 | A short wait with no measure, or a busy button | `glass-spinner`; never both a spinner and a progress bar for one task |
+| Content on its way whose shape is known | `glass-skeleton` at the size of what will replace it |
 | A small number picked in steps (guests, quantity) | `glass-stepper`; a wide range is `glass-slider` |
+| A lowest and a highest value (a price, dates, a size) | `glass-range` in a `glass-slider-wrap`; one value is `glass-slider` |
 | A count or a "new" mark on a control | `glass-badge` inside it (`--dot` for no number); keep the count in its `aria-label` |
 | Which page of a carousel or a paged view is showing | `glass-page-control`, over the content it pages |
-| A text field with a label, a hint or an error; a password with an eye | `glass-input` inside `glass-field` (`glass-field__control` and `__reveal` for the eye) |
+| A text field with a label, a hint or an error; a password with an eye; several lines | `glass-input` inside `glass-field` (`glass-field__control` and `__reveal` for the eye); a `<textarea>` with `glass-input--grow` |
+| A one-time code from a message or an app | `glass-code`: one input over as many cells as digits; listen for `glass:complete`, refuse with `aria-invalid="true"` |
 | The message bar of a chat or an AI assistant | `glass-composer`, one at the bottom over the conversation; listen for `glass:send` |
 | A choice from a list of options, like `<select>` | `glass-select` |
+| Files from the reader's computer | `glass-upload` on a `glass-surface`: a native input that also takes a drop |
 | One date, picked from a month | `glass-date` on a `glass-popover`; a date known by heart (a birthday) is a `glass-input` |
-| A search over several kinds of thing (apps, files, people) with results under the field | `glass-search` with `LiquidGlass.search()`; a plain field is `glass-input` |
+| A plain search bar, with nothing opening under it | `glass-input` in a `glass-field__control` with `glass-field__icon` and `glass-field__clear` |
+| A search over several kinds of thing (apps, files, people) with results under the field | `glass-search` with `LiquidGlass.search()` |
 | A message that something happened, with an optional action (Undo) | `glass-toast` via `LiquidGlass.toast()`, never for errors the user must act on |
+| A message that must stay until it is dealt with (a new version, a failed payment) | `glass-banner` on a `glass-surface`, one at a time, `role="alert"` when it is an error |
 | Something under way that stays in sight (a delivery, a timer, a call) | `glass-activity--fixed`, one per screen; something that finished is a `glass-toast` |
 | The one press that changes the whole screen (pay, sign in, publish) | `glass-sweep` via `LiquidGlass.sweep()`, once per app, never on ordinary links |
 | Anything else on the chrome layer | `.glass-surface` and the recipe below |
@@ -425,9 +438,18 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `liquid-glass.css` | `tokens.css` and every component stylesheet, joined: one `<link>` for everything |
 | `js/` | The same engine one behaviour per file: `core.js` first, then only the modules the page uses |
 | `usage/` | A working example per component: `<id>.html`, and the scripts listed in [What each component needs](#what-each-component-needs) |
-| `catalog.json` | Every component: its section, CSS files, engine behaviour and whether it has static and animated versions |
+| `catalog.json` | Every component and composition: its section, CSS files, engine behaviour and whether it has static and animated versions |
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
+| `glass-submit.css` | Submit button: a drop with a ring while it works, then a tick or a shake (`LiquidGlass.submit()`) |
+| `glass-hold.css` | Hold button: fills while held and confirms when full (`glass:hold`) |
 | `glass-dock.css` | Dock with proximity magnification |
+| `glass-accordion.css` | Accordion: `<details>` in one glass that stretches to hold each answer |
+| `glass-avatar.css` | Avatar: photo or initials, status dot, and a group that parts on hover |
+| `glass-banner.css` | Banner: a message that stays in the page, with an action and a close button |
+| `glass-breadcrumb.css` | Breadcrumb: the path in one pill, the middle steps folded to dots |
+| `glass-pagination.css` | Pagination: page numbers with a sliding mark, and arrows |
+| `glass-skeleton.css` | Skeleton: the shape of what is loading, with one flowing light |
+| `glass-upload.css` | File upload: a well that takes a press or a drop, and lists the files |
 | `glass-activity.css` | Live activity: a pill for something under way that swells into its details (`LiquidGlass.activity()`) |
 | `glass-date.css` | Date picker: a popover with a month grid, built by the engine (`glass:change`, `YYYY-MM-DD`) |
 | `glass-command.css` | Command palette: a dialog with a search field over grouped commands, opened with ⌘K |
@@ -439,7 +461,8 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `glass-popover.css` | Button that unfolds into a panel of text and actions |
 | `glass-tooltip.css` | Tooltip that buds off its trigger as a droplet on hover and focus |
 | `glass-fab.css` | Floating action button whose actions bud off upward as droplets |
-| `glass-input.css` | Input: text field and textarea with label, hint, error and password eye; a wrong entry shakes it |
+| `glass-input.css` | Fields: text, password with an eye, a growing textarea and a plain search bar, with label, hint and error; a wrong entry shakes it |
+| `glass-code.css` | Code field: one input over a row of cells; each digit drops in (`glass:complete`) |
 | `glass-search.css` | Search field that looks in several layers, buds them off as droplets and grows into its results (`LiquidGlass.search()`) |
 | `glass-segmented.css` | Segmented control with sliding indicator |
 | `glass-stepper.css` | Stepper: minus, value and plus in one pill; the number rolls |
@@ -454,8 +477,9 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `glass-spinner.css` | Spinner: a drop that stretches as it runs a ring |
 | `glass-sweep.css` | Sweep: the page turns behind a wave of colour (`LiquidGlass.sweep()`) |
 | `glass-sidebar.css` | Navigation sidebar whose indicator trails like gel; `--rail` opens from icons into words |
-| `glass-slider.css` | Range slider with lens thumb |
-| `glass-tab-bar.css` | Tab bar whose indicator magnifies; `--minimize` folds it to icons on scroll |
+| `glass-slider.css` | Slider with lens thumb |
+| `glass-range.css` | Range slider with two thumbs that fuse when they meet (`glass:change`) |
+| `glass-tab-bar.css` | Tab bar whose indicator magnifies (`--minimize` folds it to icons on scroll), and text tabs with panels (`--inline`) |
 | `glass-toast.css` | Toasts that pile up and open into a list (`LiquidGlass.toast()`) |
 | `glass-toggle.css` | Switch with lens thumb |
 | `glass-toolbar.css` | Tool pill with budding contextual tools (`--bud`), and the website header (`--fixed`, `--condense` splits it on scroll) |
@@ -471,46 +495,66 @@ after `js/core.js` (or load the whole `liquid-glass.js`). "Without the engine" i
 its static copy needs to open or keep its state. Search, Date Picker, Toast and Sweep have no static copy:
 they are the engine's API. A script outside `.static.js` also runs with the engine.
 
+The basic components come first, one piece with one job each. From `nav-bar` on they are
+compositions: several pieces already put together for a part of a page (`group` and `parts` in
+`catalog.json`). Before building a part of a page from basic components, check that no
+composition already does it.
+
 | Component | Stylesheets | Without the engine | With the engine |
 |---|---|---|---|
 | `button` | `glass-button.css` | No script | Core only |
 | `icon-button` | `glass-button.css` | No script | Core only |
 | `reveal-button` | `glass-button.css` | No script | `reveal.js` |
+| `submit-button` | `glass-submit.css`, `glass-button.css` | `usage/submit.static.js` | `submit.js`; `usage/submit.animated.js` |
+| `hold-button` | `glass-hold.css`, `glass-button.css` | `usage/hold.static.js` | `hold.js` |
 | `fab` | `glass-fab.css` | `usage/fab.static.js` | `fab.js` |
-| `toggle` | `glass-toggle.css` | `usage/toggle.static.js` | `toggle.js` |
-| `checkbox` | `glass-checkbox.css` | No script | No engine |
-| `radio` | `glass-radio.css` | No script | `radio.js` |
-| `chip` | `glass-chip.css` | No script | Core only |
-| `stepper` | `glass-stepper.css` | `usage/stepper.static.js` | `stepper.js` |
-| `slider` | `glass-slider.css` | `usage/slider.static.js` | `slider.js` |
+| `input` | `glass-input.css` | No script | `input.js` |
+| `password` | `glass-input.css` | `usage/input.static.js` | `input.js` |
+| `code-field` | `glass-code.css` | `usage/code.static.js` | `code.js` |
+| `textarea` | `glass-input.css` | No script | `input.js` |
+| `search-bar` | `glass-input.css` | `usage/input.static.js` | `input.js` |
 | `search` | `glass-search.css` | No static copy | `popup.js`, `search.js`; `usage/search.animated.js` |
-| `segmented` | `glass-segmented.css` | `usage/segmented.static.js` | `indicator.js` |
+| `file-upload` | `glass-upload.css`, `glass-surface.css` | `usage/upload.static.js` | `upload.js` |
 | `select` | `glass-select.css` | `usage/select.static.js` | `popup.js`, `select.js` |
 | `date-picker` | `glass-date.css`, `glass-popover.css` | No static copy | `popup.js`, `popover.js`, `date.js` |
-| `input` | `glass-input.css` | `usage/input.static.js` | `input.js` |
-| `composer` | `glass-composer.css`, `glass-surface.css` | `usage/composer.static.js` | `composer.js` |
-| `tab-bar` | `glass-tab-bar.css` | `usage/tab-bar.static.js` | `indicator.js` |
-| `toolbar` | `glass-toolbar.css` | `usage/toolbar.static.js` | `toolbar.js` |
-| `nav-bar` | `glass-nav-bar.css` | No script | `nav-bar.js` |
+| `segmented` | `glass-segmented.css` | `usage/segmented.static.js` | `indicator.js` |
+| `checkbox` | `glass-checkbox.css` | No script | No engine |
+| `radio` | `glass-radio.css` | No script | `radio.js` |
+| `toggle` | `glass-toggle.css` | `usage/toggle.static.js` | `toggle.js` |
+| `chip` | `glass-chip.css` | No script | Core only |
+| `slider` | `glass-slider.css` | `usage/slider.static.js` | `slider.js` |
+| `range-slider` | `glass-range.css`, `glass-slider.css` | `usage/range.static.js` | `range.js` |
+| `stepper` | `glass-stepper.css` | `usage/stepper.static.js` | `stepper.js` |
+| `tabs` | `glass-tab-bar.css` | `usage/tab-bar.static.js` | `indicator.js` |
+| `breadcrumb` | `glass-breadcrumb.css`, `glass-surface.css` | No script | Core only |
+| `pagination` | `glass-pagination.css`, `glass-surface.css` | `usage/pagination.static.js` | `indicator.js`, `pagination.js` |
 | `page-control` | `glass-page-control.css` | `usage/page-control.static.js` | `page-control.js` |
-| `sidebar` | `glass-sidebar.css` | No script | `indicator.js` |
-| `dock` | `glass-dock.css` | No script | `dock.js` |
 | `menu` | `glass-menu.css` | `usage/popup.static.js` | `popup.js`, `menu.js` |
-| `popover` | `glass-popover.css` | `usage/popup.static.js` | `popup.js`, `popover.js` |
-| `tooltip` | `glass-tooltip.css`, `glass-button.css` | `usage/tooltip.static.js` | `tooltip.js` |
 | `context-menu` | `glass-context-menu.css` | `usage/context-menu.static.js` | `context-menu.js` |
-| `toast` | `glass-toast.css`, `glass-button.css` | No static copy | `toast.js`; `usage/toast.animated.js` |
-| `live-activity` | `glass-activity.css`, `glass-surface.css`, `glass-progress.css` | `usage/activity.static.js`, `usage/progress.static.js` | `progress.js`, `activity.js` |
-| `command-palette` | `glass-command.css`, `glass-modal.css`, `glass-button.css` | `usage/command.static.js`, `usage/dialog.js` | `modal.js`, `command.js`; `usage/dialog.js` |
+| `popover` | `glass-popover.css` | `usage/popup.static.js` | `popup.js`, `popover.js` |
 | `modal` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | `modal.js`; `usage/dialog.js` |
+| `tooltip` | `glass-tooltip.css`, `glass-button.css` | `usage/tooltip.static.js` | `tooltip.js` |
 | `alert` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | Core only; `usage/dialog.js` |
 | `sheet` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | `modal.js`; `usage/dialog.js` |
-| `surface` | `glass-surface.css` | No script | Core only |
+| `sweep` | `glass-sweep.css`, `glass-button.css` | No static copy | `sweep.js`; `usage/sweep.animated.js` |
+| `toast` | `glass-toast.css`, `glass-button.css` | No static copy | `toast.js`; `usage/toast.animated.js` |
+| `banner` | `glass-banner.css`, `glass-surface.css` | `usage/banner.static.js` | `banner.js` |
+| `badge` | `glass-badge.css`, `glass-button.css` | No script | `badge.js` |
 | `progress` | `glass-progress.css` | `usage/progress.static.js` | `progress.js` |
 | `spinner` | `glass-spinner.css` | No script | No engine |
-| `badge` | `glass-badge.css`, `glass-button.css` | No script | `badge.js` |
+| `skeleton` | `glass-skeleton.css` | No script | No engine |
+| `surface` | `glass-surface.css` | No script | Core only |
+| `avatar` | `glass-avatar.css` | No script | No engine |
+| `accordion` | `glass-accordion.css`, `glass-surface.css` | No script | Core only |
+| `nav-bar` | `glass-nav-bar.css` | No script | `nav-bar.js` |
+| `tab-bar` | `glass-tab-bar.css` | `usage/tab-bar.static.js` | `indicator.js` |
+| `sidebar` | `glass-sidebar.css` | No script | `indicator.js` |
+| `dock` | `glass-dock.css` | No script | `dock.js` |
+| `composer` | `glass-composer.css`, `glass-surface.css` | `usage/composer.static.js` | `composer.js` |
+| `toolbar` | `glass-toolbar.css` | `usage/toolbar.static.js` | `toolbar.js` |
+| `command-palette` | `glass-command.css`, `glass-modal.css`, `glass-button.css` | `usage/command.static.js`, `usage/dialog.js` | `modal.js`, `command.js`; `usage/dialog.js` |
+| `live-activity` | `glass-activity.css`, `glass-surface.css`, `glass-progress.css` | `usage/activity.static.js`, `usage/progress.static.js` | `progress.js`, `activity.js` |
 | `settings-list` | `glass-list.css`, `glass-surface.css`, `glass-toggle.css` | `usage/toggle.static.js` | `toggle.js` |
-| `sweep` | `glass-sweep.css`, `glass-button.css` | No static copy | `sweep.js`; `usage/sweep.animated.js` |
 
 ## Before you finish
 

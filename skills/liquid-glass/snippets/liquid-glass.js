@@ -26,11 +26,13 @@
  *       clear lens (is-lens) while held or travelling; horizontal bars can be scrubbed by
  *       dragging it; roving focus and arrow keys for tabs and radios, while links
  *       (aria-current="page") keep the tab order and a scrub released on one follows it.
+ *       A tab with aria-controls shows its role="tabpanel" and hides the others'.
  *       A tab bar's lens magnifies the tab under it; a sidebar's indicator trails like gel
  *   .glass-tabs--minimize  folds to icons while the page scrolls down (is-minimized)
  *   .glass-btn, [data-glass-press]
  *       liquid press: swells, follows a drag like a rubber band, wobbles back like gel
  *   .glass-btn--reveal icon button that opens into its word on a spring; a finger keeps it a moment
+ *   .glass-hold        confirms by being held: fills while it is, empties if it is let go
  *   .glass-tooltip     text tip that buds off its trigger as a droplet; Escape closes it
  *   .glass-fab         floating button whose actions bud off upward as a chain of droplets
  *   .glass-select
@@ -43,10 +45,15 @@
  *   .glass-date        date picker: a month grid inside a popover, with the ARIA grid keys
  *   .glass-toggle      aria-checked switching
  *   .glass-input       shakes like gel each time aria-invalid turns "true"; .glass-field__reveal
- *       shows and hides a password
+ *       shows and hides a password, .glass-field__clear empties a search bar
+ *   .glass-code        one-time code whose digits drop into their cells; shakes when refused
+ *   .glass-upload      lists the files its input holds and swells while some are dragged over it
+ *   .glass-pagination  arrows that press the page beside the current one; its mark is an indicator
+ *   .glass-banner      draws into its close button when dismissed
  *   .glass-composer    message field that grows like gel; Enter sends, suggestions fill it
  *   .glass-radio       the fill travels from the old choice to the new one
  *   .glass-slider      fill percentage and linked <output>
+ *   .glass-range       two values on one track; its thumbs fuse like drops when they meet
  *   .glass-progress    the fill follows aria-valuenow on a spring and its head swells
  *   .glass-stepper     the number rolls, press and hold repeats, the pill gives at a limit
  *   .glass-page-control the current dot travels as a worm; arrow keys
@@ -66,6 +73,8 @@
  *   LiquidGlass.sweep({ change, work, from, control, colors })
  *       a page that turns behind a wave of colour, inside a view transition (glass-sweep.css;
  *       ported from Liquid Glass UI and Distortion Waves, MIT); returns false when nothing plays
+ *   LiquidGlass.submit(el, work)
+ *       a .glass-submit that draws into a drop while work() is pending and opens with a tick
  *   LiquidGlass.search(el, { layers, onAction })
  *       a .glass-search that looks in several layers, buds them off its end as droplets and
  *       grows into its results (glass-search.css; ported from Liquid Glass UI, MIT)
@@ -85,9 +94,9 @@
  *   data-glass-auto="off"        skips auto-init; call LiquidGlass.init() yourself
  *
  * Events: 'glass:change' bubbles from indicators ({ item, value, index }), toggles
- * ({ checked }), selects ({ value, item }) and date pickers ({ value }); 'glass:select' from menus ({ value, item, checked })
+ * ({ checked }), range sliders ({ low, high }), selects ({ value, item }) and date pickers ({ value }); 'glass:select' from menus ({ value, item, checked })
  * and command palettes ({ value, item }), and floating action buttons ({ item, index }); 'glass:send' from composers ({ value }), which
- * keep their text when it is cancelled. Live activities fire 'glass:change' ({ open }).
+ * keep their text when it is cancelled; 'glass:hold' from hold buttons; 'glass:complete' from code fields ({ value }); 'glass:close' from banners, which stay when it is cancelled. Live activities fire 'glass:change' ({ open }).
  */
 (function (global) {
   'use strict';
@@ -874,7 +883,7 @@
     get supported() { return active; },
     /**
      * What the modules in js/ share: not a public API, and it may change in any release.
-     * The modules add select, sweep, toast, toaster, activity and search to LiquidGlass.
+     * The modules add select, submit, sweep, toast, toaster, activity and search to LiquidGlass.
      */
     _core: {
       html, mq, blockers, coarse, reducedMotion, isChromium, SVG_NS, num, resizeObserver,
@@ -933,6 +942,28 @@
     if (role === 'radio') return 'aria-checked';
     if (role === 'tab') return 'aria-selected';
     return 'aria-current';
+  }
+
+  /**
+   * Shows the panel of the chosen tab and hides the others', when the tabs name their panels
+   * with aria-controls. The panel comes in from the side its tab is on.
+   *
+   * @param {HTMLElement[]} tabs - The tabs of one tablist.
+   * @param {HTMLElement} tab - The chosen tab.
+   * @param {boolean} forward - Whether it comes after the tab it replaces.
+   */
+  function showPanel(tabs, tab, forward) {
+    tabs.forEach((other) => {
+      const id = other.getAttribute('aria-controls');
+      const panel = id && document.getElementById(id);
+      if (!panel || panel.getAttribute('role') !== 'tabpanel') return;
+      if (other === tab && liquidMotion()) {
+        panel.style.setProperty('--glass-tabs-from', forward ? '28px' : '-28px');
+        panel.style.setProperty('--glass-tabs-o', '0');
+        panel.style.setProperty('--glass-tabs-blur', '4px');
+      }
+      panel.hidden = other !== tab;
+    });
   }
 
   /**
@@ -1129,6 +1160,8 @@
      */
     function select(item, focus) {
       if (!item || item === current()) return;
+      const forward = items.indexOf(item) > items.indexOf(current());
+      if (item.getAttribute('role') === 'tab') showPanel(items, item, forward);
       items.forEach((other) => {
         setOn(other, other === item);
         if (roving) other.tabIndex = other === item ? 0 : -1;
@@ -1451,8 +1484,186 @@
     });
   }
 
+  /**
+   * Makes a .glass-field__clear button empty its field and hand the caret back to it, since
+   * the button goes away. The page hears a normal 'input' event, as if the text had been deleted.
+   *
+   * @param {HTMLElement} button - The .glass-field__clear.
+   */
+  function initClear(button) {
+    if (button.__glassClear) return;
+    const input = button.parentElement && button.parentElement.querySelector('.glass-input');
+    if (!input) return;
+    button.__glassClear = true;
+    button.addEventListener('click', () => {
+      input.value = '';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
+    });
+  }
+
   C.register('.glass-input', initInput);
   C.register('.glass-field__reveal', initReveal);
+  C.register('.glass-field__clear', initClear);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Code field: drops the digits of a .glass-code into their cells.
+ *
+ * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+
+  /* ── Code field ── */
+
+  /**
+   * Shows what a .glass-code's input holds in its cells, one digit each, and answers a refused
+   * code with a shake each time aria-invalid is set. Fires 'glass:complete' when it is full.
+   *
+   * @param {HTMLElement} el - The .glass-code.
+   */
+  function initCode(el) {
+    if (el.__glassCode) return;
+    const input = el.querySelector('.glass-code__input');
+    const cells = [...el.querySelectorAll('.glass-code__cell')];
+    if (!input || !cells.length) return;
+    el.__glassCode = true;
+    cells.forEach((cell, i) => cell.style.setProperty('--glass-code-i', i));
+
+    /** Marks the cell the caret is in. */
+    const point = () => {
+      const at = Math.min(input.selectionStart || 0, cells.length - 1);
+      cells.forEach((cell, i) => cell.classList.toggle('is-current', i === at));
+    };
+
+    /** Puts each digit in its cell. Only a digit that changed is made anew, so only it falls. */
+    const show = () => {
+      cells.forEach((cell, i) => {
+        const digit = input.value[i] || '';
+        if (cell.textContent.trim() === digit && (digit || !cell.firstChild)) return;
+        if (!digit) {
+          cell.replaceChildren();
+          return;
+        }
+        const drop = document.createElement('span');
+        drop.className = 'glass-code__digit';
+        drop.textContent = digit;
+        cell.replaceChildren(drop);
+      });
+      point();
+    };
+
+    input.addEventListener('input', () => {
+      if (input.inputMode === 'numeric' && /\D/.test(input.value)) {
+        const at = input.value.slice(0, input.selectionStart).replace(/\D/g, '').length;
+        input.value = input.value.replace(/\D/g, '');
+        input.setSelectionRange(at, at);
+      }
+      input.removeAttribute('aria-invalid');
+      el.classList.remove('is-accepted', 'is-refused');
+      show();
+      if (input.value.length === cells.length) {
+        el.dispatchEvent(new CustomEvent('glass:complete', { bubbles: true, detail: { value: input.value } }));
+      }
+    });
+    // The input's own letters do not sit under the cells, so the press picks the digit.
+    input.addEventListener('pointerdown', (e) => {
+      if (input.disabled || e.button !== 0) return;
+      e.preventDefault();
+      const at = cells.findIndex((cell) => e.clientX <= cell.getBoundingClientRect().right);
+      const from = Math.min(at < 0 ? cells.length : at, input.value.length);
+      input.focus();
+      input.setSelectionRange(from, Math.min(from + 1, input.value.length));
+      point();
+    });
+    document.addEventListener('selectionchange', () => { if (document.activeElement === input) point(); });
+    input.addEventListener('selectionchange', point);
+    if (input.form) input.form.addEventListener('reset', () => setTimeout(show, 0));
+
+    new MutationObserver(() => {
+      if (input.getAttribute('aria-invalid') !== 'true') return;
+      el.classList.remove('is-refused', 'is-accepted');
+      void el.offsetWidth;
+      el.classList.add('is-refused');
+    }).observe(input, { attributes: true, attributeFilter: ['aria-invalid'] });
+    show();
+  }
+
+  C.register('.glass-code', initCode);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * File upload: a .glass-upload that swells under dragged files and lists the ones it holds.
+ *
+ * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+
+  /* ── File upload ── */
+
+  /**
+   * Writes a file size the way a person reads it.
+   *
+   * @param {number} bytes - The size in bytes.
+   * @return {string} The size in B, KB or MB, in the reader's number format.
+   */
+  function fileSize(bytes) {
+    if (bytes < 1000) return bytes + ' B';
+    const kb = bytes / 1000;
+    if (kb < 1000) return Math.round(kb).toLocaleString() + ' KB';
+    return (kb / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' MB';
+  }
+
+  /**
+   * Lists the files a .glass-upload's input holds, and sets .is-over while something is
+   * dragged over it. The input itself takes the drop, so the files are the form's own.
+   *
+   * @param {HTMLElement} el - The .glass-upload.
+   */
+  function initUpload(el) {
+    if (el.__glassUpload) return;
+    const input = el.querySelector('.glass-upload__input');
+    const list = el.querySelector('.glass-upload__list');
+    if (!input) return;
+    el.__glassUpload = true;
+    const over = (on) => el.classList.toggle('is-over', on);
+    input.addEventListener('dragenter', () => { if (!input.disabled) over(true); });
+    input.addEventListener('dragleave', () => over(false));
+    input.addEventListener('drop', () => over(false));
+
+    const show = () => {
+      if (!list) return;
+      list.replaceChildren(...[...input.files].map((file, i) => {
+        const row = document.createElement('li');
+        row.className = 'glass-upload__file';
+        row.style.setProperty('--glass-upload-i', i);
+        const name = document.createElement('span');
+        name.className = 'glass-upload__name';
+        name.textContent = file.name;
+        const size = document.createElement('span');
+        size.className = 'glass-upload__size';
+        size.textContent = fileSize(file.size);
+        row.append(name, size);
+        return row;
+      }));
+    };
+    input.addEventListener('change', show);
+    // A reset empties the input after its event.
+    if (input.form) input.form.addEventListener('reset', () => setTimeout(show, 0));
+    show();
+  }
+
+  C.register('.glass-upload', initUpload);
 })(typeof window !== 'undefined' ? window : this);
 
 /**
@@ -1741,6 +1952,190 @@
   }
 
   C.register('input.glass-slider', initSlider);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Range slider: two thumbs on one track that fuse like drops, for .glass-range.
+ *
+ * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { num, liquidMotion, spring, aim, animate, clamp01, SVG_NS } = C;
+
+  /* ── Range slider ── */
+
+  /** Each thumb after its value: quick, with a touch of overshoot. */
+  const SPRING_RANGE = { w: 34, z: 0.72 };
+  /** Track shares per second at which a thumb is stretched the most. */
+  const RANGE_FAST = 3;
+  /** The most a thumb stretches along its way. */
+  const RANGE_STRETCH = 0.3;
+  /** How far the pointer must move (px) to tell which of two thumbs in one place it takes. */
+  const RANGE_PART = 2;
+  const GOO_ID = 'glass-range-goo';
+
+  /** Adds the filter that melts near thumbs into one and opens the held one, once per page. */
+  function addGoo() {
+    if (document.getElementById(GOO_ID)) return;
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('width', '0');
+    svg.setAttribute('height', '0');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    // Blurred, two near shapes overlap; the steep alpha curve gives the sum a hard edge again:
+    // that is the neck, and the sharp thumbs go back on top of it. A held thumb is painted red
+    // (alpha without green), and its shape is cut out of the white for the lens to show in.
+    svg.innerHTML = '<filter id="' + GOO_ID + '" x="-10%" y="-60%" width="120%" height="220%" color-interpolation-filters="sRGB">' +
+      '<feGaussianBlur in="SourceAlpha" stdDeviation="4"/>' +
+      '<feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 20 -8" result="neck"/>' +
+      '<feColorMatrix in="SourceAlpha" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0" result="thumbs"/>' +
+      '<feMerge result="white"><feMergeNode in="neck"/><feMergeNode in="thumbs"/></feMerge>' +
+      '<feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 -1 0 1 0"/>' +
+      '<feMorphology operator="dilate" radius="1" result="held"/>' +
+      '<feComposite in="white" in2="held" operator="out"/>' +
+      '</filter>';
+    document.body.appendChild(svg);
+  }
+
+  /**
+   * Runs a .glass-range: keeps its two inputs in order, its fill, thumbs and <output> in step
+   * with them, and lets a press anywhere on the track take the nearest thumb.
+   *
+   * @param {HTMLElement} el - The .glass-range.
+   */
+  function initRange(el) {
+    if (el.__glassRange) return;
+    const inputs = [...el.querySelectorAll('.glass-range__input')];
+    const thumbs = [...el.querySelectorAll('.glass-range__thumb')];
+    if (inputs.length !== 2 || thumbs.length !== 2) return;
+    el.__glassRange = true;
+    const wrap = el.closest('.glass-slider-wrap');
+    const output = wrap && wrap.querySelector('output');
+    const min = num(inputs[0].min, 0);
+    const span = num(inputs[0].max, 100) - min || 1;
+    const gap = num(el.dataset.gap, 0);
+    const share = (i) => (num(inputs[i].value, min) - min) / span;
+    const st = { frame: 0, springs: [spring(share(0), SPRING_RANGE), spring(share(1), SPRING_RANGE)] };
+
+    // The clear lens of the held thumb, over the filter. It stays with it while it fades.
+    const lens = document.createElement('span');
+    lens.className = 'glass-range__lens';
+    lens.setAttribute('aria-hidden', 'true');
+    el.append(lens);
+    let lensAt = 0;
+
+    const render = () => {
+      st.springs.forEach((s, i) => {
+        el.style.setProperty(i ? '--glass-range-hi' : '--glass-range-lo', clamp01(s.x).toFixed(4));
+        const pull = Math.min(1, Math.abs(s.v) / RANGE_FAST) * RANGE_STRETCH;
+        (i === lensAt ? [thumbs[i], lens] : [thumbs[i]]).forEach((t) => {
+          t.style.setProperty('--glass-range-sx', (1 + pull).toFixed(3));
+          t.style.setProperty('--glass-range-sy', (1 - pull * 0.5).toFixed(3));
+        });
+        if (i === lensAt) lens.style.setProperty('--glass-range-at', clamp01(s.x).toFixed(4));
+      });
+    };
+
+    /** Follows the inputs' values, on springs where motion is allowed. */
+    const sync = () => {
+      if (output) {
+        const dress = (v) => (el.dataset.prefix || '') + v + (el.dataset.suffix || '');
+        output.textContent = dress(inputs[0].value) + ' \u2013 ' + dress(inputs[1].value);
+      }
+      el.classList.toggle('is-far', share(0) > 0.5);
+      st.springs.forEach((s, i) => aim(s, share(i)));
+      if (liquidMotion()) {
+        animate(st, st.springs, render);
+        return;
+      }
+      st.springs.forEach((s) => { s.x = s.to; s.v = 0; });
+      render();
+    };
+
+    /** Holds an input on its own side of the other one. */
+    const hold = (i) => {
+      const other = num(inputs[1 - i].value, min);
+      const value = num(inputs[i].value, min);
+      if (i === 0 && value > other - gap) inputs[0].value = other - gap;
+      if (i === 1 && value < other + gap) inputs[1].value = other + gap;
+    };
+
+    inputs.forEach((input, i) => input.addEventListener('input', () => {
+      hold(i);
+      sync();
+      el.dispatchEvent(new CustomEvent('glass:change', {
+        bubbles: true,
+        detail: { low: num(inputs[0].value, min), high: num(inputs[1].value, min) },
+      }));
+    }));
+
+    el.addEventListener('keydown', () => el.classList.remove('is-pointed'));
+    el.addEventListener('focusout', () => el.classList.remove('is-pointed'));
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || inputs[0].disabled) return;
+      e.preventDefault();
+      const box = el.getBoundingClientRect();
+      const w = thumbs[0].offsetWidth;
+      const at = (x) => clamp01((x - box.left - w / 2) / (box.width - w));
+      const near = [0, 1].map((i) => Math.abs(at(e.clientX) - share(i)));
+      // Two thumbs in one place: which one it is depends on where the pointer goes.
+      let held = share(0) === share(1) ? -1 : (near[0] <= near[1] ? 0 : 1);
+      const take = () => {
+        lensAt = held;
+        render();
+        thumbs[held].classList.add('is-held');
+        lens.classList.add('is-held');
+        inputs[held].focus({ preventScroll: true });
+        el.classList.add('is-pointed');
+      };
+      const move = (x) => {
+        if (held < 0) {
+          if (Math.abs(x - e.clientX) < RANGE_PART) return;
+          held = x < e.clientX ? 0 : 1;
+          take();
+        }
+        const before = inputs[held].value;
+        inputs[held].value = min + at(x) * span;
+        hold(held);
+        if (inputs[held].value !== before) inputs[held].dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      if (held >= 0) {
+        take();
+        move(e.clientX);
+      } else if (near[0] * (box.width - w) > w / 2) {
+        // Pressed away from both: the one on that side comes.
+        held = at(e.clientX) < share(0) ? 0 : 1;
+        take();
+        move(e.clientX);
+      }
+      const follow = (ev) => { if (ev.pointerId === e.pointerId) move(ev.clientX); };
+      const end = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        document.removeEventListener('pointermove', follow);
+        document.removeEventListener('pointerup', end);
+        document.removeEventListener('pointercancel', end);
+        if (held < 0) return;
+        thumbs[held].classList.remove('is-held');
+        lens.classList.remove('is-held');
+        inputs[held].dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      document.addEventListener('pointermove', follow);
+      document.addEventListener('pointerup', end);
+      document.addEventListener('pointercancel', end);
+    });
+    if (inputs[0].form) inputs[0].form.addEventListener('reset', () => setTimeout(sync, 0));
+
+    addGoo();
+    el.classList.add('is-driven', 'is-liquid');
+    sync();
+  }
+
+  C.register('.glass-range', initRange);
 })(typeof window !== 'undefined' ? window : this);
 
 /**
@@ -2245,6 +2640,48 @@
 })(typeof window !== 'undefined' ? window : this);
 
 /**
+ * Pagination: the arrows of a .glass-pagination. Its sliding mark comes from indicator.js.
+ *
+ * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+
+  /* ── Pagination ── */
+
+  /**
+   * Makes the arrow buttons of a .glass-pagination press the page next to the current one, so
+   * its link is followed and its mark slides as if it had been pressed, and marks an arrow with
+   * nowhere to go as disabled. Arrows that are links are left alone.
+   *
+   * @param {HTMLElement} el - The .glass-pagination.
+   */
+  function initPagination(el) {
+    if (el.__glassPagination) return;
+    el.__glassPagination = true;
+    const pages = [...el.querySelectorAll('.glass-pagination__page')];
+    const steps = [...el.querySelectorAll('button.glass-pagination__step[data-step]')];
+    const beside = (step) => pages[pages.findIndex((p) => p.getAttribute('aria-current') === 'page') + Number(step.dataset.step)];
+    const sync = () => steps.forEach((step) => {
+      if (beside(step)) step.removeAttribute('aria-disabled');
+      else step.setAttribute('aria-disabled', 'true');
+    });
+    steps.forEach((step) => step.addEventListener('click', () => {
+      const page = beside(step);
+      if (page) page.click();
+    }));
+    el.addEventListener('glass:change', sync);
+    sync();
+  }
+
+  C.register('.glass-pagination', initPagination);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
  * Reveal button: an icon .glass-btn--reveal that opens into its word on a spring, and keeps it a
  * moment after a finger lifts.
  *
@@ -2335,6 +2772,216 @@
   }
 
   C.register('.glass-btn--reveal', initReveal);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Submit button: runs a piece of work and shows it on a .glass-submit.
+ *
+ * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+
+  /* ── Submit button ── */
+
+  /** The least time the ring shows (ms), so quick work does not flash. */
+  const SUBMIT_BUSY_MIN = 600;
+  /** How long the tick stays before the button is itself again (ms). */
+  const SUBMIT_DONE_HOLD = 1500;
+  /** How long the shake of a refused try lasts (ms), as in glass-submit.css. */
+  const SUBMIT_REFUSE = 560;
+  /** How long the button takes to open again (ms): the CSS spring, settled. */
+  const SUBMIT_OPEN = 650;
+
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+  /**
+   * Runs some work and shows it on a submit button: it draws into a drop while the work is
+   * pending, then opens again with a tick, or with a shake when it fails. While it works, a
+   * second call does nothing but return the first one's promise.
+   *
+   * @param {HTMLElement} el - The .glass-submit, or anything inside it.
+   * @param {function(): (Promise|*)} work - Starts the work; its promise is waited for.
+   * @return {Promise<boolean>} Resolves when the work ends: true if it went well.
+   */
+  function submit(el, work) {
+    const root = el.closest('.glass-submit');
+    if (root.__glassSubmit) return root.__glassSubmit;
+    const button = root.querySelector('.glass-submit__btn');
+    const status = root.querySelector('.glass-submit__status');
+    const say = (text) => { if (status) status.textContent = text || ''; };
+
+    // The measured width goes in at once and is laid out: it is where the spring starts from.
+    root.style.transition = 'none';
+    root.style.setProperty('--glass-submit-w', button.offsetWidth + 'px');
+    root.classList.add('is-sized');
+    void button.offsetWidth;
+    root.style.removeProperty('transition');
+    root.classList.add('is-busy');
+    button.setAttribute('aria-disabled', 'true');
+    say(root.dataset.busy);
+
+    const rest = async (ok) => {
+      if (ok) {
+        await wait(SUBMIT_DONE_HOLD);
+        root.classList.remove('is-done');
+      } else {
+        await wait(SUBMIT_REFUSE);
+        root.classList.remove('is-refused');
+      }
+      await wait(SUBMIT_OPEN);
+      root.classList.remove('is-sized');
+      root.style.removeProperty('--glass-submit-w');
+      button.removeAttribute('aria-disabled');
+      say('');
+      root.__glassSubmit = null;
+    };
+
+    root.__glassSubmit = Promise.all([new Promise((done) => done(work())), wait(SUBMIT_BUSY_MIN)])
+      .then(() => true, () => false)
+      .then((ok) => {
+        root.classList.remove('is-busy');
+        root.classList.add(ok ? 'is-done' : 'is-refused');
+        say(ok ? root.dataset.done : root.dataset.error);
+        rest(ok);
+        return ok;
+      });
+    return root.__glassSubmit;
+  }
+
+  C.expose('submit', submit);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Hold button: a .glass-hold that confirms when it is held long enough.
+ *
+ * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+
+  /* ── Hold button ── */
+
+  /** How far outside the button a held pointer may wander (px) before the hold is dropped. */
+  const HOLD_SLACK = 24;
+  /** How long a press with no hold behind it waits for its second press (ms). */
+  const HOLD_ARMED = 5000;
+  /** How long the button stays full, saying it is done (ms). */
+  const HOLD_DONE = 1400;
+
+  /**
+   * Reads how long a hold takes from the button's --glass-hold-time.
+   *
+   * @param {HTMLElement} el - The .glass-hold.
+   * @return {number} The time in milliseconds.
+   */
+  function holdTime(el) {
+    const raw = getComputedStyle(el).getPropertyValue('--glass-hold-time').trim();
+    const n = C.num(raw, 1200);
+    return /[^m]s$/.test(raw) ? n * 1000 : n;
+  }
+
+  /**
+   * Times the hold of a .glass-hold, from a pointer or from Enter and Space, and fires
+   * 'glass:hold' when it is complete. A click with no hold behind it, as a screen reader or a
+   * switch sends, asks first and confirms on the second one.
+   *
+   * @param {HTMLButtonElement} el - The .glass-hold.
+   */
+  function initHold(el) {
+    if (el.__glassHold) return;
+    el.__glassHold = true;
+    const texts = [...el.querySelectorAll('.glass-hold__label, .glass-hold__fill')];
+    const label = texts.length ? texts[0].textContent : '';
+    let timer = 0;
+    let key = '';
+    let busy = false;
+
+    const say = (text) => texts.forEach((t) => { t.textContent = text || label; });
+    const off = () => el.disabled || el.getAttribute('aria-disabled') === 'true';
+
+    const drop = () => {
+      clearTimeout(timer);
+      key = '';
+      el.classList.remove('is-holding', 'is-armed');
+      el.style.removeProperty('min-width');
+      say('');
+    };
+
+    const complete = () => {
+      drop();
+      busy = true;
+      // The words change; the button keeps its size.
+      el.style.minWidth = el.offsetWidth + 'px';
+      el.classList.add('is-held');
+      say(el.dataset.done);
+      timer = setTimeout(() => {
+        busy = false;
+        el.classList.remove('is-held');
+        drop();
+      }, HOLD_DONE);
+      el.dispatchEvent(new CustomEvent('glass:hold', { bubbles: true }));
+    };
+
+    const start = () => {
+      drop();
+      el.classList.add('is-holding');
+      timer = setTimeout(complete, holdTime(el));
+    };
+
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || busy || off()) return;
+      const box = el.getBoundingClientRect();
+      start();
+      const end = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        if (ev.type === 'pointermove' &&
+            ev.clientX > box.left - HOLD_SLACK && ev.clientX < box.right + HOLD_SLACK &&
+            ev.clientY > box.top - HOLD_SLACK && ev.clientY < box.bottom + HOLD_SLACK) return;
+        ['pointermove', 'pointerup', 'pointercancel'].forEach((t) => document.removeEventListener(t, end));
+        if (!busy) drop();
+      };
+      ['pointermove', 'pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, end));
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      // Without this the key would click: at once, or as it lifts.
+      e.preventDefault();
+      if (e.repeat || busy || key || off()) return;
+      start();
+      key = e.key;
+    });
+    el.addEventListener('keyup', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (e.key === key && !busy) drop();
+    });
+    el.addEventListener('blur', () => { if (!busy) drop(); });
+    // A long press on a touch screen would open the system's menu over the button.
+    el.addEventListener('contextmenu', (e) => { if (el.classList.contains('is-holding')) e.preventDefault(); });
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (e.detail !== 0 || busy || off()) return;
+      if (el.classList.contains('is-armed')) {
+        complete();
+        return;
+      }
+      drop();
+      el.classList.add('is-armed');
+      say(el.dataset.confirm);
+      timer = setTimeout(drop, HOLD_ARMED);
+    });
+  }
+
+  C.register('.glass-hold', initHold);
 })(typeof window !== 'undefined' ? window : this);
 
 /**
@@ -2682,6 +3329,62 @@
   }
 
   C.register('.glass-badge', initBadge);
+})(typeof window !== 'undefined' ? window : this);
+
+/**
+ * Banner: a .glass-banner that draws into its close button when it is dismissed.
+ *
+ * Liquid Glass Components v3.1.0. MIT License. https://github.com/jcm-developer/liquid-glass-components
+ * Part of liquid-glass.js. Load after core.js, or use liquid-glass.js, which holds every
+ * module in order.
+ */
+(function (global) {
+  'use strict';
+  const C = global.LiquidGlass && global.LiquidGlass._core;
+  if (!C) return;
+  const { liquidMotion } = C;
+
+  /* ── Banner ── */
+
+  /** How long the banner takes to leave (ms); it covers the transitions of .is-closing. */
+  const BANNER_EXIT = 480;
+
+  /**
+   * Dismisses a .glass-banner from its close button: fires 'glass:close', which can be
+   * cancelled, then lets the CSS draw it into the button (.is-closing) and hides it.
+   *
+   * @param {HTMLElement} el - The .glass-banner.
+   */
+  function initBanner(el) {
+    if (el.__glassBanner) return;
+    const close = el.querySelector('.glass-banner__close');
+    if (!close) return;
+    el.__glassBanner = true;
+    let leaving = false;
+    const done = () => {
+      el.hidden = true;
+      el.classList.remove('is-closing');
+      el.style.height = '';
+      leaving = false;
+    };
+    close.addEventListener('click', () => {
+      if (leaving) return;
+      if (!el.dispatchEvent(new CustomEvent('glass:close', { bubbles: true, cancelable: true }))) return;
+      if (!liquidMotion()) {
+        done();
+        return;
+      }
+      leaving = true;
+      // A height in pixels is what the transition to 0 starts from.
+      el.style.height = el.offsetHeight + 'px';
+      void el.offsetHeight;
+      el.classList.add('is-closing');
+      el.style.height = '0px';
+      setTimeout(done, BANNER_EXIT);
+    });
+  }
+
+  C.register('.glass-banner', initBanner);
 })(typeof window !== 'undefined' ? window : this);
 
 /**

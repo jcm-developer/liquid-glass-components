@@ -42,6 +42,28 @@
   }
 
   /**
+   * Shows the panel of the chosen tab and hides the others', when the tabs name their panels
+   * with aria-controls. The panel comes in from the side its tab is on.
+   *
+   * @param {HTMLElement[]} tabs - The tabs of one tablist.
+   * @param {HTMLElement} tab - The chosen tab.
+   * @param {boolean} forward - Whether it comes after the tab it replaces.
+   */
+  function showPanel(tabs, tab, forward) {
+    tabs.forEach((other) => {
+      const id = other.getAttribute('aria-controls');
+      const panel = id && document.getElementById(id);
+      if (!panel || panel.getAttribute('role') !== 'tabpanel') return;
+      if (other === tab && liquidMotion()) {
+        panel.style.setProperty('--glass-tabs-from', forward ? '28px' : '-28px');
+        panel.style.setProperty('--glass-tabs-o', '0');
+        panel.style.setProperty('--glass-tabs-blur', '4px');
+      }
+      panel.hidden = other !== tab;
+    });
+  }
+
+  /**
    * Adds a sliding selection indicator to a tab bar, segmented control or sidebar, with
    * roving focus and arrow keys for tab and radio groups.
    *
@@ -235,6 +257,8 @@
      */
     function select(item, focus) {
       if (!item || item === current()) return;
+      const forward = items.indexOf(item) > items.indexOf(current());
+      if (item.getAttribute('role') === 'tab') showPanel(items, item, forward);
       items.forEach((other) => {
         setOn(other, other === item);
         if (roving) other.tabIndex = other === item ? 0 : -1;

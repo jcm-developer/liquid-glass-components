@@ -1,0 +1,88 @@
+/**
+ * Hold Button: confirms by being held. The glass fills while you hold it and empties if you let go.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-button.css. Needs a script to time the hold: usage/hold.static.js, or liquid-glass.js (refraction, liquid press).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <button class="glass-btn glass-hold glass-hold--danger" type="button" data-confirm="Press again to delete" data-done="Deleted" data-refract>
+ *     <span class="glass-hold__label">Hold to delete</span>
+ *     <span class="glass-hold__fill" aria-hidden="true">Hold to delete</span>
+ *   </button>
+ *
+ *   Listen for glass:hold, never for click: a tap does nothing. The fill repeats the label, so
+ *   the words turn white where the colour has reached them. The label must say to hold.
+ *
+ *   Enter and Space hold it from the keyboard. A press with no hold behind it, as a screen
+ *   reader or a switch sends, asks once with data-confirm and confirms on the second press.
+ *   data-done is what the button says for a moment afterwards.
+ *
+ *   --glass-hold-time (1200ms) is how long the hold takes. The script adds is-holding,
+ *   is-armed and is-held.
+ */
+
+/* ── Base ── */
+
+.glass-hold {
+  --glass-hold-time: 1200ms;
+  --glass-hold-fill: var(--glass-accent);
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+.glass-hold--danger { --glass-hold-fill: var(--glass-danger-fill); }
+
+/* The colour, with the label in white on it. It is cut to a capsule whose round front moves
+   along the button; let go, and it runs back. */
+.glass-hold__fill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--glass-hold-fill);
+  color: #ffffff;
+  text-shadow: none;
+  pointer-events: none;
+  clip-path: inset(0 100% 0 0 round var(--glass-control-height));
+  transition: clip-path 380ms var(--glass-easing-smooth);
+}
+.glass-hold.is-holding .glass-hold__fill {
+  clip-path: inset(0 0 0 0 round var(--glass-control-height));
+  transition: clip-path var(--glass-hold-time) linear;
+}
+.glass-hold.is-armed .glass-hold__fill,
+.glass-hold.is-held .glass-hold__fill {
+  clip-path: inset(0 0 0 0 round var(--glass-control-height));
+}
+
+/* Held from the keyboard it swells as under a finger */
+.glass-hold.is-holding { scale: var(--glass-press-scale); }
+
+/* Full: it gives once, like a drop that has taken all it can */
+.glass-hold.is-held { animation: glass-hold-full 620ms ease-out; }
+@keyframes glass-hold-full {
+  0% { scale: var(--glass-press-scale); }
+  25% { scale: 1.16 0.92; }
+  50% { scale: 0.97 1.05; }
+  75% { scale: 1.02 0.98; }
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-hold__fill { box-shadow: none; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-hold__fill { outline: 2px solid currentColor; outline-offset: -2px; }
+}
+
+/* The fill still moves: it is how long is left, not decoration */
+@media (prefers-reduced-motion: reduce) {
+  .glass-hold__fill { transition: none; }
+  .glass-hold.is-holding { scale: 1; }
+  .glass-hold.is-held { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-hold__fill { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}

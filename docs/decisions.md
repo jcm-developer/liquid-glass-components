@@ -385,3 +385,44 @@ Consequences: they need that component's stylesheet too, which `catalog.json` an
 say, and a control placed inside them turns flat with no new rule. Their file can load before
 the one it builds on, so an override of the same property needs a selector that wins by
 specificity (`.glass-surface.glass-list`), not by order.
+
+## D30. The catalogue separates components from compositions (2026-12-22)
+
+Status: accepted
+
+Context: the gallery grouped its 36 entries by subject, so a checkbox and a composer sat side by
+side as equals, and some basics of any page (tabs, pagination, an accordion, a plain search bar)
+were missing or hidden inside another card.
+
+Decision: every catalogue section belongs to a group. `components` holds single pieces with one
+job; `compositions` holds what joins several pieces or fills a whole part of a page, and each
+says what it is made of (`parts`). Two rules place an entry: what it is decides, not how it
+moves (Reveal Button and the FAB are buttons), and every family has its plain version, with the
+richer ones beside it as entries of their own. So Password, Textarea and Search Bar have their
+cards though they share a stylesheet with Input, which narrows D23: a variant is an entry when
+a visitor would look for it by name. Surface is shown as Card for the same reason.
+
+Rejected: a table and a plain link (they are content, and glass is for the chrome, D2), a
+divider and a rating (nothing the material adds).
+
+Consequences: the existing class names, files and engine API stay as they were; the catalogue's
+section ids changed. The counts are given per group.
+
+## D31. Submit, Hold, Code Field and Range Slider join; compositions step back (2026-12-22)
+
+Status: accepted
+
+Context: with the basic pieces apart (D30), four that real pages need were missing, each with a
+state a plain control cannot show: work in progress, a press that cannot be undone, a one-time
+code and a pair of limits. The compositions were not at the level of the basic pieces.
+
+Decision: `glass-submit`, `glass-hold`, `glass-code` and `glass-range` are entries with files of
+their own, since each has its own script. All keep native controls underneath (a button, one
+input, two range inputs). Every composition is `hidden`: it ships and is documented, but the
+landing and the counts leave it out until it is redone.
+
+Rejected: a busy variant of Button (its states need markup and a wrapper), one input per digit
+(it breaks pasting and the code a phone offers), a split button and a tag field (too close to
+Menu and Chip for now).
+
+Consequences: `check-docs.mjs` lets a group with nothing to show go unmentioned.

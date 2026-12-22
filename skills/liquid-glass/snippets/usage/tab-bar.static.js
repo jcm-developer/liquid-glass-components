@@ -1,5 +1,6 @@
 // Static tab bar. Links: a press moves aria-current="page", for pages that change without a
-// reload. Tabs (role="tab"): a press or the arrow keys move aria-selected, with no sliding.
+// reload. Tabs (role="tab"): a press or the arrow keys move aria-selected and show that
+// tab's panel, with no sliding.
 document.querySelectorAll('.glass-tabs').forEach((bar) => {
   const tabs = [...bar.querySelectorAll('.glass-tabs__tab')];
   if (!tabs.some((t) => t.getAttribute('role') === 'tab')) {
@@ -17,6 +18,8 @@ document.querySelectorAll('.glass-tabs').forEach((bar) => {
     tabs.forEach((t) => {
       t.setAttribute('aria-selected', String(t === tab));
       t.tabIndex = t === tab ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (panel) panel.hidden = t !== tab;
     });
     tab.focus();
   };

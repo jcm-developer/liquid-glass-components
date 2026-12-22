@@ -114,6 +114,22 @@ also replays the CSS condense of the `.glass-field__error` that `aria-errormessa
 `aria-describedby` names. `initReveal` flips the input's `type` and the button's
 `aria-pressed` and keeps the caret.
 
+**Submit buttons.** `submit(el, work)` calls `work` only when the button is idle, so a second
+press cannot send twice; it takes a function, not a promise, for that reason. It shows the ring
+for `SUBMIT_BUSY_MIN` at least, and resolves to whether the work went well.
+
+**Hold buttons.** `initHold` starts the time on a pointer or on Enter and Space, and drops it
+when the pointer lifts, wanders `HOLD_SLACK` outside, or focus leaves. It cancels every click,
+so a tap on a submit button sends nothing, and fires `glass:hold` when the time is up.
+
+**Code fields.** `initCode` copies the input's value to the cells and remakes only the digits
+that changed, so only they fall. A press picks the digit under it (the input's own letters are
+not where the cells are), and typing clears `aria-invalid`.
+
+**Range sliders.** `initRange` takes the press itself (`is-driven` turns the native thumbs'
+pointer off): the nearest thumb goes to it, and of two in one place the one on the side the
+pointer moves to. The thumbs follow their values on `SPRING_RANGE` and stretch with speed.
+
 **Composer.** `initComposer` sends on Enter (`requestSubmit`; not while an input method
 composes, not on a touch keyboard), turns the submit of a `.glass-composer` without `action`
 into a cancelable `glass:send` (`{ value }`) and then empties the field. The field's height
@@ -332,19 +348,26 @@ selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlas
 |---|---|---|
 | `indicator.js` | `data-glass-indicator` containers, `.glass-tabs--minimize`, `select()` | core |
 | `toggle.js` | `.glass-toggle` | core |
-| `input.js` | `.glass-input`, `.glass-field__reveal` | core |
+| `input.js` | `.glass-input`, `.glass-field__reveal`, `.glass-field__clear` | core |
+| `code.js` | `.glass-code` | core |
+| `upload.js` | `.glass-upload` | core |
 | `composer.js` | `.glass-composer` | core |
 | `radio.js` | `.glass-radio` | core |
 | `slider.js` | `input.glass-slider` | core |
+| `range.js` | `.glass-range` | core |
 | `progress.js` | `.glass-progress` | core |
 | `stepper.js` | `.glass-stepper` | core |
 | `dock.js` | `.glass-dock` | core |
 | `nav-bar.js` | `.glass-nav-bar` | core |
 | `page-control.js` | `.glass-page-control` | core |
+| `pagination.js` | `.glass-pagination` (its arrows) | core (`indicator.js` for the mark) |
 | `reveal.js` | `.glass-btn--reveal` | core |
+| `submit.js` | `submit()` | core |
+| `hold.js` | `.glass-hold` | core |
 | `tooltip.js` | `.glass-tooltip` | core |
 | `fab.js` | `.glass-fab` | core |
 | `badge.js` | `.glass-badge` | core |
+| `banner.js` | `.glass-banner` | core |
 | `context-menu.js` | `.glass-context` | core |
 | `modal.js` | `.glass-modal` | core |
 | `command.js` | `.glass-command` | core (`modal.js` for the grow) |

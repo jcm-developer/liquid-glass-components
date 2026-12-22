@@ -47,7 +47,7 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
 ## Sections
 
 1. **Nav.** Transparent at the top; past 40px of scroll it contracts into a centred pill with a
-   blur (`.nav.scrolled`). Below 760px the links move into a menu: a native popover
+   blur (`.nav.scrolled`). Below 900px the links move into a menu: a native popover
    (`#nav-menu`, opened by `popovertarget`), so Escape and outside clicks close it for free.
    - The brand is the wordmark alone, "Liquid Glass" in tinted liquid glass, with no symbol
      beside it. It is two images in `site/brand/` (`wordmark-dark.png`, `wordmark-light.png`)
@@ -85,15 +85,21 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
    - Beside it, a row per browser family says where refraction runs and where the blur
      fallback does. When the engine is off (`html:not(.glass-refraction)`) a note says the
      visitor is seeing the fallback on both sides.
-5. **Components.** Every component on its own mini wallpaper, in one section per catalogue
-   section (Actions, Inputs, Navigation, Menus and overlays, Surfaces and effects), in
-   catalogue order. Each section opens with a ruled heading (`.g-head`): the name, a count and
+5. **Components** (`#components`). The basic pieces, one mini wallpaper per card, in one
+   section per catalogue section and in catalogue order: Buttons, Fields, Choices, Navigation,
+   Menus and overlays, Feedback and Content. The compositions
+   ([components.md](../domains/components.md#the-catalogue)) are all `hidden` for now, so their
+   numbered section, its nav links and its count are gone too; a catalogue section with nothing
+   to show has none here. When they come back they go in a `#compositions` section of their own
+   after this one, on the aurora wallpaper, each card with a line saying what it is made of
+   (`.g-parts`, the catalogue's `parts`), and the engine starts them as it does `#components`.
+   Each section opens with a ruled heading (`.g-head`): the name, a count and
    one line on what its components have in common. There is no in-page menu of the sections:
    the headings are enough, and a second sticky bar under the nav crowded the page.
    "Code" opens a drawer with the component's animated and
    static copies (animated first, and shown by default), each as HTML, CSS and JS, and "Copy all"
    ([components.md](../domains/components.md#usage-files-and-the-two-copies)). A component with
-   one version (Search, Date Picker, Toast, Checkbox, Spinner) shows no version switch, and the note under
+   one version (Live Search, Date Picker, Toast, Checkbox, Spinner, Skeleton, Avatar) shows no version switch, and the note under
    the bar says why. Above the code,
    a sandboxed iframe (`#drawer-preview`, `showPreview`) renders the copy shown, so the visitor
    sees what the snippet gives before pasting it. The page it renders is `page()` in
@@ -110,24 +116,30 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
      one is). Any count works; `check-docs.mjs` fails on a span class, a dense flow, or a
      section whose cards or count differ from `catalog.json`.
    - Which card the rule widens is chosen through the catalogue order, not a class: each
-     section is ordered so the widened slots hold demos that use the width (Sidebar in
-     Navigation, Command Palette and Sheet in Menus and overlays, Settings List in Surfaces and
-     effects; Inputs fills its rows, so it has none). A section of exactly four
-     is two by two from 1024px (`.gallery:has(> .g-card:nth-child(4):last-child)`), since the
-     rule would widen two cards with little to fill them. After adding a component, check
+     section is ordered so the widened slots hold demos that use the width (Modal
+     and Sheet in Menus and overlays; the other sections fill their rows). A section of
+     exactly four is two by two from 1024px, and one of two is halves
+     (`.gallery:has(> .g-card:is(:nth-child(2), :nth-child(4)):last-child)`), since the rule
+     would widen cards with little to fill them. After adding a component, check
      which cards end up wide and reorder the section if they look empty.
    - Nothing crosses a stage's edge, at rest or open, at any width: the stage clips, so a panel
      that does not fit reads as cut. The stage's one grid column is `minmax(0, 1fr)`, so a
      component's `max-width: 100%` holds. Check it at 1440, 1024, 820 and 390 after changing a
      card.
-   - A component that opens downward uses `g-stage--drop`: its trigger sits near the top so the
-     open panel stays inside the stage. The rest are centred.
-   - One wallpaper per section, never shared between sections, so the colour tells the
-     visitor which group they are in: Actions sunset, Inputs ocean, Navigation aurora, Menus
-     and overlays dusk, Surfaces and effects mono. No card departs from its section's
+   - A basic component stands alone and centred on its stage: no label above it, no hint under
+     it, no sample row around it, since the card's title already names it (an `aria-label` names
+     it for assistive technology). What stays is what the component is made of or cannot work
+     without: a checkbox's text, a tooltip's button, a context menu's photo.
+   - What opens stays centred too. Its wrapper, `.recentre`, moves with the "Demos that open"
+     script: a select, a menu or a FAB rides on a spring until button and panel are centred as
+     one, and Live Search is followed frame by frame. A popover needs no wrapper, since
+     it grows from the middle of its own button. The sheet alone sits on the bottom edge.
+   - The colour tells the visitor where they are. In Components, one wallpaper per family:
+     Buttons sunset, Fields and Choices (both forms) ocean, Navigation amber, Menus and overlays
+     dusk, Feedback moss, Content mono. Every composition sits on aurora, which no component uses. No card departs from its section's
      wallpaper, and no watermark word sits behind the components.
    - A card's title and line are its catalogue `name` and `summary`, one line in one voice on
-     what the motion or behaviour does; `check-docs.mjs` holds them equal.
+     what the motion or behaviour does; `check-docs.mjs` holds them, and `parts`, equal.
 6. **Playground.** Sliders write `--glass-*` tokens on the preview elements (`.pg-glass`) and
    call `LiquidGlass.refresh`; "Copy tokens" exports a `:root` block. The preview is its own
    calm scene, not the hero's feed: a toolbar, a card with a toggle list and two buttons over
@@ -155,12 +167,11 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
   `file://`. The card's `data-component` says which component it opens.
 - No glass inside glass: the gallery cards are flat; only the component sits on the
   wallpaper.
-- The Search card lists three results at most (`limit: 3`), so the open field stays inside
+- The Live Search card lists three results at most (`limit: 3`), so the open field stays inside
   its stage.
 - Demos that run on their own pause while the page is hidden: the Progress card's upload
   steps, the Badge card's count (a press on the button clears it) and the Page Control card,
-  which also waits while the pointer or focus is on it. The Page Control card pages a strip of
-  photos (`.pc-track`, page CSS) so the worm has something to follow.
+  which also waits while the pointer or focus is on it.
 - Overlays show their open state at rest, so a visitor sees the panel before pressing
   anything. Modal, Sheet and Alert put the panel itself on the stage with
   `glass-modal--inline` (a plain `<div>`, never a second dialog); its button opens the real
@@ -171,30 +182,22 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
   is wired in the page script, like the Modal and Sheet cards.
 - The Toast card's button sends the page's own toasts, the same toaster that confirms a copy;
   it stands at the bottom centre so it never covers the fixed header.
-- Sweep and Dock have no card for now: they are `hidden` in `catalog.json`
-  ([components.md](../domains/components.md#the-catalogue)). Their cards and the Sweep demo script are in
+- Sweep and every composition have no card for now: they are `hidden` in `catalog.json`
+  ([components.md](../domains/components.md#the-catalogue)). Their cards and demo scripts are in
   the git history of `site/index.html`.
+- `⌘K` anywhere on the page opens its own palette (`#page-palette`), which jumps to a
+  component; the page script builds its rows from the gallery's cards before the engine starts.
 - A card shows its component's variants together: Menu holds the stretch menu and the icon
-  menu, Surface the bare shape and the panel (below 1024px only the bare shape, which is all
-  one stage holds).
-- The Settings List card is the wide one in its section, so it shows two lists side by side;
-  below 1024px only the first.
+  menu.
 - The Tooltip card's tips are text only and name their buttons (`aria-labelledby`).
-- Cards whose motion needs a page to scroll hold a small phone screen that scrolls (`.nb-phone`;
-  `.tb-phone` is the wider one): Navigation Bar, Tab Bar (`glass-tabs--minimize` pinned to the
-  bottom) and Toolbar (a `--sticky --condense` header on top, the tool pill and its bud pinned
-  to the bottom).
-- The Input card shows a field and a password with its eye. Enter in the email field checks it
-  (page script): a wrong address sets `aria-invalid` and swaps the hint for the error, so the
-  field shakes on every try.
-- The Command Palette card is a live inline palette. Its `⌘K` button, and the shortcut anywhere on
-  the page, open the page's own (`#page-palette`), which jumps to a component; the page script
-  builds its rows from the gallery's cards before the engine starts.
+- The Submit Button card's work is a timer that goes well twice and fails the third time; the
+  Code Field card refuses the first full code and accepts the next. Both answers show that way.
+- The Banner card brings its banner back a moment after it is dismissed.
+- Enter in the Input card's email field checks it
+  (page script): a wrong address sets `aria-invalid`, so the field shakes on every try. The
+  error text is for screen readers only.
 - The Date Picker card sets `--glass-date-day: 27px`, so its open month fits the stage; a copy
   keeps the 40px default.
-- The Live Activity card opens for a moment on its own, as with news, and stays open under the
-  pointer or focus (`whileShown`, `LiquidGlass.activity`). It leaves out `--fixed`.
-- The Composer card really sends: the page answers `glass:send` with a toast.
 - The Sidebar card shows the rail. Its neighbour (`.side-content`) is set below it, since
   `.wall-mini > *` would otherwise put both on one layer and paint the text over the open rail.
 - The page's sheet (`#sheet`) is a `glass-modal--detents` with a long list of actions, so it
@@ -225,7 +228,7 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
 ## Responsive
 
 - Below 1000px: single-column hero, two-column gallery, the hero control panel hides.
-- Below 760px: the nav links and "Get started" move into the menu popover, and GitHub loses
+- Below 900px: the nav links and "Get started" move into the menu popover, and GitHub loses
   its label and becomes an icon action like the theme and menu buttons.
 - Below 640px: 16px gutters, stacked CTAs, one-column gallery, smaller lens; the hero's corner
   buttons hide. The page never scrolls horizontally (`overflow-x: clip` on `body` as a guard).

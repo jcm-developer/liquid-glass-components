@@ -114,6 +114,25 @@
     });
   }
 
+  /**
+   * Makes a .glass-field__clear button empty its field and hand the caret back to it, since
+   * the button goes away. The page hears a normal 'input' event, as if the text had been deleted.
+   *
+   * @param {HTMLElement} button - The .glass-field__clear.
+   */
+  function initClear(button) {
+    if (button.__glassClear) return;
+    const input = button.parentElement && button.parentElement.querySelector('.glass-input');
+    if (!input) return;
+    button.__glassClear = true;
+    button.addEventListener('click', () => {
+      input.value = '';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
+    });
+  }
+
   C.register('.glass-input', initInput);
   C.register('.glass-field__reveal', initReveal);
+  C.register('.glass-field__clear', initClear);
 })(typeof window !== 'undefined' ? window : this);

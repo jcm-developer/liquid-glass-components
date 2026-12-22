@@ -1,7 +1,8 @@
 /**
- * Text field: a label, a glass input or textarea, and a hint or an error under it.
+ * Fields: text, password, several lines and a simple search bar, each with a label, a hint or
+ * an error.
  *
- * Liquid Glass Components v3.1.0. Requires tokens.css. Needs a script for the password eye: usage/input.static.js, or liquid-glass.js (refraction, the shake, the eye).
+ * Liquid Glass Components v3.1.0. Requires tokens.css. Needs a script for the password eye and the clear button: usage/input.static.js, or liquid-glass.js (refraction, the shake, the eye).
  * MIT License. https://github.com/jcm-developer/liquid-glass-components
  *
  * Usage:
@@ -29,11 +30,21 @@
  *     </div>
  *   </div>
  *
- *   <textarea class="glass-input" rows="3" aria-label="Message" data-refract></textarea>
+ *   <!-- Several lines: --grow makes it as tall as its text, up to --glass-input-max (240px) -->
+ *   <textarea class="glass-input glass-input--grow" rows="3" aria-label="Message" data-refract></textarea>
+ *
+ *   <!-- Search bar: a field with an icon and a button that clears it. Nothing opens under it -->
+ *   <form class="glass-field__control" role="search">
+ *     <svg class="glass-field__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+ *     <input class="glass-input" type="search" name="q" placeholder="Search" aria-label="Search" data-refract>
+ *     <button class="glass-field__clear" type="button" aria-label="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+ *   </form>
  *
  *   Sizes: .glass-input--sm (36px) and --lg (56px); the default is --glass-control-height
  *   (48px), above the minimum touch target. Focus brightens the glass, as a text field shows
- *   focus even when clicked. For a search with results, use glass-search.
+ *   focus even when clicked. The clear button needs the input to have a
+ *   placeholder: that is how the CSS knows it is empty. For a search that shows results as you
+ *   type, use glass-search.
  *
  *   Motion: when the page sets aria-invalid="true" the field shakes like gel and its error
  *   condenses out of it. In CSS that plays as the state starts; with liquid-glass.js a spring
@@ -228,7 +239,88 @@ textarea.glass-input {
 }
 .glass-field__reveal[aria-pressed="true"] .glass-field__lashes { opacity: 0; }
 
+/* ── Search bar ── */
+
+.glass-field__icon {
+  justify-self: start;
+  z-index: 1;
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
+  margin-inline-start: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  color: var(--glass-text-secondary);
+  pointer-events: none;
+  transition:
+    scale var(--glass-duration-spring) var(--glass-easing-spring),
+    rotate var(--glass-duration-spring) var(--glass-easing-spring),
+    color var(--glass-duration-fast);
+}
+.glass-field__control:has(> .glass-field__icon) > .glass-input { padding-inline-start: 46px; }
+/* The glass leans in to look */
+.glass-field__control:focus-within > .glass-field__icon { scale: 1.15; rotate: -12deg; color: var(--glass-text-primary); }
+
+/* The browser's own cross would stand beside this one */
+.glass-field__control:has(> .glass-field__clear) > .glass-input::-webkit-search-cancel-button { display: none; }
+
+.glass-field__clear {
+  justify-self: end;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--glass-target);
+  height: var(--glass-target);
+  margin: 0;
+  margin-inline-end: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--glass-text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A drop that wells up with the first letter and sinks back when the field is empty */
+.glass-field__clear svg {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--glass-fill);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-field__clear:hover svg { scale: 1.12; }
+.glass-field__clear:active svg { scale: 1.25; }
+.glass-field__clear:focus-visible { outline: 2px solid transparent; }
+.glass-field__clear:focus-visible svg { box-shadow: var(--glass-focus-ring); }
+.glass-input:placeholder-shown ~ .glass-field__clear {
+  visibility: hidden;
+  transition: visibility 0s var(--glass-duration-exit);
+}
+.glass-input:placeholder-shown ~ .glass-field__clear svg {
+  scale: 0;
+  transition: scale var(--glass-duration-exit) var(--glass-easing-exit);
+}
+
 /* ── Sizes ── */
+
+/* As tall as its text where the browser can (field-sizing); a plain textarea elsewhere */
+textarea.glass-input--grow {
+  field-sizing: content;
+  max-height: var(--glass-input-max, 240px);
+  resize: none;
+}
+@supports not (field-sizing: content) {
+  textarea.glass-input--grow { resize: vertical; }
+}
+
 
 .glass-input--sm { --glass-input-h: 36px; padding-inline: 14px; font-size: 0.875rem; }
 .glass-input--lg { --glass-input-h: 56px; padding-inline: 24px; font-size: 1rem; }
@@ -270,11 +362,15 @@ textarea.glass-input {
   .glass-input:focus-visible { outline-width: 3px; box-shadow: none; }
   .glass-input[aria-invalid="true"] { outline-color: var(--glass-danger); }
   .glass-field__hint { color: var(--glass-text-primary); }
+  .glass-field__icon { color: var(--glass-solid-text); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .glass-input,
   .glass-field__reveal,
+  .glass-field__icon,
+  .glass-field__clear,
+  .glass-field__clear svg,
   .glass-field__lid,
   .glass-field__pupil,
   .glass-field__lashes { transition: none !important; }
@@ -297,5 +393,7 @@ textarea.glass-input {
   .glass-input[aria-invalid="true"] { outline-style: dashed; }
   .glass-field__error { color: CanvasText; }
   .glass-field__reveal { color: ButtonText; background: transparent; }
+  .glass-field__clear svg { background: ButtonFace; color: ButtonText; outline: 1px solid ButtonText; }
+  .glass-field__clear:focus-visible svg { outline: 3px solid Highlight; }
   .glass-field__reveal:focus-visible { outline: 2px solid Highlight; }
 }
