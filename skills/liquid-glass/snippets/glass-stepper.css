@@ -53,12 +53,12 @@
   border: 0;
   border-radius: 50%;
   background: none;
-  color: inherit;
+  color: var(--glass-text-secondary);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background var(--glass-duration-fast),
+    color var(--glass-duration-fast),
     opacity var(--glass-duration-fast),
     scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
@@ -70,10 +70,14 @@
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
 
-.glass-stepper__btn:hover { background: var(--glass-fill-hover); }
-.glass-stepper__btn:active { background: var(--glass-fill); scale: var(--glass-press-scale); }
+@media (hover: hover) {
+  .glass-stepper__btn:not([aria-disabled="true"]):hover { color: inherit; }
+  .glass-stepper__btn:not([aria-disabled="true"]):hover svg { scale: var(--glass-icon-hover-scale); }
+}
+.glass-stepper__btn:active { color: inherit; scale: var(--glass-press-scale); }
 
 .glass-stepper__btn:focus-visible {
   outline: 2px solid transparent;
@@ -82,10 +86,10 @@
 
 /* At a limit: dimmed, still focusable, and a press only makes the pill give */
 .glass-stepper__btn[aria-disabled="true"] {
+  color: inherit;
   opacity: 0.35;
   cursor: default;
 }
-.glass-stepper__btn[aria-disabled="true"]:hover { background: none; }
 
 /* The window the number rolls through */
 .glass-stepper__value {
@@ -141,6 +145,7 @@
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
+  .glass-stepper__btn { color: inherit; }
   .glass-stepper {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);
@@ -152,6 +157,7 @@
 }
 
 @media (prefers-contrast: more) {
+  .glass-stepper__btn { color: inherit; }
   .glass-stepper {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);

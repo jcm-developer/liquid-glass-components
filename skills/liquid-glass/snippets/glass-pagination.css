@@ -58,16 +58,16 @@
   background: none;
   outline: 1px solid transparent;
   outline-offset: -1px;
-  color: inherit;
+  color: var(--glass-text-secondary);
   font: var(--glass-font-weight-body) 0.9375rem/1 var(--glass-font-sans);
   font-variant-numeric: tabular-nums;
   text-decoration: none;
   text-shadow: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--glass-duration-fast), opacity var(--glass-duration-fast);
+  transition: color var(--glass-duration-fast), opacity var(--glass-duration-fast);
 }
-.glass-pagination__page[aria-current="page"] { font-weight: var(--glass-font-weight-heading); }
+.glass-pagination__page[aria-current="page"] { color: inherit; font-weight: var(--glass-font-weight-heading); }
 
 .glass-pagination__step svg {
   width: 18px;
@@ -93,16 +93,16 @@
 /* Static selection when liquid-glass.js is not loaded */
 .glass-pagination:not(.is-enhanced) .glass-pagination__page[aria-current="page"] { background: var(--glass-fill); }
 
+/* No fill under the pointer: only the current page has one */
+:is(.glass-pagination__page, .glass-pagination__step):active { color: inherit; }
 @media (hover: hover) {
-  .glass-pagination__page:not([aria-current="page"]):hover { background: var(--glass-fill-hover); }
+  :is(.glass-pagination__page, .glass-pagination__step):hover { color: inherit; }
   /* The arrow leans towards the page it leads to */
   .glass-pagination__step[data-step="-1"]:hover svg { translate: -2px 0; }
   .glass-pagination__step[data-step="1"]:hover svg { translate: 2px 0; }
 }
-.glass-pagination__step:active { background: var(--glass-fill); }
 
-.glass-pagination__step[aria-disabled="true"] { opacity: 0.35; cursor: default; }
-.glass-pagination__step[aria-disabled="true"]:active { background: none; }
+.glass-pagination__step[aria-disabled="true"] { color: inherit; opacity: 0.35; cursor: default; }
 .glass-pagination__step[aria-disabled="true"] svg { translate: 0 0 !important; }
 
 .glass-pagination__page:focus-visible,
@@ -148,11 +148,19 @@
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
+  .glass-pagination__page,
+  .glass-pagination__step,
   .glass-pagination__gap { color: inherit; }
+  /* Already at full colour, so the pointer underlines */
+  .glass-pagination__page:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 
 @media (prefers-contrast: more) {
+  .glass-pagination__page,
+  .glass-pagination__step,
   .glass-pagination__gap { color: inherit; }
+  /* Already at full colour, so the pointer underlines */
+  .glass-pagination__page:hover { text-decoration: underline; text-underline-offset: 3px; }
   .glass-pagination > .glass-indicator,
   .glass-pagination:not(.is-enhanced) .glass-pagination__page[aria-current="page"] { outline: 2px solid currentColor; }
 }

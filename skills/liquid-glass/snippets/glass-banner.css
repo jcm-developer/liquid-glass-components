@@ -78,10 +78,11 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--glass-duration-fast),
+    color var(--glass-duration-fast),
     scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
 .glass-banner__action { padding: 0 14px; background: var(--glass-fill); }
-.glass-banner__close { width: 36px; padding: 0; }
+.glass-banner__close { width: 36px; padding: 0; color: var(--glass-text-secondary); }
 .glass-banner__close svg {
   width: 18px;
   height: 18px;
@@ -89,6 +90,7 @@
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
 
 /* ── Variants ── */
@@ -99,7 +101,8 @@
 /* ── States ── */
 
 @media (hover: hover) {
-  .glass-banner__close:hover { background: var(--glass-fill-hover); }
+  .glass-banner__close:hover { color: inherit; }
+  .glass-banner__close:hover svg { scale: var(--glass-icon-hover-scale); }
   .glass-banner__action:hover { background: var(--glass-fill-hover); }
 }
 .glass-banner__action:active,
@@ -136,11 +139,13 @@
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
+  .glass-banner__close { color: inherit; }
   .glass-banner__text,
   .glass-banner:not(.glass-banner--danger) .glass-banner__text strong { color: inherit; }
 }
 
 @media (prefers-contrast: more) {
+  .glass-banner__close { color: inherit; }
   .glass-banner__text,
   .glass-banner:not(.glass-banner--danger) .glass-banner__text strong { color: inherit; }
   .glass-banner__action,

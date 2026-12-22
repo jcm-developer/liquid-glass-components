@@ -32,7 +32,8 @@ a `<dialog>` is open the page stops scrolling, so only the dialog shows a scroll
 drawer wraps long lines instead of scrolling sideways.
 
 Page buttons come in two shapes: labelled pills (`.btn`, `.code-btn`) and icon-only actions
-(`.icon-btn`), which are bare icons that show a round fill only on hover. An icon action sits
+(`.icon-btn`), which are bare icons: under the pointer the icon lights up and grows, like the
+components' own, and never gets a round fill. An icon action sits
 at the edge of a pill group, never between two pills.
 
 The main action of a view is one solid neutral pill, "Browse components" in both the hero and

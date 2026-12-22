@@ -107,6 +107,7 @@ must look complete without it.
 | `--glass-icon-size-lg` | `24px` | Icons in tab bars, the dock and the FAB |
 | `--glass-icon-stroke` | `1.8` | Stroke width of every outline icon |
 | `--glass-press-scale` | `1.08` | How much a pressed control swells |
+| `--glass-icon-hover-scale` | `1.18` | How much a bare icon inside glass grows under the pointer |
 | `--glass-target` | `44px` | Minimum touch target of any pressable part |
 | `--glass-easing-spring` | `linear(...)` | Native CSS spring curve |
 | `--glass-duration-exit` | `180ms` | Exits: quicker than entrances |
@@ -421,7 +422,10 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
    `color: var(--glass-text-primary)` and `text-shadow: var(--glass-text-shadow)`.
 2. **Children are flat:** `var(--glass-fill)` and `var(--glass-fill-hover)` backgrounds, never
    a second backdrop filter. Inner radius = outer radius minus padding.
-3. **States:** hover, active (grow with `--glass-press-scale`, never shrink), focus-visible
+3. **States:** hover (a bare icon, number or link inside glass goes from
+   `--glass-text-secondary` to the full text colour, and an icon grows by
+   `--glass-icon-hover-scale`, never a round fill behind it; rows and cells of a list take
+   `var(--glass-fill-hover)`), active (grow with `--glass-press-scale`, never shrink), focus-visible
    (accent halo), disabled, and the selected state in ARIA.
 4. **Variants** are token overrides (`--glass-tint`, `--glass-tint-rgb`), not new declarations.
 5. **The four fallbacks** from [Mandatory accessibility fallbacks](#mandatory-accessibility-fallbacks).

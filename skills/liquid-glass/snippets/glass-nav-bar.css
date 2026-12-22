@@ -111,13 +111,16 @@
   border: 0;
   border-radius: var(--glass-radius-pill);
   background: none;
-  color: inherit;
+  color: var(--glass-text-secondary);
   font: var(--glass-font-weight-heading) 0.9375rem/1 var(--glass-font-sans);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background var(--glass-duration-fast), scale var(--glass-duration-spring) var(--glass-easing-spring);
+  transition: color var(--glass-duration-fast), scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
-.glass-nav-bar__btn:hover { background: var(--glass-fill-hover); }
+@media (hover: hover) {
+  .glass-nav-bar__btn:not(:disabled):hover { color: inherit; }
+  .glass-nav-bar__btn:not(:disabled):hover svg { scale: var(--glass-icon-hover-scale); }
+}
 .glass-nav-bar__btn:active { scale: var(--glass-press-scale); }
 .glass-nav-bar__btn:disabled { opacity: 0.4; cursor: default; }
 .glass-nav-bar__btn--text { padding: 0 12px; }
@@ -130,6 +133,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
 
 .glass-nav-bar__btn:focus-visible {
@@ -170,6 +174,7 @@
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
+  .glass-nav-bar__btn { color: inherit; }
   .glass-nav-bar__group {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);
@@ -182,6 +187,7 @@
 }
 
 @media (prefers-contrast: more) {
+  .glass-nav-bar__btn { color: inherit; }
   .glass-nav-bar__group {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);

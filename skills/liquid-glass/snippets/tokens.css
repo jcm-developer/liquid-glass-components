@@ -96,6 +96,7 @@
   --glass-duration-exit: 180ms;       /* exits are quicker than entrances */
   --glass-easing-exit: cubic-bezier(0.3, 0, 0.8, 0.15);  /* accelerates away, no overshoot */
   --glass-press-scale: 1.08;          /* Liquid Glass controls grow when pressed */
+  --glass-icon-hover-scale: 1.18;     /* a bare icon inside glass grows under the pointer */
 
   /* Focus */
   /* A soft accent halo, as the system draws keyboard focus; increased contrast makes it a hard ring */
@@ -245,5 +246,6 @@
     --glass-duration-exit: 0ms;
     --glass-easing-spring: linear;
     --glass-press-scale: 1;
+    --glass-icon-hover-scale: 1;
   }
 }

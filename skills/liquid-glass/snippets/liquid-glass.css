@@ -100,6 +100,7 @@
   --glass-duration-exit: 180ms;       /* exits are quicker than entrances */
   --glass-easing-exit: cubic-bezier(0.3, 0, 0.8, 0.15);  /* accelerates away, no overshoot */
   --glass-press-scale: 1.08;          /* Liquid Glass controls grow when pressed */
+  --glass-icon-hover-scale: 1.18;     /* a bare icon inside glass grows under the pointer */
 
   /* Focus */
   /* A soft accent halo, as the system draws keyboard focus; increased contrast makes it a hard ring */
@@ -249,6 +250,7 @@
     --glass-duration-exit: 0ms;
     --glass-easing-spring: linear;
     --glass-press-scale: 1;
+    --glass-icon-hover-scale: 1;
   }
 }
 
@@ -654,6 +656,8 @@
  *     <details class="glass-accordion__item" name="faq">…</details>
  *   </div>
  *
+ *   The chevron points at the question, turns down under the pointer to say the answer opens
+ *   there, and stays down while it is open. Draw it pointing down; the CSS turns it.
  *   Items that share a name open one at a time; leave the name out to let several stay open.
  *   The height rides a spring where the browser can animate <details> (::details-content and
  *   interpolate-size); elsewhere the answer opens at once.
@@ -687,7 +691,6 @@
   list-style: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--glass-duration-fast);
 }
 .glass-accordion__summary::-webkit-details-marker { display: none; }
 
@@ -701,8 +704,12 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   color: var(--glass-text-secondary);
-  transition: rotate var(--glass-duration-spring) var(--glass-easing-spring);
+  rotate: -90deg;
+  transition:
+    rotate var(--glass-duration-spring) var(--glass-easing-spring),
+    color var(--glass-duration-fast);
 }
+[dir="rtl"] .glass-accordion__chevron { rotate: 90deg; }
 
 .glass-accordion__body {
   padding: 0 14px 14px;
@@ -749,12 +756,13 @@
     translate var(--glass-duration-spring) var(--glass-easing-spring) 60ms,
     filter var(--glass-duration-normal) var(--glass-easing-smooth) 60ms;
 }
-.glass-accordion__item[open] > .glass-accordion__summary > .glass-accordion__chevron { rotate: 180deg; }
 
-.glass-accordion__summary:active { background: var(--glass-fill); }
+/* No fill under the question: a rounded one fights the straight separators. The chevron answers */
+.glass-accordion__item[open] > .glass-accordion__summary > .glass-accordion__chevron,
+.glass-accordion__summary:is(:active, :focus-visible) > .glass-accordion__chevron { rotate: 0deg; }
+.glass-accordion__summary:is(:active, :focus-visible) > .glass-accordion__chevron { color: var(--glass-text-primary); }
 @media (hover: hover) {
-  .glass-accordion__summary:hover { background: var(--glass-fill-hover); }
-  .glass-accordion__summary:active { background: var(--glass-fill); }
+  .glass-accordion__summary:hover > .glass-accordion__chevron { rotate: 0deg; color: var(--glass-text-primary); }
 }
 
 .glass-accordion__summary:focus-visible {
@@ -781,7 +789,6 @@
   .glass-accordion__item[open]::details-content,
   .glass-accordion__item > .glass-accordion__body,
   .glass-accordion__item[open] > .glass-accordion__body,
-  .glass-accordion__summary,
   .glass-accordion__chevron { transition: none; }
 }
 
@@ -1318,10 +1325,11 @@ img.glass-avatar__face { object-fit: cover; }
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--glass-duration-fast),
+    color var(--glass-duration-fast),
     scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
 .glass-banner__action { padding: 0 14px; background: var(--glass-fill); }
-.glass-banner__close { width: 36px; padding: 0; }
+.glass-banner__close { width: 36px; padding: 0; color: var(--glass-text-secondary); }
 .glass-banner__close svg {
   width: 18px;
   height: 18px;
@@ -1329,6 +1337,7 @@ img.glass-avatar__face { object-fit: cover; }
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
 
 /* ── Variants ── */
@@ -1339,7 +1348,8 @@ img.glass-avatar__face { object-fit: cover; }
 /* ── States ── */
 
 @media (hover: hover) {
-  .glass-banner__close:hover { background: var(--glass-fill-hover); }
+  .glass-banner__close:hover { color: inherit; }
+  .glass-banner__close:hover svg { scale: var(--glass-icon-hover-scale); }
   .glass-banner__action:hover { background: var(--glass-fill-hover); }
 }
 .glass-banner__action:active,
@@ -1376,11 +1386,13 @@ img.glass-avatar__face { object-fit: cover; }
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
+  .glass-banner__close { color: inherit; }
   .glass-banner__text,
   .glass-banner:not(.glass-banner--danger) .glass-banner__text strong { color: inherit; }
 }
 
 @media (prefers-contrast: more) {
+  .glass-banner__close { color: inherit; }
   .glass-banner__text,
   .glass-banner:not(.glass-banner--danger) .glass-banner__text strong { color: inherit; }
   .glass-banner__action,
@@ -1479,7 +1491,7 @@ img.glass-avatar__face { object-fit: cover; }
   text-decoration: none;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--glass-duration-fast), color var(--glass-duration-fast);
+  transition: color var(--glass-duration-fast);
 }
 .glass-breadcrumb__link[aria-current="page"] {
   color: var(--glass-text-primary);
@@ -1522,10 +1534,9 @@ img.glass-avatar__face { object-fit: cover; }
 
 /* ── States ── */
 
-a.glass-breadcrumb__link:active { background: var(--glass-fill); }
+a.glass-breadcrumb__link:active { color: var(--glass-text-primary); }
 @media (hover: hover) {
-  a.glass-breadcrumb__link:hover { background: var(--glass-fill-hover); color: var(--glass-text-primary); }
-  a.glass-breadcrumb__link:active { background: var(--glass-fill); }
+  a.glass-breadcrumb__link:hover { color: var(--glass-text-primary); }
 }
 
 /* Inside the step: the list clips what is drawn around it when it scrolls */
@@ -1539,6 +1550,8 @@ a.glass-breadcrumb__link:active { background: var(--glass-fill); }
 @media (prefers-reduced-transparency: reduce) {
   .glass-breadcrumb__link,
   .glass-breadcrumb__link[aria-current="page"] { color: inherit; }
+  /* Already at full colour, so the pointer underlines */
+  a.glass-breadcrumb__link:hover { text-decoration: underline; text-underline-offset: 3px; }
   .glass-breadcrumb__item + .glass-breadcrumb__item::before { border-color: currentColor; }
 }
 
@@ -1546,6 +1559,7 @@ a.glass-breadcrumb__link:active { background: var(--glass-fill); }
   .glass-breadcrumb__link,
   .glass-breadcrumb__link[aria-current="page"] { color: inherit; }
   a.glass-breadcrumb__link { text-decoration: underline; text-underline-offset: 3px; }
+  a.glass-breadcrumb__link:hover { text-decoration-thickness: 2px; }
   .glass-breadcrumb__item + .glass-breadcrumb__item::before { border-color: currentColor; }
   .glass-breadcrumb__link:focus-visible { box-shadow: inset 0 0 0 3px currentColor; }
 }
@@ -2497,11 +2511,11 @@ a.glass-breadcrumb__link:active { background: var(--glass-fill); }
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: inherit;
+  color: var(--glass-text-secondary);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background var(--glass-duration-fast),
+    color var(--glass-duration-fast),
     scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
 .glass-composer__btn svg {
@@ -2512,8 +2526,12 @@ a.glass-breadcrumb__link:active { background: var(--glass-fill); }
   stroke-width: var(--glass-icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
-.glass-composer__btn:hover { background: var(--glass-fill-hover); }
+@media (hover: hover) {
+  .glass-composer__btn:not(.glass-composer__send):hover { color: inherit; }
+  .glass-composer__btn:not(.glass-composer__send):hover svg { scale: var(--glass-icon-hover-scale); }
+}
 .glass-composer__btn:active { scale: var(--glass-press-scale); }
 .glass-composer__btn:focus-visible {
   outline: 2px solid transparent;
@@ -2530,7 +2548,6 @@ a.glass-breadcrumb__link:active { background: var(--glass-fill); }
   color: #ffffff;
   text-shadow: none;
 }
-.glass-composer__send:hover { background: transparent; }
 .glass-composer__send::before {
   content: "";
   position: absolute;
@@ -2627,6 +2644,7 @@ a.glass-breadcrumb__link:active { background: var(--glass-fill); }
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
+  .glass-composer__btn:not(.glass-composer__send) { color: inherit; }
   .glass-surface.glass-composer:has(.glass-composer__field:focus) {
     background: var(--glass-solid-bg);
     box-shadow: inset 0 0 0 2px var(--glass-accent);
@@ -2635,6 +2653,7 @@ a.glass-breadcrumb__link:active { background: var(--glass-fill); }
 }
 
 @media (prefers-contrast: more) {
+  .glass-composer__btn:not(.glass-composer__send) { color: inherit; }
   .glass-surface.glass-composer:has(.glass-composer__field:focus) {
     background: var(--glass-solid-bg);
     outline-width: 3px;
@@ -2941,14 +2960,17 @@ a.glass-breadcrumb__link:active { background: var(--glass-fill); }
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: inherit;
+  color: var(--glass-text-secondary);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background var(--glass-duration-fast),
+    color var(--glass-duration-fast),
     scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
-.glass-date__nav:hover { background: var(--glass-fill-hover); }
+@media (hover: hover) {
+  .glass-date__nav:hover { color: inherit; }
+  .glass-date__nav:hover svg { scale: var(--glass-icon-hover-scale); }
+}
 .glass-date__nav:active { scale: var(--glass-press-scale); }
 .glass-date__nav:disabled { opacity: 0.35; pointer-events: none; }
 .glass-date__nav:focus-visible { outline: 2px solid transparent; box-shadow: var(--glass-focus-ring); }
@@ -2960,6 +2982,7 @@ a.glass-breadcrumb__link:active { background: var(--glass-fill); }
   stroke-width: var(--glass-icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
 [dir="rtl"] .glass-date__nav svg { rotate: 180deg; }
 
@@ -3058,11 +3081,13 @@ a.glass-breadcrumb__link:active { background: var(--glass-fill); }
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
+  .glass-date__nav { color: inherit; }
   .glass-date__day--out,
   .glass-date__grid th { color: inherit; }
 }
 
 @media (prefers-contrast: more) {
+  .glass-date__nav { color: inherit; }
   .glass-date__day--out { opacity: 0.8; }
   .glass-date__day--out,
   .glass-date__grid th { color: inherit; }
@@ -3836,9 +3861,12 @@ textarea.glass-input {
   color: var(--glass-text-secondary);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color var(--glass-duration-fast), background-color var(--glass-duration-fast), scale var(--glass-duration-fast);
+  transition: color var(--glass-duration-fast), scale var(--glass-duration-fast);
 }
-.glass-field__reveal:hover { color: var(--glass-text-primary); background: var(--glass-fill); }
+@media (hover: hover) {
+  .glass-field__reveal:hover { color: var(--glass-text-primary); }
+  .glass-field__reveal:hover svg { scale: var(--glass-icon-hover-scale); }
+}
 .glass-field__reveal:active { scale: var(--glass-press-scale); }
 .glass-field__reveal:focus-visible { outline: 2px solid transparent; box-shadow: var(--glass-focus-ring); }
 .glass-field__control:has(> .glass-input--sm) .glass-field__reveal { width: 32px; height: 32px; }
@@ -3853,6 +3881,7 @@ textarea.glass-input {
   stroke-width: var(--glass-icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
 
 /* Shut: the upper lid is folded down onto the lower one, the lashes hang under it and the
@@ -3934,7 +3963,7 @@ textarea.glass-input {
   stroke-linecap: round;
   transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
-.glass-field__clear:hover svg { scale: 1.12; }
+.glass-field__clear:hover svg { scale: var(--glass-icon-hover-scale); }
 .glass-field__clear:active svg { scale: 1.25; }
 .glass-field__clear:focus-visible { outline: 2px solid transparent; }
 .glass-field__clear:focus-visible svg { box-shadow: var(--glass-focus-ring); }
@@ -4006,6 +4035,7 @@ textarea.glass-input--grow {
 @media (prefers-reduced-motion: reduce) {
   .glass-input,
   .glass-field__reveal,
+  .glass-field__reveal svg,
   .glass-field__icon,
   .glass-field__clear,
   .glass-field__clear svg,
@@ -5170,13 +5200,16 @@ textarea.glass-input--grow {
   border: 0;
   border-radius: var(--glass-radius-pill);
   background: none;
-  color: inherit;
+  color: var(--glass-text-secondary);
   font: var(--glass-font-weight-heading) 0.9375rem/1 var(--glass-font-sans);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background var(--glass-duration-fast), scale var(--glass-duration-spring) var(--glass-easing-spring);
+  transition: color var(--glass-duration-fast), scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
-.glass-nav-bar__btn:hover { background: var(--glass-fill-hover); }
+@media (hover: hover) {
+  .glass-nav-bar__btn:not(:disabled):hover { color: inherit; }
+  .glass-nav-bar__btn:not(:disabled):hover svg { scale: var(--glass-icon-hover-scale); }
+}
 .glass-nav-bar__btn:active { scale: var(--glass-press-scale); }
 .glass-nav-bar__btn:disabled { opacity: 0.4; cursor: default; }
 .glass-nav-bar__btn--text { padding: 0 12px; }
@@ -5189,6 +5222,7 @@ textarea.glass-input--grow {
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
 
 .glass-nav-bar__btn:focus-visible {
@@ -5229,6 +5263,7 @@ textarea.glass-input--grow {
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
+  .glass-nav-bar__btn { color: inherit; }
   .glass-nav-bar__group {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);
@@ -5241,6 +5276,7 @@ textarea.glass-input--grow {
 }
 
 @media (prefers-contrast: more) {
+  .glass-nav-bar__btn { color: inherit; }
   .glass-nav-bar__group {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);
@@ -5465,16 +5501,16 @@ textarea.glass-input--grow {
   background: none;
   outline: 1px solid transparent;
   outline-offset: -1px;
-  color: inherit;
+  color: var(--glass-text-secondary);
   font: var(--glass-font-weight-body) 0.9375rem/1 var(--glass-font-sans);
   font-variant-numeric: tabular-nums;
   text-decoration: none;
   text-shadow: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--glass-duration-fast), opacity var(--glass-duration-fast);
+  transition: color var(--glass-duration-fast), opacity var(--glass-duration-fast);
 }
-.glass-pagination__page[aria-current="page"] { font-weight: var(--glass-font-weight-heading); }
+.glass-pagination__page[aria-current="page"] { color: inherit; font-weight: var(--glass-font-weight-heading); }
 
 .glass-pagination__step svg {
   width: 18px;
@@ -5500,16 +5536,16 @@ textarea.glass-input--grow {
 /* Static selection when liquid-glass.js is not loaded */
 .glass-pagination:not(.is-enhanced) .glass-pagination__page[aria-current="page"] { background: var(--glass-fill); }
 
+/* No fill under the pointer: only the current page has one */
+:is(.glass-pagination__page, .glass-pagination__step):active { color: inherit; }
 @media (hover: hover) {
-  .glass-pagination__page:not([aria-current="page"]):hover { background: var(--glass-fill-hover); }
+  :is(.glass-pagination__page, .glass-pagination__step):hover { color: inherit; }
   /* The arrow leans towards the page it leads to */
   .glass-pagination__step[data-step="-1"]:hover svg { translate: -2px 0; }
   .glass-pagination__step[data-step="1"]:hover svg { translate: 2px 0; }
 }
-.glass-pagination__step:active { background: var(--glass-fill); }
 
-.glass-pagination__step[aria-disabled="true"] { opacity: 0.35; cursor: default; }
-.glass-pagination__step[aria-disabled="true"]:active { background: none; }
+.glass-pagination__step[aria-disabled="true"] { color: inherit; opacity: 0.35; cursor: default; }
 .glass-pagination__step[aria-disabled="true"] svg { translate: 0 0 !important; }
 
 .glass-pagination__page:focus-visible,
@@ -5555,11 +5591,19 @@ textarea.glass-input--grow {
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
+  .glass-pagination__page,
+  .glass-pagination__step,
   .glass-pagination__gap { color: inherit; }
+  /* Already at full colour, so the pointer underlines */
+  .glass-pagination__page:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 
 @media (prefers-contrast: more) {
+  .glass-pagination__page,
+  .glass-pagination__step,
   .glass-pagination__gap { color: inherit; }
+  /* Already at full colour, so the pointer underlines */
+  .glass-pagination__page:hover { text-decoration: underline; text-underline-offset: 3px; }
   .glass-pagination > .glass-indicator,
   .glass-pagination:not(.is-enhanced) .glass-pagination__page[aria-current="page"] { outline: 2px solid currentColor; }
 }
@@ -8009,12 +8053,12 @@ textarea.glass-input--grow {
   border: 0;
   border-radius: 50%;
   background: none;
-  color: inherit;
+  color: var(--glass-text-secondary);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background var(--glass-duration-fast),
+    color var(--glass-duration-fast),
     opacity var(--glass-duration-fast),
     scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
@@ -8026,10 +8070,14 @@ textarea.glass-input--grow {
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
 
-.glass-stepper__btn:hover { background: var(--glass-fill-hover); }
-.glass-stepper__btn:active { background: var(--glass-fill); scale: var(--glass-press-scale); }
+@media (hover: hover) {
+  .glass-stepper__btn:not([aria-disabled="true"]):hover { color: inherit; }
+  .glass-stepper__btn:not([aria-disabled="true"]):hover svg { scale: var(--glass-icon-hover-scale); }
+}
+.glass-stepper__btn:active { color: inherit; scale: var(--glass-press-scale); }
 
 .glass-stepper__btn:focus-visible {
   outline: 2px solid transparent;
@@ -8038,10 +8086,10 @@ textarea.glass-input--grow {
 
 /* At a limit: dimmed, still focusable, and a press only makes the pill give */
 .glass-stepper__btn[aria-disabled="true"] {
+  color: inherit;
   opacity: 0.35;
   cursor: default;
 }
-.glass-stepper__btn[aria-disabled="true"]:hover { background: none; }
 
 /* The window the number rolls through */
 .glass-stepper__value {
@@ -8097,6 +8145,7 @@ textarea.glass-input--grow {
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
+  .glass-stepper__btn { color: inherit; }
   .glass-stepper {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);
@@ -8108,6 +8157,7 @@ textarea.glass-input--grow {
 }
 
 @media (prefers-contrast: more) {
+  .glass-stepper__btn { color: inherit; }
   .glass-stepper {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);
@@ -9342,14 +9392,17 @@ html[data-glass-sweep]::view-transition-old(glass-sweep-keep):only-child { displ
   border: 0;
   border-radius: 50%;
   background: none;
-  color: inherit;
+  color: var(--glass-text-secondary);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background var(--glass-duration-fast), scale var(--glass-duration-spring) var(--glass-easing-spring);
+  transition: background var(--glass-duration-fast), color var(--glass-duration-fast), scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
-.glass-toolbar__btn:hover { background: var(--glass-fill-hover); }
+@media (hover: hover) {
+  .glass-toolbar__btn:hover { color: inherit; }
+  .glass-toolbar__btn:hover svg { scale: var(--glass-icon-hover-scale); }
+}
 .glass-toolbar__btn:active { scale: var(--glass-press-scale); }
-.glass-toolbar__btn[aria-pressed="true"] { background: var(--glass-fill); }
+.glass-toolbar__btn[aria-pressed="true"] { background: var(--glass-fill); color: inherit; }
 
 .glass-toolbar__btn svg {
   width: var(--glass-icon-size);
@@ -9359,6 +9412,7 @@ html[data-glass-sweep]::view-transition-old(glass-sweep-keep):only-child { displ
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
 
 .glass-toolbar__divider {
@@ -9475,6 +9529,7 @@ html[data-glass-sweep]::view-transition-old(glass-sweep-keep):only-child { displ
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
+  .glass-toolbar__btn { color: inherit; }
   .glass-toolbar--condense::before,
   .glass-toolbar--condense::after {
     background: var(--glass-solid-bg);
@@ -9494,6 +9549,7 @@ html[data-glass-sweep]::view-transition-old(glass-sweep-keep):only-child { displ
 }
 
 @media (prefers-contrast: more) {
+  .glass-toolbar__btn { color: inherit; }
   .glass-toolbar {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);

@@ -73,7 +73,7 @@
   text-decoration: none;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--glass-duration-fast), color var(--glass-duration-fast);
+  transition: color var(--glass-duration-fast);
 }
 .glass-breadcrumb__link[aria-current="page"] {
   color: var(--glass-text-primary);
@@ -116,10 +116,9 @@
 
 /* ── States ── */
 
-a.glass-breadcrumb__link:active { background: var(--glass-fill); }
+a.glass-breadcrumb__link:active { color: var(--glass-text-primary); }
 @media (hover: hover) {
-  a.glass-breadcrumb__link:hover { background: var(--glass-fill-hover); color: var(--glass-text-primary); }
-  a.glass-breadcrumb__link:active { background: var(--glass-fill); }
+  a.glass-breadcrumb__link:hover { color: var(--glass-text-primary); }
 }
 
 /* Inside the step: the list clips what is drawn around it when it scrolls */
@@ -133,6 +132,8 @@ a.glass-breadcrumb__link:active { background: var(--glass-fill); }
 @media (prefers-reduced-transparency: reduce) {
   .glass-breadcrumb__link,
   .glass-breadcrumb__link[aria-current="page"] { color: inherit; }
+  /* Already at full colour, so the pointer underlines */
+  a.glass-breadcrumb__link:hover { text-decoration: underline; text-underline-offset: 3px; }
   .glass-breadcrumb__item + .glass-breadcrumb__item::before { border-color: currentColor; }
 }
 
@@ -140,6 +141,7 @@ a.glass-breadcrumb__link:active { background: var(--glass-fill); }
   .glass-breadcrumb__link,
   .glass-breadcrumb__link[aria-current="page"] { color: inherit; }
   a.glass-breadcrumb__link { text-decoration: underline; text-underline-offset: 3px; }
+  a.glass-breadcrumb__link:hover { text-decoration-thickness: 2px; }
   .glass-breadcrumb__item + .glass-breadcrumb__item::before { border-color: currentColor; }
   .glass-breadcrumb__link:focus-visible { box-shadow: inset 0 0 0 3px currentColor; }
 }

@@ -169,9 +169,13 @@
       display: grid; place-items: center;
       background: transparent; border: 0;
       color: var(--muted); cursor: pointer;
-      transition: transform 0.5s var(--spring), background 0.2s, color 0.2s;
+      transition: transform 0.5s var(--spring), color 0.2s;
     }
-    .icon-btn:hover { background: var(--bg-2); color: var(--text); }
+    .icon-btn .i { transition: scale 0.5s var(--spring); }
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--text); }
+      .icon-btn:hover .i { scale: 1.18; }
+    }
     .icon-btn:active { transform: scale(0.92); }
     .icon-btn-sm { width: 32px; height: 32px; }
     .icon-btn-sm .i { width: 16px; height: 16px; }

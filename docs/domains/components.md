@@ -186,6 +186,18 @@ Three layers, all driven by tokens (`tokens.css`, Primitives):
 
 Selection inside a glass surface uses `--glass-fill`; separators use `--glass-separator`.
 
+Hover inside a glass surface depends on what is under the pointer:
+
+- **A bare icon, number or link** (the password eye, a close, a stepper's signs, the calendar
+  arrows, page numbers, breadcrumb steps, bar buttons) rests at `--glass-text-secondary`, goes to
+  the full text colour, and an icon grows by `--glass-icon-hover-scale`. No round fill: at the
+  size of a target it almost touches the rim, and it reads as a selection.
+- **A row or a cell picked among others** (menu, select, sidebar, calendar days) gets
+  `--glass-fill-hover`, inset from the rim, since there it says which one a click takes.
+- **A button that already has a fill** (`.glass-btn--plain`, a banner's action) changes that fill.
+- **An accordion's question** gets no fill, which would fight the straight separators: its chevron
+  points at the question and turns down under the pointer.
+
 ## One family
 
 What makes the components read as one set. A new component follows these before anything else.

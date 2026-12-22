@@ -67,14 +67,17 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: inherit;
+  color: var(--glass-text-secondary);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background var(--glass-duration-fast),
+    color var(--glass-duration-fast),
     scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
-.glass-date__nav:hover { background: var(--glass-fill-hover); }
+@media (hover: hover) {
+  .glass-date__nav:hover { color: inherit; }
+  .glass-date__nav:hover svg { scale: var(--glass-icon-hover-scale); }
+}
 .glass-date__nav:active { scale: var(--glass-press-scale); }
 .glass-date__nav:disabled { opacity: 0.35; pointer-events: none; }
 .glass-date__nav:focus-visible { outline: 2px solid transparent; box-shadow: var(--glass-focus-ring); }
@@ -86,6 +89,7 @@
   stroke-width: var(--glass-icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
 [dir="rtl"] .glass-date__nav svg { rotate: 180deg; }
 
@@ -184,11 +188,13 @@
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
+  .glass-date__nav { color: inherit; }
   .glass-date__day--out,
   .glass-date__grid th { color: inherit; }
 }
 
 @media (prefers-contrast: more) {
+  .glass-date__nav { color: inherit; }
   .glass-date__day--out { opacity: 0.8; }
   .glass-date__day--out,
   .glass-date__grid th { color: inherit; }

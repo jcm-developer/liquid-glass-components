@@ -198,9 +198,12 @@ textarea.glass-input {
   color: var(--glass-text-secondary);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color var(--glass-duration-fast), background-color var(--glass-duration-fast), scale var(--glass-duration-fast);
+  transition: color var(--glass-duration-fast), scale var(--glass-duration-fast);
 }
-.glass-field__reveal:hover { color: var(--glass-text-primary); background: var(--glass-fill); }
+@media (hover: hover) {
+  .glass-field__reveal:hover { color: var(--glass-text-primary); }
+  .glass-field__reveal:hover svg { scale: var(--glass-icon-hover-scale); }
+}
 .glass-field__reveal:active { scale: var(--glass-press-scale); }
 .glass-field__reveal:focus-visible { outline: 2px solid transparent; box-shadow: var(--glass-focus-ring); }
 .glass-field__control:has(> .glass-input--sm) .glass-field__reveal { width: 32px; height: 32px; }
@@ -215,6 +218,7 @@ textarea.glass-input {
   stroke-width: var(--glass-icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
 
 /* Shut: the upper lid is folded down onto the lower one, the lashes hang under it and the
@@ -296,7 +300,7 @@ textarea.glass-input {
   stroke-linecap: round;
   transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
-.glass-field__clear:hover svg { scale: 1.12; }
+.glass-field__clear:hover svg { scale: var(--glass-icon-hover-scale); }
 .glass-field__clear:active svg { scale: 1.25; }
 .glass-field__clear:focus-visible { outline: 2px solid transparent; }
 .glass-field__clear:focus-visible svg { box-shadow: var(--glass-focus-ring); }
@@ -368,6 +372,7 @@ textarea.glass-input--grow {
 @media (prefers-reduced-motion: reduce) {
   .glass-input,
   .glass-field__reveal,
+  .glass-field__reveal svg,
   .glass-field__icon,
   .glass-field__clear,
   .glass-field__clear svg,

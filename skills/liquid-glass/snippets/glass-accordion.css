@@ -16,6 +16,8 @@
  *     <details class="glass-accordion__item" name="faq">…</details>
  *   </div>
  *
+ *   The chevron points at the question, turns down under the pointer to say the answer opens
+ *   there, and stays down while it is open. Draw it pointing down; the CSS turns it.
  *   Items that share a name open one at a time; leave the name out to let several stay open.
  *   The height rides a spring where the browser can animate <details> (::details-content and
  *   interpolate-size); elsewhere the answer opens at once.
@@ -49,7 +51,6 @@
   list-style: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--glass-duration-fast);
 }
 .glass-accordion__summary::-webkit-details-marker { display: none; }
 
@@ -63,8 +64,12 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   color: var(--glass-text-secondary);
-  transition: rotate var(--glass-duration-spring) var(--glass-easing-spring);
+  rotate: -90deg;
+  transition:
+    rotate var(--glass-duration-spring) var(--glass-easing-spring),
+    color var(--glass-duration-fast);
 }
+[dir="rtl"] .glass-accordion__chevron { rotate: 90deg; }
 
 .glass-accordion__body {
   padding: 0 14px 14px;
@@ -111,12 +116,13 @@
     translate var(--glass-duration-spring) var(--glass-easing-spring) 60ms,
     filter var(--glass-duration-normal) var(--glass-easing-smooth) 60ms;
 }
-.glass-accordion__item[open] > .glass-accordion__summary > .glass-accordion__chevron { rotate: 180deg; }
 
-.glass-accordion__summary:active { background: var(--glass-fill); }
+/* No fill under the question: a rounded one fights the straight separators. The chevron answers */
+.glass-accordion__item[open] > .glass-accordion__summary > .glass-accordion__chevron,
+.glass-accordion__summary:is(:active, :focus-visible) > .glass-accordion__chevron { rotate: 0deg; }
+.glass-accordion__summary:is(:active, :focus-visible) > .glass-accordion__chevron { color: var(--glass-text-primary); }
 @media (hover: hover) {
-  .glass-accordion__summary:hover { background: var(--glass-fill-hover); }
-  .glass-accordion__summary:active { background: var(--glass-fill); }
+  .glass-accordion__summary:hover > .glass-accordion__chevron { rotate: 0deg; color: var(--glass-text-primary); }
 }
 
 .glass-accordion__summary:focus-visible {
@@ -143,7 +149,6 @@
   .glass-accordion__item[open]::details-content,
   .glass-accordion__item > .glass-accordion__body,
   .glass-accordion__item[open] > .glass-accordion__body,
-  .glass-accordion__summary,
   .glass-accordion__chevron { transition: none; }
 }
 

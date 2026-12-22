@@ -114,14 +114,17 @@
   border: 0;
   border-radius: 50%;
   background: none;
-  color: inherit;
+  color: var(--glass-text-secondary);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background var(--glass-duration-fast), scale var(--glass-duration-spring) var(--glass-easing-spring);
+  transition: background var(--glass-duration-fast), color var(--glass-duration-fast), scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
-.glass-toolbar__btn:hover { background: var(--glass-fill-hover); }
+@media (hover: hover) {
+  .glass-toolbar__btn:hover { color: inherit; }
+  .glass-toolbar__btn:hover svg { scale: var(--glass-icon-hover-scale); }
+}
 .glass-toolbar__btn:active { scale: var(--glass-press-scale); }
-.glass-toolbar__btn[aria-pressed="true"] { background: var(--glass-fill); }
+.glass-toolbar__btn[aria-pressed="true"] { background: var(--glass-fill); color: inherit; }
 
 .glass-toolbar__btn svg {
   width: var(--glass-icon-size);
@@ -131,6 +134,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring);
 }
 
 .glass-toolbar__divider {
@@ -247,6 +251,7 @@
 
 /* ── Accessibility ── */
 @media (prefers-reduced-transparency: reduce) {
+  .glass-toolbar__btn { color: inherit; }
   .glass-toolbar--condense::before,
   .glass-toolbar--condense::after {
     background: var(--glass-solid-bg);
@@ -266,6 +271,7 @@
 }
 
 @media (prefers-contrast: more) {
+  .glass-toolbar__btn { color: inherit; }
   .glass-toolbar {
     background: var(--glass-solid-bg);
     color: var(--glass-solid-text);
