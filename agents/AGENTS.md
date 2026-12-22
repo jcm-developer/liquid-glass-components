@@ -55,6 +55,9 @@ Before writing a component:
    and the accessibility overrides. Then copy the component's stylesheets and, for
    refraction and behaviours, `snippets/liquid-glass.js`. `snippets/glass-surface.css` is the
    base for custom glass elements. Never hand-write the material.
+5. In React, Vue, Svelte or another framework, read
+   `.agents/skills/liquid-glass/references/frameworks.md`: the engine needs
+   `LiquidGlass.init(root)` after mount and owns the ARIA state it changes.
 
 The components need no build step: they are plain CSS plus one optional, dependency-free
 JavaScript file, so they fit whatever build the project already has.

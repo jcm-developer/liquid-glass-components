@@ -39,3 +39,5 @@ The skill is installed at `.github/skills/liquid-glass/`. Before writing a compo
 4. Copy `snippets/tokens.css` into the project's styles first, then the component's
    stylesheets and, for refraction and behaviours, `snippets/liquid-glass.js`. Never
    hand-write the material.
+5. In React, Vue, Svelte or another framework, read `references/frameworks.md` there: the
+   engine needs `LiquidGlass.init(root)` after mount and owns the ARIA state it changes.

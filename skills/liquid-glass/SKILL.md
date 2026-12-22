@@ -284,6 +284,20 @@ The snippets show how each component is built. They are not finished screens to 
 - **Adjust sizes and layout** through tokens or new rules in the project's stylesheet; keep
   the material block, the no glass on glass rule and the four accessibility fallbacks.
 
+## Frameworks and single-page apps
+
+The engine scans the page once, on load, and does not watch it. In React, Vue, Svelte or any
+app that renders later, read [references/frameworks.md](references/frameworks.md) first. In
+short:
+
+- Call `LiquidGlass.init(root)` after a component mounts and `LiquidGlass.detach(el)` before
+  an element with `data-refract` unmounts; `<html data-glass-auto="off">` skips the first scan.
+- Listen for the bubbling events (`glass:change`, `glass:select`) and store their `detail`;
+  let the engine own the ARIA state it changes (a toggle's `aria-checked`), and call
+  `LiquidGlass.select(container, index)` when your state moves a selection.
+- Load the engine on the client only. Load `liquid-glass.css` or `tokens.css` plus the
+  component files, never both, and never edit the generated bundles.
+
 ## Choosing a component
 
 | The project needs | Use |
