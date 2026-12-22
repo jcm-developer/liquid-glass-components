@@ -55,6 +55,9 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
      refraction would smear them across the labels. `TILE_HEIGHTS` keeps the tiles under
      them tall enough that their bars fall below the stage; after changing it, check the
      resting stage at desktop, tablet and phone widths.
+   - The halo under the stage (`.stage-glow::before`) is the wallpaper's `--w2` mixed at
+     `--glow-mix`: the wrapper carries the same `data-wall` as the stage, so choosing Sunset
+     or Ocean recolours it.
    - The feed holds still until the first pointer, key or input on the stage (`.is-live`),
      then scrolls slowly (120s a loop). The "New" pill points at the latest addition.
 3. **Stats strip.** Facts a visitor checks: components, agents, the gzip size of
