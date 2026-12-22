@@ -119,6 +119,19 @@ Glass adapts to what is **behind** it. The default scheme suits dark or colourfu
 (white text). `prefers-color-scheme: light` switches to the light scheme (dark text, denser
 tint). Pin a scheme on any container: `data-glass-scheme="dark"` or `"light"`.
 
+- **Pin it from the real backdrop, not the OS.** Without a pin the scheme follows the
+  visitor's OS, so a white site seen on a dark OS gets white glass text over white content.
+  Set `data-glass-scheme` on `<html>` from what the page actually shows, and when the site
+  has its own theme switch, set it in the same place as the site's theme class.
+- **Pin per area** where the backdrop differs: a dark hero or a photo gets `"dark"` on its
+  container even on a light page.
+- **Flat backdrops.** Over a plain white or single-colour page, glass has nothing to bend or
+  frost, so it reads as a pale grey box. Use the light scheme there and keep glass to the
+  floating chrome over scrolling content (a header, a tab bar, dialogs). Where nothing ever
+  scrolls under it, a solid surface (`var(--glass-solid-bg)`) is the honest choice. Ask the
+  user before adding a wallpaper, a gradient or photos just to give glass something to show:
+  that changes their design.
+
 ## Base glass surface
 
 ```css

@@ -76,8 +76,11 @@ brighten.
 - **Dark scheme** (default): glass over dark or colourful content. White text, low tint.
 - **Light scheme**: glass over light content. Dark text, denser white tint, stronger rims.
 
-Choose the scheme by what is behind the glass, not only by the page theme
-(`data-glass-scheme`).
+Choose the scheme by what is behind the glass, not by the visitor's OS or only the page
+theme: pin `data-glass-scheme` on `<html>`, and on any area whose backdrop differs. On a flat
+white or single-colour page glass has nothing to refract or frost; use the light scheme on
+chrome that floats over scrolling content, a solid surface where nothing moves under it, and
+ask before adding a backdrop the design did not have (`SKILL.md`, Schemes).
 
 ## Sources
 

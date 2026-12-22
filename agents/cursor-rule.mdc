@@ -83,8 +83,13 @@ Prefer the tokens in `tokens.css` (`var(--glass-bg)`, `var(--glass-shadow-rim)`)
 
 ## Backdrop and refraction
 
-- Glass follows what is behind it: the default scheme suits dark or colourful backdrops; pin
-  one with `data-glass-scheme="dark"` or `"light"` on a container.
+- Glass follows what is behind it: the default scheme suits dark or colourful backdrops and
+  otherwise follows the OS. Pin `data-glass-scheme="dark"` or `"light"` on `<html>` from what
+  the page really shows (and on any area whose backdrop differs), next to the site's own
+  theme class.
+- On a flat white or single-colour page use the light scheme and keep glass to chrome that
+  floats over scrolling content; where nothing moves under it, use a solid surface. Ask
+  before adding a wallpaper or photos just to show off the glass.
 - Clear glass over bright photos or video gets a `rgba(0, 0, 0, 0.35)` dimming layer behind
   the control.
 - Refraction cannot see past an ancestor with `opacity` below 1, `filter`, `mask`,

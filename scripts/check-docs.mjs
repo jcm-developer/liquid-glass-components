@@ -246,6 +246,7 @@ const ADAPTER_TERMS = [
   'role="alertdialog"', // the alert
   'LiquidGlass.toast', 'LiquidGlass.search', 'LiquidGlass.sweep', // the JS APIs
   'data-glass-scheme', // the scheme follows the backdrop
+  'flat white', // what to do on a flat page
   '0.35', // the dimming layer under clear glass on bright media
   '`opacity` below 1', // the ancestors refraction cannot see past
   'data-refract', // refraction is opt-in and an enhancement
