@@ -53,6 +53,8 @@ Selection and state live in ARIA attributes, and some behaviours change them:
 - Selects fire `glass:change` (`{ value, item }`); menus fire `glass:select`
   (`{ value, item, checked }`); floating action buttons fire `glass:select` (`{ item, index }`);
   steppers and page controls fire `glass:change` (`{ value }`, `{ index }`).
+- Composers fire `glass:send` (`{ value }`) and then empty their field. When your state holds the
+  text (a controlled field), call `preventDefault()` on the event and clear the state yourself.
 
 Events bubble, so one listener on the component's root is enough. In React, add it with
 `addEventListener` in an effect: custom events do not reach `on*` props.

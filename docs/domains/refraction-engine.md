@@ -114,6 +114,14 @@ also replays the CSS condense of the `.glass-field__error` that `aria-errormessa
 `aria-describedby` names. `initReveal` flips the input's `type` and the button's
 `aria-pressed` and keeps the caret.
 
+**Composer.** `initComposer` sends on Enter (`requestSubmit`; not while an input method
+composes, not on a touch keyboard), turns the submit of a `.glass-composer` without `action`
+into a cancelable `glass:send` (`{ value }`) and then empties the field. The field's height
+rides `SPRING_COMPOSER_GROW` to what the text asks for (`wanted`), and the pixels it gains kick
+`SPRING_COMPOSER_GIVE`, which stretches the glass from its bottom edge
+(`--glass-composer-sx`, `-sy` under `is-liquid`); sending squashes it and plays the arrow
+(`is-sending`).
+
 **Steppers.** `initStepper` reads `data-min`, `data-max` and `data-step`, moves the value
 on its `[data-glass-step]` buttons and the arrow keys, and fires `glass:change` (`{ value }`).
 A change swaps the output for a rolling pair of spans and springs `--glass-stepper-roll` from
@@ -301,6 +309,7 @@ selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlas
 | `indicator.js` | `data-glass-indicator` containers, `.glass-tabs--minimize`, `select()` | core |
 | `toggle.js` | `.glass-toggle` | core |
 | `input.js` | `.glass-input`, `.glass-field__reveal` | core |
+| `composer.js` | `.glass-composer` | core |
 | `radio.js` | `.glass-radio` | core |
 | `slider.js` | `input.glass-slider` | core |
 | `progress.js` | `.glass-progress` | core |

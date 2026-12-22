@@ -1,0 +1,267 @@
+/**
+ * Composer: a message field that grows with its text, an attach button, a send button that
+ * wells up like a drop once there is something to send, and optional suggestions.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-surface.css. Needs a script: usage/composer.static.js, or liquid-glass.js (refraction, the liquid growth, the send).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <form class="glass-surface glass-composer" data-refract data-refract-bezel="18">
+ *     <div class="glass-composer__suggestions">
+ *       <button class="glass-composer__suggestion" type="button">Plan a weekend</button>
+ *     </div>
+ *     <div class="glass-composer__bar">
+ *       <button class="glass-composer__btn" type="button" aria-label="Attach a file">
+ *         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+ *       </button>
+ *       <textarea class="glass-composer__field" rows="1" aria-label="Message" placeholder="Ask anything"></textarea>
+ *       <button class="glass-composer__btn glass-composer__send" type="submit" aria-label="Send">
+ *         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+ *       </button>
+ *     </div>
+ *   </form>
+ *
+ *   form.addEventListener('glass:send', (e) => send(e.detail.value));
+ *
+ *   Enter sends and Shift + Enter breaks the line; on a touch keyboard Enter breaks the line and
+ *   the button sends. Either script fires the bubbling 'glass:send' ({ value }) and empties the
+ *   field, unless the listener calls preventDefault(). A form with an action attribute is
+ *   submitted as usual. A suggestion fills the field; the row folds away while there is text.
+ *   While an answer is on its way set aria-busy="true" on the form: sending is held.
+ *   The field grows up to --glass-composer-max (160px), then scrolls. One per screen, at the
+ *   bottom over the conversation; its buttons are flat, since the form is the glass.
+ */
+
+/* ── Base ── */
+
+.glass-surface.glass-composer {
+  --glass-composer-max: 160px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(100%, 640px);
+  margin: 0;
+  padding: 6px;
+  /* Half of the one-line height (44px and the padding): a pill that turns into a card as it grows */
+  border-radius: calc(var(--glass-target) / 2 + 6px);
+}
+
+.glass-composer__bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.glass-composer__field {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--glass-target);
+  max-height: var(--glass-composer-max);
+  margin: 0;
+  padding: 11px 8px;
+  border: 0;
+  background: none;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: inherit;
+  /* 16px: iOS zooms the page into a smaller field */
+  font: var(--glass-font-weight-body) 1rem/22px var(--glass-font-sans);
+  text-shadow: inherit;
+  resize: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--glass-fill) transparent;
+  /* Grows with its text where supported; elsewhere the script sets the height */
+  field-sizing: content;
+}
+.glass-composer__field::placeholder { color: var(--glass-text-secondary); opacity: 1; }
+
+/* A text field shows focus even when clicked: the whole pill brightens, with no ring */
+.glass-composer__field:focus,
+.glass-composer__field:focus-visible { outline: 1px solid transparent; }
+.glass-surface.glass-composer:has(.glass-composer__field:focus) {
+  background: var(--glass-bg-hover);
+  box-shadow: var(--glass-shadow-rim), inset 0 0 0 1.5px rgb(255 255 255 / 0.45), var(--glass-shadow);
+}
+
+/* Flat round buttons on the form's glass */
+.glass-composer__btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--glass-target);
+  height: var(--glass-target);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--glass-duration-fast),
+    scale var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-composer__btn svg {
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--glass-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.glass-composer__btn:hover { background: var(--glass-fill-hover); }
+.glass-composer__btn:active { scale: var(--glass-press-scale); }
+.glass-composer__btn:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--glass-focus-ring);
+}
+
+/* ── Send ── */
+
+/* The drop is the button's ::before, so the button keeps its size as a target. With no text it
+   is a small bead; text makes it well up on the spring. */
+.glass-composer__send {
+  position: relative;
+  isolation: isolate;
+  color: #ffffff;
+  text-shadow: none;
+}
+.glass-composer__send:hover { background: transparent; }
+.glass-composer__send::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--glass-accent);
+  transition: scale var(--glass-duration-spring) var(--glass-easing-spring), background var(--glass-duration-fast);
+}
+.glass-composer__send:hover::before { background: color-mix(in srgb, var(--glass-accent) 88%, #ffffff); }
+.glass-composer__send svg { transition: translate var(--glass-duration-spring) var(--glass-easing-spring); }
+
+.glass-composer:is(:has(.glass-composer__field:placeholder-shown), [aria-busy="true"]) .glass-composer__send {
+  color: var(--glass-text-secondary);
+  cursor: default;
+}
+.glass-composer:is(:has(.glass-composer__field:placeholder-shown), [aria-busy="true"]) .glass-composer__send:active { scale: 1; }
+.glass-composer:is(:has(.glass-composer__field:placeholder-shown), [aria-busy="true"]) .glass-composer__send::before {
+  background: var(--glass-fill);
+  scale: 0.82;
+  transition: scale var(--glass-duration-exit) var(--glass-easing-exit), background var(--glass-duration-fast);
+}
+
+/* ── Suggestions ── */
+
+/* One row that scrolls sideways; it folds away while the field holds text */
+.glass-composer__suggestions {
+  display: flex;
+  gap: 6px;
+  box-sizing: border-box;
+  max-height: 46px;
+  padding: 4px 6px 6px;
+  /* The row scrolls, so its length must not widen a composer in a shrink-to-fit parent */
+  contain: inline-size;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  transition:
+    max-height var(--glass-duration-spring) var(--glass-easing-spring),
+    padding var(--glass-duration-spring) var(--glass-easing-spring),
+    opacity var(--glass-duration-normal),
+    visibility 0s;
+}
+.glass-composer__suggestions::-webkit-scrollbar { display: none; }
+.glass-composer:has(.glass-composer__field:not(:placeholder-shown)) .glass-composer__suggestions {
+  max-height: 0;
+  padding-block: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    max-height var(--glass-duration-exit) var(--glass-easing-exit),
+    padding var(--glass-duration-exit) var(--glass-easing-exit),
+    opacity var(--glass-duration-exit) var(--glass-easing-exit),
+    visibility 0s var(--glass-duration-exit);
+}
+
+.glass-composer__suggestion {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-fill-hover);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: inherit;
+  font: var(--glass-font-weight-body) 0.875rem/1 var(--glass-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--glass-duration-fast);
+}
+.glass-composer__suggestion:hover { background: var(--glass-fill); }
+/* Inside the pill: the row clips anything drawn around it */
+.glass-composer__suggestion:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: inset 0 0 0 2px rgb(var(--glass-accent-rgb) / 0.9), inset 0 0 0 4px rgb(var(--glass-accent-rgb) / 0.3);
+}
+
+/* ── Liquid motion (liquid-glass.js) ── */
+
+/* The glass stretches from its bottom edge as a line is added, and squashes as it sends */
+.glass-surface.glass-composer.is-liquid {
+  transform-origin: 50% 100%;
+  scale: var(--glass-composer-sx, 1) var(--glass-composer-sy, 1);
+}
+/* On sending, the arrow flies off the drop and a new one rises into it */
+.glass-composer.is-sending .glass-composer__send svg { animation: glass-composer-send 420ms var(--glass-easing-smooth); }
+.glass-composer.is-sending .glass-composer__send { overflow: clip; }
+@keyframes glass-composer-send {
+  40% { translate: 0 -34px; opacity: 1; }
+  41% { translate: 0 30px; opacity: 0; }
+}
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-surface.glass-composer:has(.glass-composer__field:focus) {
+    background: var(--glass-solid-bg);
+    box-shadow: inset 0 0 0 2px var(--glass-accent);
+  }
+  .glass-composer__field::placeholder { color: inherit; opacity: 0.8; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-surface.glass-composer:has(.glass-composer__field:focus) {
+    background: var(--glass-solid-bg);
+    outline-width: 3px;
+    box-shadow: none;
+  }
+  .glass-composer__field::placeholder { color: inherit; }
+  .glass-composer__btn:not(.glass-composer__send),
+  .glass-composer__suggestion { outline: 1px solid currentColor; outline-offset: -1px; }
+  .glass-composer:is(:has(.glass-composer__field:placeholder-shown), [aria-busy="true"]) .glass-composer__send { color: inherit; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-composer__btn,
+  .glass-composer__send::before,
+  .glass-composer__send svg,
+  .glass-composer__suggestion,
+  .glass-composer__suggestions { transition: none !important; }
+  .glass-composer.is-sending .glass-composer__send svg { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-surface.glass-composer:has(.glass-composer__field:focus) { background: Canvas; outline: 3px solid Highlight; }
+  .glass-composer__field { color: FieldText; }
+  .glass-composer__btn { color: ButtonText; }
+  .glass-composer__send::before { background: ButtonFace; border: 1px solid ButtonText; }
+  .glass-composer__btn:focus-visible,
+  .glass-composer__suggestion:focus-visible { outline: 3px solid Highlight; }
+  .glass-composer__suggestion { background: ButtonFace; color: ButtonText; outline-color: ButtonText; }
+}

@@ -186,6 +186,7 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
 - The Input card shows a field and a password with its eye. Enter in the email field checks it
   (page script): a wrong address sets `aria-invalid` and swaps the hint for the error, so the
   field shakes on every try.
+- The Composer card really sends: the page answers `glass:send` with a toast.
 - The Sidebar card shows the rail. Its neighbour (`.side-content`) is set below it, since
   `.wall-mini > *` would otherwise put both on one layer and paint the text over the open rail.
 - The page's sheet (`#sheet`) is a `glass-modal--detents` with a long list of actions, so it

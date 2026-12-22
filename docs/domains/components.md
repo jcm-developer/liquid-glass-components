@@ -21,6 +21,7 @@ All under `skills/liquid-glass/snippets/`.
 | `catalog.json` | The catalogue: one entry per component (see below) |
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
 | `glass-dock.css` | Dock with proximity magnification |
+| `glass-composer.css` | Composer: message field that grows, flat attach and send buttons and suggestions, on a `glass-surface` form (behaviour in the engine or `usage/composer.static.js`) |
 | `glass-list.css` | Settings list: grouped flat rows inside a `glass-surface` panel; the switches are `glass-toggle` |
 | `glass-nav-bar.css` | Screen navigation bar with glass groups, collapsing title and scroll edge |
 | `glass-modal.css` | Modal, bottom sheet, alert and action sheet on `<dialog>` (alert refusal in `usage/dialog.js`) |
@@ -210,6 +211,11 @@ What makes the components read as one set. A new component follows these before 
   `button`, or a `label` around its switch, so the whole row switches) has a `::before` clipped
   to a circle that opens at `--glass-mx`/`--glass-my` while it is held, as in a chip. Its focus
   ring is drawn inside the row, since the group clips its corners.
+- **Growing composer.** `.glass-composer` is a form on a `glass-surface`; its buttons and
+  suggestions are flat. "There is text" is read in CSS from `:placeholder-shown`, so the field
+  must have a placeholder: with text the send button's drop (`::before`) wells up and the
+  suggestions fold away. `field-sizing: content` grows the field; the scripts set its height
+  only where that is missing (static) or to ride a spring (engine).
 - **Surging progress.** `.glass-progress` reads its fill from `--glass-progress` (0 to 1).
   The engine derives it from `aria-valuenow` and springs it, and `--glass-progress-surge`
   swells the bead at the head of the fill while it moves (`is-liquid` turns the CSS

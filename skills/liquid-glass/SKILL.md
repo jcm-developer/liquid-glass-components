@@ -386,6 +386,7 @@ short:
 | A count or a "new" mark on a control | `glass-badge` inside it (`--dot` for no number); keep the count in its `aria-label` |
 | Which page of a carousel or a paged view is showing | `glass-page-control`, over the content it pages |
 | A text field with a label, a hint or an error; a password with an eye | `glass-input` inside `glass-field` (`glass-field__control` and `__reveal` for the eye) |
+| The message bar of a chat or an AI assistant | `glass-composer`, one at the bottom over the conversation; listen for `glass:send` |
 | A choice from a list of options, like `<select>` | `glass-select` |
 | A search over several kinds of thing (apps, files, people) with results under the field | `glass-search` with `LiquidGlass.search()`; a plain field is `glass-input` |
 | A message that something happened, with an optional action (Undo) | `glass-toast` via `LiquidGlass.toast()`, never for errors the user must act on |
@@ -424,6 +425,7 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `catalog.json` | Every component: its section, CSS files, engine behaviour and whether it has static and animated versions |
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
 | `glass-dock.css` | Dock with proximity magnification |
+| `glass-composer.css` | Composer: a chat message field that grows, with attach, suggestions and send |
 | `glass-list.css` | Settings list: grouped flat rows (value, switch, chevron) inside one glass panel |
 | `glass-nav-bar.css` | App screen bar (iOS style): back and action groups, collapsing large title, scroll edge. Not a website header |
 | `glass-modal.css` | Modal that grows out of its button, draggable bottom sheet (`--detents`), alert and action sheet on `<dialog>` |
@@ -479,6 +481,7 @@ they are the engine's API. A script outside `.static.js` also runs with the engi
 | `segmented` | `glass-segmented.css` | `usage/segmented.static.js` | `indicator.js` |
 | `select` | `glass-select.css` | `usage/select.static.js` | `popup.js`, `select.js` |
 | `input` | `glass-input.css` | `usage/input.static.js` | `input.js` |
+| `composer` | `glass-composer.css`, `glass-surface.css` | `usage/composer.static.js` | `composer.js` |
 | `tab-bar` | `glass-tab-bar.css` | `usage/tab-bar.static.js` | `indicator.js` |
 | `toolbar` | `glass-toolbar.css` | `usage/toolbar.static.js` | `toolbar.js` |
 | `nav-bar` | `glass-nav-bar.css` | No script | `nav-bar.js` |

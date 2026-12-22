@@ -43,6 +43,7 @@
  *   .glass-toggle      aria-checked switching
  *   .glass-input       shakes like gel each time aria-invalid turns "true"; .glass-field__reveal
  *       shows and hides a password
+ *   .glass-composer    message field that grows like gel; Enter sends, suggestions fill it
  *   .glass-radio       the fill travels from the old choice to the new one
  *   .glass-slider      fill percentage and linked <output>
  *   .glass-progress    the fill follows aria-valuenow on a spring and its head swells
@@ -81,7 +82,8 @@
  *
  * Events: 'glass:change' bubbles from indicators ({ item, value, index }), toggles
  * ({ checked }) and selects ({ value, item }); 'glass:select' from menus ({ value, item, checked })
- * and floating action buttons ({ item, index }).
+ * and floating action buttons ({ item, index }); 'glass:send' from composers ({ value }), which
+ * keep their text when it is cancelled.
  */
 (function (global) {
   'use strict';

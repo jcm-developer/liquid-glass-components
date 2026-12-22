@@ -29,6 +29,7 @@ const MODULES = [
   'indicator.js',
   'toggle.js',
   'input.js',
+  'composer.js',
   'radio.js',
   'slider.js',
   'progress.js',
