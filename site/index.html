@@ -476,6 +476,8 @@
     /* The tab bar demo's screen: wider, with the bar pinned to its bottom edge. */
     .tb-phone { width: min(330px, 100% - 32px); }
     .tb-phone .nb-grid { padding-top: 4px; }
+    /* Three narrow columns leave the screen too small for four tabs at full width. */
+    @media (min-width: 1024px) and (max-width: 1100px) { .tb-phone .glass-tabs__tab { min-width: 62px; } }
     .tl-tools { position: sticky; bottom: 10px; display: flex; width: fit-content; margin: 10px auto 0; }
     .tb-phone .glass-tabs { position: sticky; bottom: 10px; display: flex; width: fit-content; margin: 10px auto 0; }
     .nb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 0 4px 4px; }
@@ -535,9 +537,6 @@
     .g-stage--rise { place-items: end center; padding-bottom: 16px; }
     /* Contains the fixed site header demo: layout containment makes the stage its containing block. */
     .demo-fields { display: grid; gap: 12px; width: 280px; }
-    .surface-demo { display: grid; gap: 4px; width: 220px; padding: 28px 24px; border-radius: var(--glass-radius-lg); color: #fff; }
-    .surface-demo b { font-size: 1.25rem; letter-spacing: -0.02em; }
-    .surface-demo span { font-size: 0.85rem; opacity: 0.75; }
     .g-stage--side { display: flex; align-items: stretch; justify-content: flex-start; padding: 14px; gap: 18px; }
     /* Under the rail, which opens over it (.wall-mini > * would put both on one layer). */
     .g-stage--side .side-content { z-index: 0; }
@@ -685,8 +684,6 @@
       .gallery > .g-card:last-child:nth-child(3n+4),
       .gallery > .g-card:nth-child(3n+1):nth-last-child(4) { grid-column: auto; }
       .gallery > .g-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
-      /* One stage cannot hold the bare surface and the panel side by side; the panel yields. */
-      [data-component="surface"] .np-card { display: none; }
       .list-demo > .glass-list + .glass-list { display: none; }
     }
     @media (max-width: 760px) {
@@ -847,7 +844,7 @@
       <div class="wrap">
         <div class="hero-top">
           <div>
-            <a href="#components" class="pill-new"><b>New</b> Command palette, composer, date picker and more <svg class="i"><use href="#i-arrow"/></svg></a>
+            <a href="#components" class="pill-new"><b>New</b> Command palette, composer and more <svg class="i"><use href="#i-arrow"/></svg></a>
             <h1 id="hero-title">
               <span class="w" style="--i:0"><span class="shine">Liquid Glass</span></span><br>
               <span class="w" style="--i:1">for</span> <span class="w" style="--i:2">the</span> <span class="w" style="--i:3">web.</span>
@@ -1481,14 +1478,11 @@
           <div class="gallery">
             <article class="card spot g-card" data-component="surface">
               <div class="g-stage wall-mini glass-demo" data-wall="mono" data-glass-scheme="dark">
-                <div class="demo-row">
-                  <div class="glass-surface glass-sheen surface-demo" data-refract data-refract-bezel="24"><b>Any shape</b><span>The base material</span></div>
-                  <div class="glass-surface glass-surface--panel np-card" role="region" aria-label="Now playing" data-refract data-refract-bezel="22">
-                    <div class="np"><div class="np-cover"></div><div><b>Refraction</b><small>The Specular Rims</small></div></div>
-                    <div class="np-bar"></div>
-                    <div class="np-time"><span>1:24</span><span>-2:16</span></div>
-                    <div class="np-ctrl"><svg class="i"><use href="#i-prev"/></svg><svg class="i"><use href="#i-play"/></svg><svg class="i"><use href="#i-next"/></svg></div>
-                  </div>
+                <div class="glass-surface glass-surface--panel glass-sheen np-card" role="region" aria-label="Now playing" data-refract data-refract-bezel="22">
+                  <div class="np"><div class="np-cover"></div><div><b>Refraction</b><small>The Specular Rims</small></div></div>
+                  <div class="np-bar"></div>
+                  <div class="np-time"><span>1:24</span><span>-2:16</span></div>
+                  <div class="np-ctrl"><svg class="i"><use href="#i-prev"/></svg><svg class="i"><use href="#i-play"/></svg><svg class="i"><use href="#i-next"/></svg></div>
                 </div>
               </div>
               <footer class="g-meta"><div><h4>Surface</h4><p>The base material, as any shape or a padded panel</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
@@ -1564,8 +1558,8 @@
       <div class="play reveal">
         <div class="card play-panel">
           <div>
-            <div class="lbl-sm" id="wall-label">Wallpaper</div>
-            <div class="swatches" id="pg-walls" role="radiogroup" aria-labelledby="wall-label">
+            <div class="lbl-sm" id="pg-walls-label">Wallpaper</div>
+            <div class="swatches" id="pg-walls" role="radiogroup" aria-labelledby="pg-walls-label">
               <button class="swatch" type="button" role="radio" aria-checked="true" data-wall="aurora" aria-label="Aurora"></button>
               <button class="swatch" type="button" role="radio" aria-checked="false" data-wall="sunset" aria-label="Sunset"></button>
               <button class="swatch" type="button" role="radio" aria-checked="false" data-wall="ocean" aria-label="Ocean"></button>
