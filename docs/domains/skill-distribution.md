@@ -48,6 +48,9 @@ agents developing this repository. They are unrelated.
 - Install commands are identical in `README.md` and `AGENTS` in `site/index.html`, and every
   adapter names the folder its install block copies the skill into; `check-docs.mjs`
   enforces both (`INSTALL_KEYS`, `ADAPTER_SKILL_DIRS`).
+- Every adapter carries the same "Choosing a component" and "Backdrop and refraction" sections
+  and states each core rule of `SKILL.md`; `check-docs.mjs` looks for one term per rule
+  (`ADAPTER_TERMS`). A new core rule adds its term there and its line to every adapter.
 - `SKILL.md` lists every snippet; `check-docs.mjs` enforces it.
 
 ## Gotchas

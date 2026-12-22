@@ -11,17 +11,44 @@ toasts, floating buttons, switches, sliders or any chrome/control element with a
 
 ## Core rules
 1. Glass belongs ONLY to the navigation/chrome layer, never content
-2. Never stack glass on glass; controls inside glass use flat fills. Flat controls (toggle, checkbox, radio, progress) sit inside a glass panel; controls with their own glass stand alone. One `--glass-control-height`, one `--glass-accent`, one `--glass-icon-size`
+2. Never stack glass on glass; controls inside glass use flat fills. Flat controls (toggle, checkbox, radio, progress, spinner) sit inside a glass panel; controls with their own glass stand alone. One `--glass-control-height`, one `--glass-accent`, one `--glass-icon-size`. Concentric radii: inner radius = outer radius minus padding
 3. Low frost: `blur(8px) saturate(180%)` with the `-webkit-` prefix (2px when refraction runs); never 20px+
 4. Specular light from two inset rims (`--glass-shadow-rim`), not a `::before` mask border. `--glass-bg` and `--glass-shadow-rim` exist only on glass elements: give a custom glass root `data-glass` (or `glass-surface`)
 5. Real refraction via `data-refract` + `liquid-glass.js` (Chromium only); components must work without it
-6. Include ALL fallbacks: reduced transparency, increased contrast, reduced motion, forced colours, with `backdrop-filter: none !important`; focus rings only on `:focus-visible`, set on each focusable part (text fields widen or brighten instead)
-7. Pressed controls grow; selections slide; `linear()` springs over 600ms; exits quicker (`--glass-duration-exit`), no bounce
+6. Include ALL fallbacks: `prefers-reduced-transparency: reduce`, `prefers-contrast: more`, `prefers-reduced-motion: reduce` and `forced-colors: active`, with `backdrop-filter: none !important`; focus rings only on `:focus-visible`, set on each focusable part (text fields widen or brighten instead)
+7. Pressed controls grow (`--glass-press-scale`); selections slide; `linear()` springs over 600ms; exits quicker (`--glass-duration-exit`), no bounce
 8. Weight 500+, 16px body text on glass
 9. At most 3 glass surfaces visible on mobile
 10. Never use `will-change: backdrop-filter` or animate `backdrop-filter`
 11. Snippets are references: keep class names, ARIA and `data-*` hooks; replace example labels, links and icons with the project's own and use its framework
-12. Website header: `glass-toolbar--fixed`; `glass-nav-bar` is an app screen bar, not a website header
+
+## Choosing a component
+
+`SKILL.md` has the full chooser. The choices most often got wrong:
+
+- Website header: `glass-toolbar--fixed`. An app screen bar with a back button and a
+  collapsing large title: `glass-nav-bar`, never a website header.
+- Bottom navigation: `glass-tab-bar` made of links with `aria-current="page"`; `role="tab"`
+  only when it switches tab panels in place.
+- A question that must be answered (confirm a delete): `glass-modal--alert` with
+  `role="alertdialog"`. A list of actions from the bottom: a sheet with
+  `glass-modal__actions--stack`.
+- Two to five views in place: `glass-segmented`. Filters: `glass-chip`.
+- A wait: `glass-progress` with a known amount, `glass-spinner` without; never both.
+- Some components are JavaScript APIs, not markup: `LiquidGlass.toast()` for messages
+  (`LiquidGlass.toaster()` sets where they stand), `LiquidGlass.search(el, { layers })` for a
+  search over several kinds of thing, `LiquidGlass.sweep()` for the one press that changes
+  the whole screen.
+- Anything else on the chrome layer: `.glass-surface`, or `data-glass` on your own root.
+
+## Backdrop and refraction
+
+- Glass follows what is behind it: the default scheme suits dark or colourful backdrops; pin
+  one with `data-glass-scheme="dark"` or `"light"` on a container.
+- Clear glass over bright photos or video gets a `rgba(0, 0, 0, 0.35)` dimming layer behind
+  the control.
+- Refraction cannot see past an ancestor with `opacity` below 1, `filter`, `mask`,
+  `clip-path` or its own `backdrop-filter`: keep glass outside such containers.
 
 ## Where the files are
 

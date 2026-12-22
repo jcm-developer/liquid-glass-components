@@ -11,8 +11,9 @@ its `SKILL.md` holds the component chooser and the full rules.
    (articles, feeds, table cells).
 2. **No glass on glass.** Controls inside a glass surface use flat fills
    (`.glass-btn--plain`, `var(--glass-fill)`). Flat controls (toggle, checkbox, radio,
-   progress) sit inside a glass panel; controls with their own glass stand alone. Use one
-   `--glass-control-height`, one `--glass-accent` and one `--glass-icon-size`.
+   progress, spinner) sit inside a glass panel; controls with their own glass stand alone. Use one
+   `--glass-control-height`, one `--glass-accent` and one `--glass-icon-size`. Concentric radii:
+   inner radius = outer radius minus the padding between them.
 3. **The material:** low frost (2px with refraction, 8px without), a faint tint, two specular
    rims (`--glass-shadow-rim`). Never a heavy blur of 20px or more. `--glass-bg` and
    `--glass-shadow-rim` exist only on glass elements: give a custom glass root `data-glass` (or
@@ -38,8 +39,34 @@ its `SKILL.md` holds the component chooser and the full rules.
     `data-*` hooks; replace the example labels, links and icons with the project's own, write
     the markup in the project's framework, and extend a component with new BEM elements in
     the same style when it lacks something.
-11. **Website header:** `glass-toolbar--fixed`. `glass-nav-bar` is an app screen bar (back
-    button, collapsing large title), not a website header.
+
+### Choosing a component
+
+`SKILL.md` has the full chooser. The choices most often got wrong:
+
+- Website header: `glass-toolbar--fixed`. An app screen bar with a back button and a
+  collapsing large title: `glass-nav-bar`, never a website header.
+- Bottom navigation: `glass-tab-bar` made of links with `aria-current="page"`; `role="tab"`
+  only when it switches tab panels in place.
+- A question that must be answered (confirm a delete): `glass-modal--alert` with
+  `role="alertdialog"`. A list of actions from the bottom: a sheet with
+  `glass-modal__actions--stack`.
+- Two to five views in place: `glass-segmented`. Filters: `glass-chip`.
+- A wait: `glass-progress` with a known amount, `glass-spinner` without; never both.
+- Some components are JavaScript APIs, not markup: `LiquidGlass.toast()` for messages
+  (`LiquidGlass.toaster()` sets where they stand), `LiquidGlass.search(el, { layers })` for a
+  search over several kinds of thing, `LiquidGlass.sweep()` for the one press that changes
+  the whole screen.
+- Anything else on the chrome layer: `.glass-surface`, or `data-glass` on your own root.
+
+### Backdrop and refraction
+
+- Glass follows what is behind it: the default scheme suits dark or colourful backdrops; pin
+  one with `data-glass-scheme="dark"` or `"light"` on a container.
+- Clear glass over bright photos or video gets a `rgba(0, 0, 0, 0.35)` dimming layer behind
+  the control.
+- Refraction cannot see past an ancestor with `opacity` below 1, `filter`, `mask`,
+  `clip-path` or its own `backdrop-filter`: keep glass outside such containers.
 
 ### Where the files are
 

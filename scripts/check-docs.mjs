@@ -6,7 +6,8 @@
  * from an inventory (SKILL.md, docs/domains/components.md, site/index.html), a component
  * missing from the derived-token :where() list, a version mismatch, a universal prompt
  * or install commands that differ between README.md and site/index.html, an adapter that
- * does not name the folder its install block copies the skill into, and a catalogue (catalog.json) that
+ * does not name the folder its install block copies the skill into or misses a core rule
+ * (ADAPTER_TERMS), and a catalogue (catalog.json) that
  * disagrees with the snippet files, the engine modules, the usage/ files, the landing cards,
  * the README table or the counts, or the per-component table in SKILL.md and the snippet headers
  * ("What each component needs"), and a gallery section that differs from the catalogue or
@@ -224,6 +225,36 @@ for (const [key, [adapter, dir]] of Object.entries(ADAPTER_SKILL_DIRS)) {
     errors.push(`Install: the ${key} block does not copy the skill into ${dir}/`);
   }
   if (!read(adapter).includes(`${dir}/liquid-glass/`)) errors.push(`${adapter}: does not name the installed skill at ${dir}/liquid-glass/`);
+}
+
+/*
+ * Every adapter states the same core rules as SKILL.md, condensed. Each term stands for one
+ * rule; an adapter that drops it has dropped the rule.
+ */
+const ADAPTER_TERMS = [
+  'catalog.json', // where a component's files are listed
+  'glass-toolbar--fixed', // the website header, from the chooser
+  'aria-current="page"', // tab bars are links
+  'role="alertdialog"', // the alert
+  'LiquidGlass.toast', 'LiquidGlass.search', 'LiquidGlass.sweep', // the JS APIs
+  'data-glass-scheme', // the scheme follows the backdrop
+  '0.35', // the dimming layer under clear glass on bright media
+  '`opacity` below 1', // the ancestors refraction cannot see past
+  'data-refract', // refraction is opt-in and an enhancement
+  'oncentric radii', // inner radius = outer radius minus padding
+  'progress, spinner', // the flat controls
+  'prefers-reduced-transparency', 'prefers-contrast', 'prefers-reduced-motion', 'forced-colors',
+  ':focus-visible',
+  '--glass-press-scale', // presses grow
+  'will-change: backdrop-filter', // never
+  'data-glass`', // custom roots join the derived tokens
+  'frameworks.md', // the framework guide
+];
+for (const [adapter] of Object.values(ADAPTER_SKILL_DIRS)) {
+  const text = read(adapter);
+  for (const term of ADAPTER_TERMS) {
+    if (!text.includes(term)) errors.push(`${adapter}: misses "${term}", a core rule of SKILL.md`);
+  }
 }
 
 /* ── 8. Catalogue ── */
