@@ -724,6 +724,16 @@
       .cta { height: 460px; margin-top: 110px; border-radius: 24px; }
     }
 
+    /* ── Theme switch ── The new theme opens as a circle from the button (switchTheme). */
+    .theme-turn, .theme-turn *, .theme-turn *::before, .theme-turn *::after { transition: none !important; }
+    .theme-turn::view-transition-old(root), .theme-turn::view-transition-new(root) { mix-blend-mode: normal; }
+    .theme-turn::view-transition-old(root) { animation: none; }
+    .theme-turn::view-transition-new(root) { animation: theme-open 0.6s var(--ease) both; }
+    @keyframes theme-open {
+      from { clip-path: circle(0 at var(--turn-x) var(--turn-y)); }
+      to { clip-path: circle(var(--turn-r) at var(--turn-x) var(--turn-y)); }
+    }
+
     /* ── Accessibility ── */
     @media (prefers-reduced-transparency: reduce) {
       .nav.scrolled .nav-in { background: var(--bg-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -2331,7 +2341,8 @@ rm -rf /tmp/lgc`
     addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
-    $('#theme-btn').addEventListener('click', () => {
+    /** Changes the page to the other theme and remembers it. */
+    function switchTheme() {
       const root = document.documentElement;
       const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
       root.dataset.theme = theme;
@@ -2339,6 +2350,22 @@ rm -rf /tmp/lgc`
       root.dataset.glassScheme = theme;
       $('meta[name="theme-color"]').content = theme === 'light' ? '#fafafa' : '#08080a';
       try { localStorage.setItem('lg-theme', theme); } catch (err) {}
+    }
+
+    let turn = null;
+    $('#theme-btn').addEventListener('click', e => {
+      if (!document.startViewTransition || reduceMotion.matches) { switchTheme(); return; }
+      const root = document.documentElement;
+      const box = e.currentTarget.getBoundingClientRect();
+      const x = box.left + box.width / 2, y = box.top + box.height / 2;
+      root.style.setProperty('--turn-x', x + 'px');
+      root.style.setProperty('--turn-y', y + 'px');
+      root.style.setProperty('--turn-r', Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 'px');
+      root.classList.add('theme-turn');
+      const mine = turn = document.startViewTransition(switchTheme);
+      // Pressing again skips the turn under way, whose ready promise then rejects.
+      mine.ready.catch(() => {});
+      mine.finished.finally(() => { if (turn === mine) root.classList.remove('theme-turn'); });
     });
 
     const navMenu = $('#nav-menu');

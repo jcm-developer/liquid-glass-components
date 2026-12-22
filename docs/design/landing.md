@@ -203,6 +203,10 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
   under `prefers-reduced-motion`. No demo uses a bare `setInterval`.
 - Scroll reveals use `animation-timeline: view()` inside `@supports`, so content is visible
   without it.
+- The theme button opens the new theme as a circle from itself, with a view transition
+  (`.theme-turn`, `switchTheme`). Transitions are held off while it runs, or the new colours
+  would still be fading inside the circle. Without `startViewTransition`, or under
+  `prefers-reduced-motion`, the theme changes at once.
 - `prefers-reduced-motion` stops every animation and transition on the page.
 - On touch devices the engine skips refraction, so the hero shows the blur fallback
   ([../decisions.md](../decisions.md), D9).
