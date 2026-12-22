@@ -11,7 +11,7 @@ references, the per-agent adapters, the install paths and the universal prompt.
 |---|---|---|
 | `skills/liquid-glass/SKILL.md` | Claude Code, Gemini CLI, Codex (as a skill) | The full rule set and snippet index |
 | `skills/liquid-glass/references/design-principles.md` | The skill, on demand | Optical background and variant table |
-| `skills/liquid-glass/examples/*.html` | The skill, the landing's Examples section, humans | Whole screens that combine components; versioned like the snippets |
+| `skills/liquid-glass/examples/*.html` | The skill and humans | Whole screens that combine components; versioned like the snippets |
 | `skills/liquid-glass/references/frameworks.md` | The skill and the adapters, in framework projects | `init`, `detach`, `select`, the events, state ownership, SSR, React and Vue examples |
 | `skills/liquid-glass/snippets/*` | The skill, and humans copying code | The components ([components.md](components.md)) |
 | `agents/AGENTS.md` | Codex, and any agent reading `AGENTS.md` in the user's repo | Condensed rules as one `##` section, appended to the user's `AGENTS.md`; points to the skill in `.agents/skills/` |
