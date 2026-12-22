@@ -1678,11 +1678,33 @@
     }
     $$('[data-feed]').forEach(buildFeed);
 
-    // Decorative animation costs paint time even off screen, so it pauses there.
+    // Decorative animation costs paint time even off screen, so it pauses there: the hero,
+    // its heading's shine, the playground, the closing call and every gallery stage.
     const offscreen = new IntersectionObserver(entries => {
       entries.forEach(e => e.target.classList.toggle('paused', !e.isIntersecting));
     });
-    ['#stage', '#pg-stage', '#cta'].forEach(s => offscreen.observe($(s)));
+    ['#stage', '#hero-title', '#pg-stage', '#cta'].forEach(s => offscreen.observe($(s)));
+    $$('.g-stage').forEach(stage => offscreen.observe(stage));
+
+    /**
+     * Runs a demo's timer only while its element is on screen, the tab is visible and the
+     * visitor has not asked for reduced motion, so demos never change on their own then.
+     *
+     * @param {Element} el - The demo the timer drives.
+     * @param {number} ms - The interval.
+     * @param {function()} tick - What one step does.
+     */
+    function whileShown(el, ms, tick) {
+      let timer = 0;
+      let shown = false;
+      const sync = () => {
+        clearInterval(timer);
+        timer = 0;
+        if (shown && !reduceMotion.matches) timer = setInterval(() => { if (!document.hidden) tick(); }, ms);
+      };
+      new IntersectionObserver(([entry]) => { shown = entry.isIntersecting; sync(); }).observe(el);
+      reduceMotion.addEventListener('change', sync);
+    }
 
     /* ── Engine start ── */
 
@@ -1781,13 +1803,8 @@
     $('#compare-range').addEventListener('input', e => compare.style.setProperty('--split', e.target.value + '%'));
 
     const autoSeg = $('#auto-seg');
-    let autoTimer = 0;
-    new IntersectionObserver(([entry]) => {
-      clearInterval(autoTimer);
-      if (!entry.isIntersecting || reduceMotion.matches) return;
-      let index = 0;
-      autoTimer = setInterval(() => LG.select(autoSeg, ++index % 3), 1800);
-    }).observe(autoSeg);
+    let autoIndex = 0;
+    whileShown(autoSeg, 1800, () => LG.select(autoSeg, ++autoIndex % 3));
 
     /* ── Gallery ── */
 
@@ -1804,12 +1821,11 @@
     // Progress: an upload that advances in uneven steps, then starts again.
     const PROGRESS_STEPS = [0, 14, 38, 46, 72, 91, 100, 100];
     let progressStep = 0;
-    setInterval(() => {
-      if (document.hidden) return;
+    whileShown($('#prog-demo'), 1100, () => {
       progressStep = (progressStep + 1) % PROGRESS_STEPS.length;
       $('#prog-demo').setAttribute('aria-valuenow', PROGRESS_STEPS[progressStep]);
       $('#prog-up-o').textContent = PROGRESS_STEPS[progressStep] + '%';
-    }, 1100);
+    });
 
     // Page control: a strip of photos that turns a page every few seconds while nobody is
     // using it; a dot or the arrow keys turn it too.
@@ -1818,13 +1834,13 @@
     const pageAt = () => pageDots.findIndex(d => d.getAttribute('aria-current') === 'true');
     const showPage = () => $('#page-track').style.setProperty('--pc-i', pageAt());
     pageDemo.addEventListener('glass:change', showPage);
-    setInterval(() => {
-      if (document.hidden || pageDemo.matches(':hover, :focus-within')) return;
+    whileShown(pageDemo, 2400, () => {
+      if (pageDemo.matches(':hover, :focus-within')) return;
       const at = pageAt();
       pageDots[at].removeAttribute('aria-current');
       pageDots[(at + 1) % pageDots.length].setAttribute('aria-current', 'true');
       showPage();
-    }, 2400);
+    });
 
     // Badge: messages arrive one by one; opening them clears the count.
     const badgeBtn = $('#badge-demo');
@@ -1836,9 +1852,7 @@
       badgeBtn.setAttribute('aria-label', n ? 'Messages, ' + n + ' unread' : 'Messages');
     };
     badgeBtn.addEventListener('click', () => setUnread(0));
-    setInterval(() => {
-      if (!document.hidden) setUnread(unread >= 5 ? 0 : unread + 1);
-    }, 1600);
+    whileShown(badgeBtn, 1600, () => setUnread(unread >= 5 ? 0 : unread + 1));
 
     // Search: three layers to look in; wait on the empty field and they bud off its end.
     const icon = (id) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + id + '"/></svg>';

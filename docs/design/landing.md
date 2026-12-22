@@ -173,7 +173,12 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
   `LiquidGlass.init` on everything outside the gallery at load, and on each gallery section
   when it comes within 600px of the viewport, so the first paint does not wait for every demo.
   A page script that needs a gallery demo initialised must run after its section's `init`.
-- Wallpapers pause while off screen (`IntersectionObserver` toggles `.paused`).
+- Decorative animation pauses while off screen: the `offscreen` `IntersectionObserver` toggles
+  `.paused` on the hero, its heading (the shine), the playground, the closing call and every
+  `.g-stage`. A new animated area joins that observer.
+- A demo that changes on its own (the spring segmented control, Progress, Page Control,
+  Badge) runs its timer through `whileShown`: only on screen, only in a visible tab, and never
+  under `prefers-reduced-motion`. No demo uses a bare `setInterval`.
 - Scroll reveals use `animation-timeline: view()` inside `@supports`, so content is visible
   without it.
 - `prefers-reduced-motion` stops every animation and transition on the page.
