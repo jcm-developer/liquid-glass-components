@@ -41,7 +41,7 @@ jobs:
           cp -r site/brand _site/brand
           cp -r site/fonts _site/fonts
           cp -r skills _site/skills
-          cp .github/assets/social-preview.png _site/og.png
+          cp .github/assets/social-preview.jpg _site/og.jpg
           sed -i 's#\.\./skills/#./skills/#g' _site/index.html _site/test.html
           touch _site/.nojekyll
 

@@ -23,7 +23,7 @@ GitHub Pages, built by `.github/workflows/pages.yml` on every push to `main` (an
 dispatch). The job:
 
 1. copies `site/index.html`, `site/brand/`, `site/fonts/` and `skills/` into `_site/`, and
-   `.github/assets/social-preview.png` as `_site/og.png` (the landing's `og:image`);
+   `.github/assets/social-preview.jpg` as `_site/og.jpg` (the landing's `og:image`);
 2. rewrites `../skills/` to `./skills/` in `_site/index.html`, so the page works at the site
    root;
 3. adds `.nojekyll` and publishes `_site/` with `actions/deploy-pages`.
@@ -81,7 +81,7 @@ adapter in `agents/` and of every page in `skills/liquid-glass/examples/`. To re
 
 ## README images
 
-`.github/assets/banner.png` (README header) and `.github/assets/social-preview.png` (the
+`.github/assets/banner.png` (README header) and `.github/assets/social-preview.jpg` (the
 repository's social preview, under 1 MB) are screenshots of `.github/assets/banner.html`,
 which loads the shipped snippets so the glass is the real material, and the wordmark from
 `site/brand/`. Regenerate both after a visual change to the components in the banner or to
@@ -93,8 +93,14 @@ chrome --headless=new --hide-scrollbars --window-size=1280,640 --virtual-time-bu
   --screenshot=.github/assets/banner.png "file://$PWD/.github/assets/banner.html"
 chrome --headless=new --hide-scrollbars --window-size=1280,640 --virtual-time-budget=6000 \
   --force-device-scale-factor=1 --default-background-color=08080aff \
-  --screenshot=.github/assets/social-preview.png "file://$PWD/.github/assets/banner.html"
+  --screenshot=/tmp/social-preview.png "file://$PWD/.github/assets/banner.html"
+sips -s format jpeg -s formatOptions 80 /tmp/social-preview.png \
+  --out .github/assets/social-preview.jpg
 ```
+
+The social preview is a JPEG because every shared link downloads it: at quality 80 it is a
+third of the PNG and its gradients show no bands. `sips` comes with macOS; elsewhere any
+converter at quality 80 does.
 
 Headless Chrome reports the Chromium brand, so refraction renders. Another Chromium browser
 gives the same image, but Brave's `--screenshot` run does not exit: with it, take the same
