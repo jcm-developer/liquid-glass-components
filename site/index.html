@@ -504,6 +504,7 @@
     .composer-demo { max-width: calc(100% - 32px); }
     .command-demo { width: min(100% - 32px, 480px); }
     .date-demo { --glass-date-day: 27px; }
+    #activity-demo { --glass-activity-width: 310px; }
     .chip-demo { justify-content: center; max-width: 300px; }
     .prog-demo { display: grid; gap: 10px; width: 270px; padding: 18px 20px 22px; font-weight: 500; font-size: 0.94rem; }
     .prog-row { display: flex; justify-content: space-between; }
@@ -846,14 +847,14 @@
       <div class="wrap">
         <div class="hero-top">
           <div>
-            <a href="#components" class="pill-new"><b>New</b> Copy any component, with or without motion <svg class="i"><use href="#i-arrow"/></svg></a>
+            <a href="#components" class="pill-new"><b>New</b> Command palette, composer, date picker and more <svg class="i"><use href="#i-arrow"/></svg></a>
             <h1 id="hero-title">
               <span class="w" style="--i:0"><span class="shine">Liquid Glass</span></span><br>
               <span class="w" style="--i:1">for</span> <span class="w" style="--i:2">the</span> <span class="w" style="--i:3">web.</span>
             </h1>
           </div>
           <div class="hero-side">
-            <p><strong>35 accessible components and an AI skill</strong> that teach your coding agent real refraction, specular light and spring motion. Pure CSS and vanilla JS, no build step.</p>
+            <p><strong>36 accessible components and an AI skill</strong> that teach your coding agent real refraction, specular light and spring motion. Pure CSS and vanilla JS, no build step.</p>
           </div>
         </div>
 
@@ -920,7 +921,7 @@
         </div>
 
         <div class="stats" aria-label="Project facts">
-          <div class="stat"><b>35</b><span>Components</span></div>
+          <div class="stat"><b>36</b><span>Components</span></div>
           <div class="stat"><b>6</b><span>AI agents</span></div>
           <div class="stat" id="stat-css" hidden><b></b><span>CSS gzip</span></div>
           <div class="stat" id="stat-js" hidden><b></b><span>JS gzip</span></div>
@@ -1312,7 +1313,7 @@
           </div>
         </section>
         <section class="g-section" id="c-overlays" aria-labelledby="c-overlays-title">
-          <header class="g-head"><h3 id="c-overlays-title">Menus and overlays</h3><span class="g-count">9</span><p>What opens above the page, and goes back into what it came from.</p></header>
+          <header class="g-head"><h3 id="c-overlays-title">Menus and overlays</h3><span class="g-count">10</span><p>What opens above the page, and goes back into what it came from.</p></header>
           <div class="gallery">
             <article class="card spot g-card" data-component="menu">
               <div class="g-stage g-stage--drop wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
@@ -1393,6 +1394,23 @@
                 <button class="glass-btn" type="button" id="toast-btn" data-refract>Notify me</button>
               </div>
               <footer class="g-meta"><div><h4>Toast</h4><p>Piles up, then opens into a list</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
+            </article>
+            <article class="card spot g-card" data-component="live-activity">
+              <div class="g-stage g-stage--drop wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
+                <div class="glass-surface glass-activity" id="activity-demo" data-refract data-refract-bezel="16">
+                  <button class="glass-activity__compact" type="button" aria-expanded="false" aria-controls="activity-order"><svg class="glass-activity__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/></svg><span>On its way</span><span class="glass-activity__trail">12 min</span></button>
+                  <div class="glass-activity__detail" id="activity-order" role="group" aria-label="Order" tabindex="-1">
+                    <p class="glass-activity__title">Your order is on its way</p>
+                    <p class="glass-activity__text">Arrives in 12 minutes</p>
+                    <div class="glass-progress" role="progressbar" aria-label="Delivery" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><span class="glass-progress__fill"></span></div>
+                    <div class="glass-activity__actions">
+                      <button class="glass-activity__action" type="button">Call</button>
+                      <button class="glass-activity__action" type="button" data-glass-close>Hide</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <footer class="g-meta"><div><h4>Live Activity</h4><p>A pill swells into its details and shrinks back, one drop</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
             <article class="card spot g-card" data-component="command-palette">
               <div class="g-stage wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
@@ -2003,6 +2021,9 @@
       badgeBtn.setAttribute('aria-label', n ? 'Messages, ' + n + ' unread' : 'Messages');
     };
     badgeBtn.addEventListener('click', () => setUnread(0));
+    const activityDemo = $('#activity-demo');
+    whileShown(activityDemo, 5200, () => LG.activity(activityDemo, { for: 2600 }));
+
     whileShown(badgeBtn, 1600, () => setUnread(unread >= 5 ? 0 : unread + 1));
 
     // Search: three layers to look in; wait on the empty field and they bud off its end.

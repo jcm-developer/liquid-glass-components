@@ -1,0 +1,211 @@
+/**
+ * Live activity: a pill at the top of the screen that shows something under way, swells into
+ * its details and shrinks back, as one drop of glass.
+ *
+ * Liquid Glass Components v3.1.0. Requires tokens.css, glass-surface.css, glass-progress.css. Needs a script: usage/activity.static.js and usage/progress.static.js, or liquid-glass.js (refraction, the swell, LiquidGlass.activity()).
+ * MIT License. https://github.com/jcm-developer/liquid-glass-components
+ *
+ * Usage:
+ *   <div class="glass-surface glass-activity glass-activity--fixed" data-refract data-refract-bezel="16">
+ *     <button class="glass-activity__compact" type="button" aria-expanded="false" aria-controls="order">
+ *       <svg class="glass-activity__icon" viewBox="0 0 24 24" aria-hidden="true">…</svg>
+ *       <span>On its way</span>
+ *       <span class="glass-activity__trail">12 min</span>
+ *     </button>
+ *     <div class="glass-activity__detail" id="order" role="group" aria-label="Order" tabindex="-1">
+ *       <p class="glass-activity__title">Your order is on its way</p>
+ *       <p class="glass-activity__text">Arrives in 12 minutes</p>
+ *       <div class="glass-progress" role="progressbar" aria-label="Delivery" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><span class="glass-progress__fill"></span></div>
+ *       <div class="glass-activity__actions">
+ *         <button class="glass-activity__action" type="button">Call</button>
+ *         <button class="glass-activity__action" type="button" data-glass-close>Hide</button>
+ *       </div>
+ *     </div>
+ *   </div>
+ *
+ *   A press opens it; Escape, a press outside or a [data-glass-close] closes it.
+ *   LiquidGlass.activity(el, { open: true, for: 4000 }) opens it for a moment when there is
+ *   news: it takes no focus, and stays while the pointer or focus is on it. Both fire the
+ *   bubbling 'glass:change' ({ open }).
+ *   Without --fixed it sits where you put it. --glass-activity-width (340px) is the open width.
+ *   One per screen, for something that is happening now. Screen readers do not hear it change:
+ *   announce what matters in a role="status" of your own. A finished event is a toast.
+ */
+
+/* ── Base ── */
+
+.glass-surface.glass-activity {
+  --glass-activity-width: 340px;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  overflow: clip;
+  /* On the closed pill this is more than half its height, so it stays a pill */
+  border-radius: 28px;
+}
+.glass-surface.glass-activity--fixed {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 60;
+  max-width: calc(100vw - 16px);
+  translate: -50% 0;
+}
+
+.glass-activity__compact,
+.glass-activity__detail { grid-area: 1 / 1; box-sizing: border-box; }
+
+.glass-activity__compact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--glass-target);
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  outline: none;
+  color: inherit;
+  font: var(--glass-font-weight-heading) 0.875rem/1 var(--glass-font-sans);
+  text-shadow: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.glass-activity__trail {
+  margin-inline-start: 12px;
+  color: var(--glass-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.glass-activity__icon {
+  flex: none;
+  width: var(--glass-icon-size);
+  height: var(--glass-icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--glass-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glass-activity__detail {
+  display: none;
+  gap: 4px;
+  width: min(var(--glass-activity-width), calc(100vw - 32px));
+  padding: 18px 20px;
+  outline: none;
+}
+.glass-activity__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: var(--glass-font-weight-heading);
+  letter-spacing: -0.01em;
+}
+.glass-activity__text {
+  margin: 0;
+  color: var(--glass-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.glass-activity__detail > .glass-progress { margin-block: 10px 4px; }
+
+/* Flat fills on the glass */
+.glass-activity__actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.glass-activity__action {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: var(--glass-fill-hover);
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  color: inherit;
+  font: var(--glass-font-weight-heading) 0.875rem/1 var(--glass-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--glass-duration-fast), scale var(--glass-duration-spring) var(--glass-easing-spring);
+}
+.glass-activity__action:hover { background: var(--glass-fill); }
+.glass-activity__action:active { scale: 1.04; }
+.glass-activity__action:focus-visible { outline: 2px solid transparent; box-shadow: var(--glass-focus-ring); }
+
+/* ── States ── */
+
+.glass-surface.glass-activity:has(.glass-activity__compact:hover) { background: var(--glass-bg-hover); }
+
+/* The pill is the button's edge, and it clips the button: the ring is drawn around the pill */
+.glass-surface.glass-activity:has(.glass-activity__compact:focus-visible) {
+  box-shadow: var(--glass-shadow-rim), var(--glass-focus-ring);
+}
+
+.glass-activity.is-open > .glass-activity__compact { display: none; }
+.glass-activity.is-open > .glass-activity__detail { display: grid; }
+.glass-activity.is-open:not(.is-liquid) > .glass-activity__detail { animation: glass-activity-in var(--glass-duration-fast) var(--glass-easing-smooth); }
+.glass-activity.is-settled > .glass-activity__detail { animation: none !important; }
+@keyframes glass-activity-in { from { opacity: 0; } }
+
+/* ── Liquid motion (liquid-glass.js) ── */
+
+/* The glass takes its size from two springs; both faces lie under its top edge and trade places */
+.glass-surface.glass-activity.is-liquid {
+  width: var(--glass-activity-w);
+  height: var(--glass-activity-h);
+}
+.glass-activity.is-liquid > .glass-activity__compact,
+.glass-activity.is-liquid > .glass-activity__detail {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+}
+.glass-activity.is-liquid > .glass-activity__compact {
+  display: flex;
+  opacity: calc(1 - var(--glass-activity-p, 0) * 3);
+}
+.glass-activity.is-liquid > .glass-activity__detail {
+  display: grid;
+  transform-origin: 50% 0;
+  scale: calc(0.86 + var(--glass-activity-p, 0) * 0.14);
+  opacity: calc(var(--glass-activity-p, 0) * 1.8 - 0.8);
+  filter: blur(calc((1 - var(--glass-activity-p, 0)) * 6px));
+}
+.glass-activity.is-liquid:not(.is-open) > .glass-activity__detail,
+.glass-activity.is-liquid.is-open > .glass-activity__compact { pointer-events: none; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-surface.glass-activity:has(.glass-activity__compact:hover) { background: var(--glass-solid-bg); }
+  .glass-activity__trail,
+  .glass-activity__text { color: inherit; }
+}
+
+@media (prefers-contrast: more) {
+  .glass-surface.glass-activity:has(.glass-activity__compact:hover) { background: var(--glass-solid-bg); }
+  .glass-surface.glass-activity:has(.glass-activity__compact:focus-visible) { outline-width: 4px; }
+  .glass-activity__trail,
+  .glass-activity__text { color: inherit; }
+  .glass-activity__action { outline: 1px solid currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-activity.is-open > .glass-activity__detail { animation: none !important; }
+  .glass-activity__action { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-surface.glass-activity:has(.glass-activity__compact:hover) { background: Canvas; }
+  .glass-surface.glass-activity:has(.glass-activity__compact:focus-visible) { outline: 3px solid Highlight; }
+  .glass-activity__compact { color: ButtonText; }
+  .glass-activity__action { background: ButtonFace; color: ButtonText; outline: 1px solid ButtonText; }
+  .glass-activity__action:focus-visible { outline: 3px solid Highlight; }
+}

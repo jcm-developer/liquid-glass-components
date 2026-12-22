@@ -55,6 +55,8 @@ Selection and state live in ARIA attributes, and some behaviours change them:
   steppers and page controls fire `glass:change` (`{ value }`, `{ index }`).
 - Date pickers fire `glass:change` (`{ value }`, `YYYY-MM-DD`) and keep the date in `data-value`:
   store it, and write `data-value` to change it.
+- Live activities fire `glass:change` (`{ open }`); open or close one from your state with
+  `LiquidGlass.activity(el, { open })`.
 - Command palettes fire `glass:select` (`{ value, item }`). The engine reads the rows once, so
   render them all before `init` and let it hide the ones that do not match.
 - Composers fire `glass:send` (`{ value }`) and then empty their field. When your state holds the

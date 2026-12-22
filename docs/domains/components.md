@@ -21,6 +21,7 @@ All under `skills/liquid-glass/snippets/`.
 | `catalog.json` | The catalogue: one entry per component (see below) |
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
 | `glass-dock.css` | Dock with proximity magnification |
+| `glass-activity.css` | Live activity: a `glass-surface` pill with a compact face and a detail face (swell in the engine, or `usage/activity.static.js`) |
 | `glass-date.css` | Date picker: month grid inside a `glass-popover` panel (built and run by the engine) |
 | `glass-command.css` | Command palette: field and grouped rows in a `glass-modal` panel (filter, keys and motion in the engine or `usage/command.static.js`) |
 | `glass-composer.css` | Composer: message field that grows, flat attach and send buttons and suggestions, on a `glass-surface` form (behaviour in the engine or `usage/composer.static.js`) |
@@ -227,6 +228,9 @@ What makes the components read as one set. A new component follows these before 
   `js/date.js` fills it. The grid always has six rows, so the panel keeps its height and the
   popover's glass keeps its shape while months slide. `--glass-date-day` sizes a day, and with
   it the panel.
+- **Swelling activity.** `.glass-activity` holds two faces in one grid cell, and `is-open` says
+  which shows; the hidden one is `display: none`, so focus moves with the change. Its radius is
+  constant (28px), which on the closed pill is more than half its height.
 - **Surging progress.** `.glass-progress` reads its fill from `--glass-progress` (0 to 1).
   The engine derives it from `aria-valuenow` and springs it, and `--glass-progress-surge`
   swells the bead at the head of the fill while it moves (`is-liquid` turns the CSS

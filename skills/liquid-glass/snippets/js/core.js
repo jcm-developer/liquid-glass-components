@@ -69,6 +69,8 @@
  *   LiquidGlass.search(el, { layers, onAction })
  *       a .glass-search that looks in several layers, buds them off its end as droplets and
  *       grows into its results (glass-search.css; ported from Liquid Glass UI, MIT)
+ *   .glass-activity    a pill for something under way that swells into its details and back;
+ *       LiquidGlass.activity(el, { open, for }) opens it for a moment when there is news
  *   LiquidGlass.toast(title, options), .success/.info/.warning/.error/.loading/.promise/.dismiss
  *       toasts that arrive on a spring, pile up and open into a list (glass-toast.css; ported
  *       from Liquid Glass UI, MIT); LiquidGlass.toaster(options) sets where they stand
@@ -85,7 +87,7 @@
  * Events: 'glass:change' bubbles from indicators ({ item, value, index }), toggles
  * ({ checked }), selects ({ value, item }) and date pickers ({ value }); 'glass:select' from menus ({ value, item, checked })
  * and command palettes ({ value, item }), and floating action buttons ({ item, index }); 'glass:send' from composers ({ value }), which
- * keep their text when it is cancelled.
+ * keep their text when it is cancelled. Live activities fire 'glass:change' ({ open }).
  */
 (function (global) {
   'use strict';
@@ -872,7 +874,7 @@
     get supported() { return active; },
     /**
      * What the modules in js/ share: not a public API, and it may change in any release.
-     * The modules add select, sweep, toast, toaster and search to LiquidGlass.
+     * The modules add select, sweep, toast, toaster, activity and search to LiquidGlass.
      */
     _core: {
       html, mq, blockers, coarse, reducedMotion, isChromium, SVG_NS, num, resizeObserver,

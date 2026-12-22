@@ -392,6 +392,7 @@ short:
 | One date, picked from a month | `glass-date` on a `glass-popover`; a date known by heart (a birthday) is a `glass-input` |
 | A search over several kinds of thing (apps, files, people) with results under the field | `glass-search` with `LiquidGlass.search()`; a plain field is `glass-input` |
 | A message that something happened, with an optional action (Undo) | `glass-toast` via `LiquidGlass.toast()`, never for errors the user must act on |
+| Something under way that stays in sight (a delivery, a timer, a call) | `glass-activity--fixed`, one per screen; something that finished is a `glass-toast` |
 | The one press that changes the whole screen (pay, sign in, publish) | `glass-sweep` via `LiquidGlass.sweep()`, once per app, never on ordinary links |
 | Anything else on the chrome layer | `.glass-surface` and the recipe below |
 
@@ -427,6 +428,7 @@ Every snippet follows the same recipe. Follow it to adapt one or to build a new 
 | `catalog.json` | Every component: its section, CSS files, engine behaviour and whether it has static and animated versions |
 | `glass-button.css` | Button: regular, prominent, icon, reveal, small, plain |
 | `glass-dock.css` | Dock with proximity magnification |
+| `glass-activity.css` | Live activity: a pill for something under way that swells into its details (`LiquidGlass.activity()`) |
 | `glass-date.css` | Date picker: a popover with a month grid, built by the engine (`glass:change`, `YYYY-MM-DD`) |
 | `glass-command.css` | Command palette: a dialog with a search field over grouped commands, opened with ⌘K |
 | `glass-composer.css` | Composer: a chat message field that grows, with attach, suggestions and send |
@@ -498,6 +500,7 @@ they are the engine's API. A script outside `.static.js` also runs with the engi
 | `tooltip` | `glass-tooltip.css`, `glass-button.css` | `usage/tooltip.static.js` | `tooltip.js` |
 | `context-menu` | `glass-context-menu.css` | `usage/context-menu.static.js` | `context-menu.js` |
 | `toast` | `glass-toast.css`, `glass-button.css` | No static copy | `toast.js`; `usage/toast.animated.js` |
+| `live-activity` | `glass-activity.css`, `glass-surface.css`, `glass-progress.css` | `usage/activity.static.js`, `usage/progress.static.js` | `progress.js`, `activity.js` |
 | `command-palette` | `glass-command.css`, `glass-modal.css`, `glass-button.css` | `usage/command.static.js`, `usage/dialog.js` | `modal.js`, `command.js`; `usage/dialog.js` |
 | `modal` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | `modal.js`; `usage/dialog.js` |
 | `alert` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | Core only; `usage/dialog.js` |

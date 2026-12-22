@@ -139,6 +139,13 @@ A new date replaces the popover's label, which is then split into letters again 
 Within a month only the tab stop moves; a new month replaces the `tbody`, and focus waits on the
 panel meanwhile, or the popover would take the removed day for focus leaving.
 
+**Live activities.** `initActivity` measures both faces of a `.glass-activity` at their natural
+size (`is-liquid` off for the length of the reading), then springs the glass's width and height
+(`SPRING_ACTIVITY_OPEN_W`, `_H`) while `--glass-activity-p` trades one face for the other; at
+rest nothing is written inline, so new text resizes it. `LiquidGlass.activity(el, { open, for })`
+opens it without taking focus, and `closeAfter` waits while the pointer or focus is on it. A
+press outside closes only one the visitor opened.
+
 **Steppers.** `initStepper` reads `data-min`, `data-max` and `data-step`, moves the value
 on its `[data-glass-step]` buttons and the arrow keys, and fires `glass:change` (`{ value }`).
 A change swaps the output for a rolling pair of spans and springs `--glass-stepper-roll` from
@@ -348,6 +355,7 @@ selector (`C.register(selector, initElement)`) or adds a function to `LiquidGlas
 | `popover.js` | `.glass-popover` | popup |
 | `date.js` | `.glass-date` | popup, popover |
 | `sweep.js` | `sweep()` | core |
+| `activity.js` | `.glass-activity`, `activity()` | core |
 | `toast.js` | `toast()`, `toaster()` | core |
 | `search.js` | `search()` | popup |
 
@@ -367,7 +375,8 @@ The order in `MODULES` (`scripts/check-engine.mjs`) is the load order and the or
 `update(el, overrides)`, `refresh(el?)`, `enable(el, on)`, `detach(el)`, `reevaluate()`,
 `sweep(options)`, `toast(title, options)` (with `.success`, `.info`, `.warning`, `.error`,
 `.loading`, `.promise`, `.dismiss`), `toaster(options)`, `search(el, options)`,
-`supported` (getter) and `version`. `select`, `sweep`, `toast`, `toaster` and `search` exist
+`activity(el, options)`, `supported` (getter) and `version`. `select`, `sweep`, `toast`,
+`toaster`, `activity` and `search` exist
 only when their module is loaded. Each is documented by its docblock in its module.
 
 ## Invariants

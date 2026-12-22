@@ -51,6 +51,7 @@ const MODULES = [
   'popover.js',
   'date.js',
   'sweep.js',
+  'activity.js',
   'toast.js',
   'search.js',
 ];

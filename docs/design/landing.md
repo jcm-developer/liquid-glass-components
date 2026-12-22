@@ -110,8 +110,9 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
      one is). Any count works; `check-docs.mjs` fails on a span class, a dense flow, or a
      section whose cards or count differ from `catalog.json`.
    - Which card the rule widens is chosen through the catalogue order, not a class: each
-     section is ordered so the widened slots hold demos that use the width (Search and Input
-     in Inputs, Sidebar in Navigation, Sheet in Menus and overlays). A section of exactly four
+     section is ordered so the widened slots hold demos that use the width (Sidebar in
+     Navigation, Command Palette and Sheet in Menus and overlays, Settings List in Surfaces and
+     effects; Inputs fills its rows, so it has none). A section of exactly four
      is two by two from 1024px (`.gallery:has(> .g-card:nth-child(4):last-child)`), since the
      rule would widen two cards with little to fill them. After adding a component, check
      which cards end up wide and reorder the section if they look empty.
@@ -191,6 +192,8 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
   builds its rows from the gallery's cards before the engine starts.
 - The Date Picker card sets `--glass-date-day: 27px`, so its open month fits the stage; a copy
   keeps the 40px default.
+- The Live Activity card opens for a moment on its own, as with news, and stays open under the
+  pointer or focus (`whileShown`, `LiquidGlass.activity`). It leaves out `--fixed`.
 - The Composer card really sends: the page answers `glass:send` with a toast.
 - The Sidebar card shows the rail. Its neighbour (`.side-content`) is set below it, since
   `.wall-mini > *` would otherwise put both on one layer and paint the text over the open rail.

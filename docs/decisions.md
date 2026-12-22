@@ -368,3 +368,20 @@ a `data-glass-scheme` container would stop reaching them.
 Consequences: `SKILL.md`, the adapters and the `tokens.css` comment say that the derived tokens
 exist only on glass elements. `data-glass` adds no style of its own; the root still writes the
 material block.
+
+## D29. Composite components are layouts on an existing glass (2026-12-22)
+
+Status: accepted
+
+Context: the settings list, composer, command palette, date picker and live activity are each a
+panel with flat parts. Written like the first components, each would repeat the material block,
+its fallbacks and its place in the derived-token and in-glass lists.
+
+Decision: their root carries an existing glass class beside its own (`glass-surface` for the list,
+the composer and the activity, `glass-modal` for the palette, `glass-popover` for the date
+picker), and their stylesheet holds only layout, flat parts and the fallbacks of those parts.
+
+Consequences: they need that component's stylesheet too, which `catalog.json` and their header
+say, and a control placed inside them turns flat with no new rule. Their file can load before
+the one it builds on, so an override of the same property needs a selector that wins by
+specificity (`.glass-surface.glass-list`), not by order.
