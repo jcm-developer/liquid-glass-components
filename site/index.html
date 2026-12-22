@@ -2358,16 +2358,34 @@ rm -rf /tmp/lgc`
       $$('.glass-menu__kbd').forEach(k => { k.textContent = k.textContent.replace('⌘', 'Ctrl '); });
     }
 
-    fetch('https://api.github.com/repos/' + REPO)
-      .then(r => (r.ok ? r.json() : null))
-      .then(data => {
-        // A tiny count reads worse than none, so the nav shows no count below ten.
-        if (!data || typeof data.stargazers_count !== 'number' || data.stargazers_count < 10) return;
-        const n = data.stargazers_count;
-        $('#gh-stars-nav').textContent = n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
-        $('#gh-stars-unit').textContent = ' stars';
-      })
-      .catch(() => {});
+    /**
+     * Writes the star count on the nav's GitHub button.
+     *
+     * @param {number} n - The repository's stars.
+     */
+    function showStars(n) {
+      // A tiny count reads worse than none, so the nav shows no count below ten.
+      if (n < 10) return;
+      $('#gh-stars-nav').textContent = n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
+      $('#gh-stars-unit').textContent = ' stars';
+    }
+
+    // GitHub allows 60 anonymous calls an hour per address, so the count is kept for one hour.
+    let stars = null;
+    try { stars = JSON.parse(localStorage.getItem('lg-stars')); } catch (err) {}
+    if (stars && typeof stars.count === 'number' && Math.abs(Date.now() - stars.at) < 3600000) {
+      showStars(stars.count);
+    } else {
+      fetch('https://api.github.com/repos/' + REPO)
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => {
+          if (!data || typeof data.stargazers_count !== 'number') return;
+          const count = data.stargazers_count;
+          showStars(count);
+          try { localStorage.setItem('lg-stars', JSON.stringify({ count, at: Date.now() })); } catch (err) {}
+        })
+        .catch(() => {});
+    }
   });
   </script>
 </body>
