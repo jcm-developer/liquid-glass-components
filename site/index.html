@@ -450,6 +450,12 @@
     .gallery > .g-card:last-child:nth-child(3n+4),
     .gallery > .g-card:nth-child(3n+1):nth-last-child(4) { grid-column: span 2; }
     .gallery > .g-card:only-child { grid-column: 1 / -1; }
+    /* A section of four is two by two: the leftover rule would widen two cards with little to
+       fill them. The other sections are ordered so the cards it widens use the width. */
+    @media (min-width: 1024px) {
+      .gallery:has(> .g-card:nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); }
+      .gallery:has(> .g-card:nth-child(4):last-child) > .g-card { grid-column: auto; }
+    }
     .g-card { display: flex; flex-direction: column; min-width: 0; }
     .ex-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
     .ex-frame { position: relative; height: 340px; overflow: hidden; background: #000; }
@@ -1028,62 +1034,6 @@
         <section class="g-section" id="c-inputs" aria-labelledby="c-inputs-title">
           <header class="g-head"><h3 id="c-inputs-title">Inputs</h3><span class="g-count">10</span><p>Fields, choices and values, each with its own way of moving.</p></header>
           <div class="gallery">
-            <article class="card spot g-card" data-component="input">
-              <div class="g-stage wall-mini glass-demo" data-wall="ocean" data-glass-scheme="dark">
-                <div class="demo-fields">
-                  <div class="glass-field">
-                    <label class="glass-field__label" for="input-demo">Email</label>
-                    <input class="glass-input" id="input-demo" type="email" placeholder="you@example.com" aria-describedby="input-demo-hint" data-refract>
-                    <p class="glass-field__hint" id="input-demo-hint">Press Enter to check it.</p>
-                    <p class="glass-field__error" id="input-demo-error" hidden>Enter an email like name@example.com.</p>
-                  </div>
-                  <div class="glass-field">
-                    <label class="glass-field__label" for="password-demo">Password</label>
-                    <div class="glass-field__control">
-                      <input class="glass-input" id="password-demo" type="password" value="liquid-glass" autocomplete="off" data-refract>
-                      <button class="glass-field__reveal" type="button" aria-label="Show password" aria-pressed="false">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="glass-field__lid" d="M2.5 12c2.4-4 5.6-6 9.5-6s7.1 2 9.5 6"/><path d="M2.5 12c2.4 4 5.6 6 9.5 6s7.1-2 9.5-6"/><circle class="glass-field__pupil" cx="12" cy="12" r="3"/><path class="glass-field__lashes" d="M6.2 16.6l-1.4 2M12 18.1v2.4M17.8 16.6l1.4 2"/></svg>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <footer class="g-meta"><div><h4>Input</h4><p>Shakes off a wrong entry like gel; the eye opens like a drop</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
-            </article>
-            <article class="card spot g-card" data-component="search">
-              <div class="g-stage g-stage--drop wall-mini glass-demo" data-wall="ocean" data-glass-scheme="dark">
-                <div class="glass-search" role="search" id="search-demo">
-                  <div class="glass-search__field">
-                    <div class="glass-search__row">
-                      <svg class="glass-search__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
-                      <input class="glass-search__input" type="search" placeholder="Search apps, files and people" aria-label="Search">
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <footer class="g-meta"><div><h4>Search</h4><p>Looks in layers that bud off as droplets</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
-            </article>
-            <article class="card spot g-card" data-component="select">
-              <div class="g-stage g-stage--drop wall-mini glass-demo" id="select-stage" data-wall="ocean" data-glass-scheme="dark">
-                <div class="glass-select" id="wall-select">
-                  <span class="glass-select__label sr-only" id="wall-label">Wallpaper</span>
-                  <div class="glass-select__field">
-                    <button class="glass-select__trigger" type="button" aria-haspopup="listbox" aria-expanded="false"
-                            aria-controls="wall-list" aria-labelledby="wall-label wall-value" data-refract>
-                      <span class="glass-select__value" id="wall-value">Ocean</span>
-                      <svg class="glass-select__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                    </button>
-                    <div class="glass-select__list" id="wall-list" role="listbox" aria-labelledby="wall-label" data-refract data-refract-bezel="18">
-                      <div class="glass-select__option" role="option" aria-selected="false" data-value="aurora">Aurora</div>
-                      <div class="glass-select__option" role="option" aria-selected="false" data-value="sunset">Sunset</div>
-                      <div class="glass-select__option" role="option" aria-selected="false" data-value="ocean">Ocean</div>
-                      <div class="glass-select__option" role="option" aria-selected="false" aria-disabled="true" data-value="mono">Mono</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <footer class="g-meta"><div><h4>Select</h4><p>The list stretches out of its button</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
-            </article>
             <article class="card spot g-card" data-component="toggle">
               <div class="g-stage wall-mini glass-demo" data-wall="ocean" data-glass-scheme="dark">
                 <div class="glass-surface glass-surface--panel list-card" data-refract data-refract-bezel="18">
@@ -1151,6 +1101,19 @@
               </div>
               <footer class="g-meta"><div><h4>Slider</h4><p>The thumb becomes a lens while dragged</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
+            <article class="card spot g-card" data-component="search">
+              <div class="g-stage g-stage--drop wall-mini glass-demo" data-wall="ocean" data-glass-scheme="dark">
+                <div class="glass-search" role="search" id="search-demo">
+                  <div class="glass-search__field">
+                    <div class="glass-search__row">
+                      <svg class="glass-search__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+                      <input class="glass-search__input" type="search" placeholder="Search apps, files and people" aria-label="Search">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <footer class="g-meta"><div><h4>Search</h4><p>Looks in layers that bud off as droplets</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
+            </article>
             <article class="card spot g-card" data-component="segmented">
               <div class="g-stage wall-mini glass-demo" data-wall="ocean" data-glass-scheme="dark">
                 <div class="glass-segmented" role="radiogroup" aria-label="View range" data-refract>
@@ -1160,6 +1123,49 @@
                 </div>
               </div>
               <footer class="g-meta"><div><h4>Segmented Control</h4><p>The selection slides and stretches</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
+            </article>
+            <article class="card spot g-card" data-component="select">
+              <div class="g-stage g-stage--drop wall-mini glass-demo" id="select-stage" data-wall="ocean" data-glass-scheme="dark">
+                <div class="glass-select" id="wall-select">
+                  <span class="glass-select__label sr-only" id="wall-label">Wallpaper</span>
+                  <div class="glass-select__field">
+                    <button class="glass-select__trigger" type="button" aria-haspopup="listbox" aria-expanded="false"
+                            aria-controls="wall-list" aria-labelledby="wall-label wall-value" data-refract>
+                      <span class="glass-select__value" id="wall-value">Ocean</span>
+                      <svg class="glass-select__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="glass-select__list" id="wall-list" role="listbox" aria-labelledby="wall-label" data-refract data-refract-bezel="18">
+                      <div class="glass-select__option" role="option" aria-selected="false" data-value="aurora">Aurora</div>
+                      <div class="glass-select__option" role="option" aria-selected="false" data-value="sunset">Sunset</div>
+                      <div class="glass-select__option" role="option" aria-selected="false" data-value="ocean">Ocean</div>
+                      <div class="glass-select__option" role="option" aria-selected="false" aria-disabled="true" data-value="mono">Mono</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <footer class="g-meta"><div><h4>Select</h4><p>The list stretches out of its button</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
+            </article>
+            <article class="card spot g-card" data-component="input">
+              <div class="g-stage wall-mini glass-demo" data-wall="ocean" data-glass-scheme="dark">
+                <div class="demo-fields">
+                  <div class="glass-field">
+                    <label class="glass-field__label" for="input-demo">Email</label>
+                    <input class="glass-input" id="input-demo" type="email" placeholder="you@example.com" aria-describedby="input-demo-hint" data-refract>
+                    <p class="glass-field__hint" id="input-demo-hint">Press Enter to check it.</p>
+                    <p class="glass-field__error" id="input-demo-error" hidden>Enter an email like name@example.com.</p>
+                  </div>
+                  <div class="glass-field">
+                    <label class="glass-field__label" for="password-demo">Password</label>
+                    <div class="glass-field__control">
+                      <input class="glass-input" id="password-demo" type="password" value="liquid-glass" autocomplete="off" data-refract>
+                      <button class="glass-field__reveal" type="button" aria-label="Show password" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="glass-field__lid" d="M2.5 12c2.4-4 5.6-6 9.5-6s7.1 2 9.5 6"/><path d="M2.5 12c2.4 4 5.6 6 9.5 6s7.1-2 9.5-6"/><circle class="glass-field__pupil" cx="12" cy="12" r="3"/><path class="glass-field__lashes" d="M6.2 16.6l-1.4 2M12 18.1v2.4M17.8 16.6l1.4 2"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <footer class="g-meta"><div><h4>Input</h4><p>Shakes off a wrong entry like gel; the eye opens like a drop</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
           </div>
         </section>
@@ -1210,21 +1216,6 @@
               </div>
               <footer class="g-meta"><div><h4>Toolbar</h4><p>Tools bud off the pill; the header splits in two as you scroll</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
-            <article class="card spot g-card" data-component="sidebar">
-              <div class="g-stage g-stage--side wall-mini glass-demo" data-wall="aurora" data-glass-scheme="dark">
-                <aside class="glass-sidebar glass-sidebar--rail" aria-label="Example sidebar" data-refract data-refract-bezel="18">
-                  <nav class="glass-sidebar__nav" aria-label="Library">
-                    <div class="glass-sidebar__section-title">Library</div>
-                    <a href="#recents" class="glass-sidebar__link" aria-current="page" data-demo-link><svg class="glass-sidebar__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg><span class="glass-sidebar__link-text">Recents</span></a>
-                    <a href="#favorites" class="glass-sidebar__link" data-demo-link><svg class="glass-sidebar__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><span class="glass-sidebar__link-text">Favorites</span></a>
-                    <a href="#documents" class="glass-sidebar__link" data-demo-link><svg class="glass-sidebar__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg><span class="glass-sidebar__link-text">Documents</span></a>
-                    <a href="#trash" class="glass-sidebar__link" data-demo-link><svg class="glass-sidebar__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg><span class="glass-sidebar__link-text">Trash</span></a>
-                  </nav>
-                </aside>
-                <div class="side-content" aria-hidden="true"><b>Recents</b><span style="width:90%"></span><span style="width:70%"></span><span style="width:80%"></span></div>
-              </div>
-              <footer class="g-meta"><div><h4>Sidebar</h4><p>A rail that opens into words; the indicator trails like gel</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
-            </article>
             <article class="card spot g-card" data-component="nav-bar">
               <div class="g-stage wall-mini glass-demo" data-wall="aurora" data-glass-scheme="dark">
                 <div class="nb-phone" tabindex="0" role="region" aria-label="Navigation bar demo, scroll to collapse the title">
@@ -1258,6 +1249,21 @@
                 </div>
               </div>
               <footer class="g-meta"><div><h4>Page Control</h4><p>The dot travels like a worm</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
+            </article>
+            <article class="card spot g-card" data-component="sidebar">
+              <div class="g-stage g-stage--side wall-mini glass-demo" data-wall="aurora" data-glass-scheme="dark">
+                <aside class="glass-sidebar glass-sidebar--rail" aria-label="Example sidebar" data-refract data-refract-bezel="18">
+                  <nav class="glass-sidebar__nav" aria-label="Library">
+                    <div class="glass-sidebar__section-title">Library</div>
+                    <a href="#recents" class="glass-sidebar__link" aria-current="page" data-demo-link><svg class="glass-sidebar__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg><span class="glass-sidebar__link-text">Recents</span></a>
+                    <a href="#favorites" class="glass-sidebar__link" data-demo-link><svg class="glass-sidebar__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><span class="glass-sidebar__link-text">Favorites</span></a>
+                    <a href="#documents" class="glass-sidebar__link" data-demo-link><svg class="glass-sidebar__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg><span class="glass-sidebar__link-text">Documents</span></a>
+                    <a href="#trash" class="glass-sidebar__link" data-demo-link><svg class="glass-sidebar__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg><span class="glass-sidebar__link-text">Trash</span></a>
+                  </nav>
+                </aside>
+                <div class="side-content" aria-hidden="true"><b>Recents</b><span style="width:90%"></span><span style="width:70%"></span><span style="width:80%"></span></div>
+              </div>
+              <footer class="g-meta"><div><h4>Sidebar</h4><p>A rail that opens into words; the indicator trails like gel</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
           </div>
         </section>
@@ -1324,45 +1330,6 @@
               </div>
               <footer class="g-meta"><div><h4>Tooltip</h4><p>Buds off its trigger as a droplet</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
-            <article class="card spot g-card" data-component="modal">
-              <div class="g-stage wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
-                <div class="glass-modal glass-modal--inline ov-preview">
-                  <div class="glass-modal__panel" data-refract data-refract-bezel="24">
-                    <p class="glass-modal__title">Spatial Audio</p>
-                    <div class="glass-modal__body">A centred dialog on the native element.</div>
-                    <footer class="glass-modal__actions"><button class="glass-btn glass-btn--plain glass-btn--prominent" type="button" id="modal-btn">Open dialog</button></footer>
-                  </div>
-                </div>
-              </div>
-              <footer class="g-meta"><div><h4>Modal</h4><p>Grows out of its button and goes back into it</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
-            </article>
-            <article class="card spot g-card" data-component="sheet">
-              <div class="g-stage g-stage--sheet wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
-                <div class="glass-modal glass-modal--sheet glass-modal--inline ov-sheet">
-                  <div class="glass-modal__panel" data-refract data-refract-bezel="24">
-                    <p class="glass-modal__title">Share</p>
-                    <div class="glass-modal__body">Rises from the bottom edge.</div>
-                    <footer class="glass-modal__actions"><button class="glass-btn glass-btn--plain glass-btn--prominent" type="button" id="sheet-btn">Open sheet</button></footer>
-                  </div>
-                </div>
-              </div>
-              <footer class="g-meta"><div><h4>Sheet</h4><p>Drag it down or up; its top edge bulges as you pull</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
-            </article>
-            <article class="card spot g-card" data-component="alert">
-              <div class="g-stage wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
-                <div class="glass-modal glass-modal--alert glass-modal--inline ov-preview">
-                  <div class="glass-modal__panel" data-refract data-refract-bezel="22">
-                    <p class="glass-modal__title">Delete this photo?</p>
-                    <div class="glass-modal__body">Open the real one, or its action sheet.</div>
-                    <footer class="glass-modal__actions">
-                      <button class="glass-btn glass-btn--plain" type="button" id="actions-btn">Options</button>
-                      <button class="glass-btn glass-btn--plain glass-modal__danger" type="button" id="alert-btn">Delete</button>
-                    </footer>
-                  </div>
-                </div>
-              </div>
-              <footer class="g-meta"><div><h4>Alert</h4><p>Pops in and will not be waved away</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
-            </article>
             <article class="card spot g-card" data-component="context-menu">
               <div class="g-stage wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
                 <div class="glass-context ctx-demo">
@@ -1382,6 +1349,45 @@
                 <button class="glass-btn" type="button" id="toast-btn" data-refract>Notify me</button>
               </div>
               <footer class="g-meta"><div><h4>Toast</h4><p>Piles up, then opens into a list</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
+            </article>
+            <article class="card spot g-card" data-component="modal">
+              <div class="g-stage wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
+                <div class="glass-modal glass-modal--inline ov-preview">
+                  <div class="glass-modal__panel" data-refract data-refract-bezel="24">
+                    <p class="glass-modal__title">Spatial Audio</p>
+                    <div class="glass-modal__body">A centred dialog on the native element.</div>
+                    <footer class="glass-modal__actions"><button class="glass-btn glass-btn--plain glass-btn--prominent" type="button" id="modal-btn">Open dialog</button></footer>
+                  </div>
+                </div>
+              </div>
+              <footer class="g-meta"><div><h4>Modal</h4><p>Grows out of its button and goes back into it</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
+            </article>
+            <article class="card spot g-card" data-component="alert">
+              <div class="g-stage wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
+                <div class="glass-modal glass-modal--alert glass-modal--inline ov-preview">
+                  <div class="glass-modal__panel" data-refract data-refract-bezel="22">
+                    <p class="glass-modal__title">Delete this photo?</p>
+                    <div class="glass-modal__body">Open the real one, or its action sheet.</div>
+                    <footer class="glass-modal__actions">
+                      <button class="glass-btn glass-btn--plain" type="button" id="actions-btn">Options</button>
+                      <button class="glass-btn glass-btn--plain glass-modal__danger" type="button" id="alert-btn">Delete</button>
+                    </footer>
+                  </div>
+                </div>
+              </div>
+              <footer class="g-meta"><div><h4>Alert</h4><p>Pops in and will not be waved away</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
+            </article>
+            <article class="card spot g-card" data-component="sheet">
+              <div class="g-stage g-stage--sheet wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
+                <div class="glass-modal glass-modal--sheet glass-modal--inline ov-sheet">
+                  <div class="glass-modal__panel" data-refract data-refract-bezel="24">
+                    <p class="glass-modal__title">Share</p>
+                    <div class="glass-modal__body">Rises from the bottom edge.</div>
+                    <footer class="glass-modal__actions"><button class="glass-btn glass-btn--plain glass-btn--prominent" type="button" id="sheet-btn">Open sheet</button></footer>
+                  </div>
+                </div>
+              </div>
+              <footer class="g-meta"><div><h4>Sheet</h4><p>Drag it down or up; its top edge bulges as you pull</p></div><button class="code-btn" type="button" data-code><svg class="i"><use href="#i-code"/></svg>Code</button></footer>
             </article>
           </div>
         </section>

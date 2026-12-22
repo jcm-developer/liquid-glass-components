@@ -99,6 +99,12 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
      close it (the last one when two are left over; the first and last of the final four when
      one is). Any count works; `check-docs.mjs` fails on a span class, a dense flow, or a
      section whose cards or count differ from `catalog.json`.
+   - Which card the rule widens is chosen through the catalogue order, not a class: each
+     section is ordered so the widened slots hold demos that use the width (Search and Input
+     in Inputs, Sidebar in Navigation, Sheet in Menus and overlays). A section of exactly four
+     is two by two from 1024px (`.gallery:has(> .g-card:nth-child(4):last-child)`), since the
+     rule would widen two cards with little to fill them. After adding a component, check
+     which cards end up wide and reorder the section if they look empty.
    - Nothing crosses a stage's edge, at rest or open, at any width: the stage clips, so a panel
      that does not fit reads as cut. The stage's one grid column is `minmax(0, 1fr)`, so a
      component's `max-width: 100%` holds. Check it at 1440, 1024, 820 and 390 after changing a

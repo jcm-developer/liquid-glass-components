@@ -467,30 +467,30 @@ they are the engine's API. A script outside `.static.js` also runs with the engi
 | `icon-button` | `glass-button.css` | No script | Core only |
 | `reveal-button` | `glass-button.css` | No script | `reveal.js` |
 | `fab` | `glass-fab.css` | `usage/fab.static.js` | `fab.js` |
-| `input` | `glass-input.css` | `usage/input.static.js` | `input.js` |
-| `search` | `glass-search.css` | No static copy | `popup.js`, `search.js`; `usage/search.animated.js` |
-| `select` | `glass-select.css` | `usage/select.static.js` | `popup.js`, `select.js` |
 | `toggle` | `glass-toggle.css` | `usage/toggle.static.js` | `toggle.js` |
 | `checkbox` | `glass-checkbox.css` | No script | No engine |
 | `radio` | `glass-radio.css` | No script | `radio.js` |
 | `chip` | `glass-chip.css` | No script | Core only |
 | `stepper` | `glass-stepper.css` | `usage/stepper.static.js` | `stepper.js` |
 | `slider` | `glass-slider.css` | `usage/slider.static.js` | `slider.js` |
+| `search` | `glass-search.css` | No static copy | `popup.js`, `search.js`; `usage/search.animated.js` |
 | `segmented` | `glass-segmented.css` | `usage/segmented.static.js` | `indicator.js` |
+| `select` | `glass-select.css` | `usage/select.static.js` | `popup.js`, `select.js` |
+| `input` | `glass-input.css` | `usage/input.static.js` | `input.js` |
 | `tab-bar` | `glass-tab-bar.css` | `usage/tab-bar.static.js` | `indicator.js` |
 | `toolbar` | `glass-toolbar.css` | `usage/toolbar.static.js` | `toolbar.js` |
-| `sidebar` | `glass-sidebar.css` | No script | `indicator.js` |
 | `nav-bar` | `glass-nav-bar.css` | No script | `nav-bar.js` |
 | `page-control` | `glass-page-control.css` | `usage/page-control.static.js` | `page-control.js` |
+| `sidebar` | `glass-sidebar.css` | No script | `indicator.js` |
 | `dock` | `glass-dock.css` | No script | `dock.js` |
 | `menu` | `glass-menu.css` | `usage/popup.static.js` | `popup.js`, `menu.js` |
 | `popover` | `glass-popover.css` | `usage/popup.static.js` | `popup.js`, `popover.js` |
 | `tooltip` | `glass-tooltip.css`, `glass-button.css` | `usage/tooltip.static.js` | `tooltip.js` |
-| `modal` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | `modal.js`; `usage/dialog.js` |
-| `sheet` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | `modal.js`; `usage/dialog.js` |
-| `alert` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | Core only; `usage/dialog.js` |
 | `context-menu` | `glass-context-menu.css` | `usage/context-menu.static.js` | `context-menu.js` |
 | `toast` | `glass-toast.css`, `glass-button.css` | No static copy | `toast.js`; `usage/toast.animated.js` |
+| `modal` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | `modal.js`; `usage/dialog.js` |
+| `alert` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | Core only; `usage/dialog.js` |
+| `sheet` | `glass-modal.css`, `glass-button.css` | `usage/dialog.js` | `modal.js`; `usage/dialog.js` |
 | `surface` | `glass-surface.css` | No script | Core only |
 | `progress` | `glass-progress.css` | `usage/progress.static.js` | `progress.js` |
 | `spinner` | `glass-spinner.css` | No script | No engine |
