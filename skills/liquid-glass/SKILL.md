@@ -5,7 +5,8 @@ description: >-
   specular rims and spring motion, in plain CSS with an optional vanilla JS engine.
   Use this skill when creating or restyling navigation bars, tab bars, toolbars,
   sidebars, docks, modals, popovers, toasts, floating buttons, switches, sliders or
-  any chrome/control layer element with a translucent glass appearance. Do NOT use
+  any chrome/control layer element with a translucent glass appearance, including
+  requests for glassmorphism, frosted glass or an iOS 26 / macOS Tahoe style. Do NOT use
   for content-layer elements like article cards, table cells or feeds. Always
   enforce WCAG AA contrast and the reduced transparency, increased contrast, reduced
   motion and forced colors fallbacks.
@@ -106,6 +107,7 @@ must look complete without it.
 | `--glass-icon-size-lg` | `24px` | Icons in tab bars, the dock and the FAB |
 | `--glass-icon-stroke` | `1.8` | Stroke width of every outline icon |
 | `--glass-press-scale` | `1.08` | How much a pressed control swells |
+| `--glass-target` | `44px` | Minimum touch target of any pressable part |
 | `--glass-easing-spring` | `linear(...)` | Native CSS spring curve |
 | `--glass-duration-exit` | `180ms` | Exits: quicker than entrances |
 | `--glass-easing-exit` | `cubic-bezier(...)` | Exits accelerate away, no overshoot |
@@ -319,6 +321,18 @@ Patterns:
 - **Tooltip on a toolbar icon:** wrap the `glass-toolbar__btn` in `glass-tooltip`.
 - **Search** grows into its results, which need the page behind them: keep `glass-search`
   outside glass, beside the header rather than inside it.
+
+## Dialogs and toasts without extra script
+
+- **Dialogs:** `usage/dialog.js` opens a dialog from its `[data-dialog]` button. Where the
+  browser supports invoker commands, a button with `command="show-modal"` and
+  `commandfor="<dialog id>"` opens it with no script, and `command="close"` closes it; the
+  engine finds that button too, so the dialog still grows out of it. Keep `usage/dialog.js`
+  as the fallback until every browser you support has them, and for the alert's refusal on a
+  backdrop press.
+- **Toasts:** `LiquidGlass.toast()` builds the toaster on first use; no markup. Call
+  `LiquidGlass.toaster({ side, align, title })` to set where they stand (`side: 'bottom'`,
+  `align: 'center'` for a phone); it applies at once, before or after the first toast.
 
 ## Example screens
 
