@@ -21,6 +21,7 @@
   <meta name="twitter:title" content="Liquid Glass Components: Liquid Glass for the web, inspired by Apple's design language">
   <meta name="twitter:description" content="Open-source Liquid Glass components and AI skill for the web. Real SVG refraction, specular light and spring motion. Pure CSS and vanilla JS.">
   <meta name="twitter:image" content="https://jcm-developer.github.io/liquid-glass-components/og.png">
+  <meta name="twitter:image:alt" content="A glass lens refracting a striped wallpaper next to a glass segmented control, settings card and tab bar">
   <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png">
   <link rel="icon" type="image/png" sizes="96x96" href="brand/favicon-96.png">
   <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
@@ -123,6 +124,8 @@
     :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
     .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: fixed; top: 12px; left: 12px; z-index: 100; padding: 10px 16px; border-radius: 999px; background: var(--text); color: var(--bg); font-weight: 600; translate: 0 -200%; }
+    .skip:focus-visible { translate: none; }
     .i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .ic-check { display: none; }
     .copied .ic-copy { display: none; }
@@ -770,6 +773,8 @@
     <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v1M15 13v1"/></symbol>
   </svg>
 
+  <a class="skip" href="#main">Skip to content</a>
+
   <!-- ── Nav ── -->
   <header class="nav" id="nav">
     <div class="nav-in">
@@ -804,7 +809,7 @@
     <a class="btn btn-primary btn-sm" href="#install">Get started</a>
   </nav>
 
-  <main>
+  <main id="main">
     <!-- ── Hero ── -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap">
@@ -1226,7 +1231,7 @@
                       <button class="glass-nav-bar__btn glass-nav-bar__btn--text" type="button">Edit</button>
                     </div>
                   </header>
-                  <h4 class="glass-nav-bar__large-title">Library</h4>
+                  <p class="glass-nav-bar__large-title">Library</p>
                   <div class="nb-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                 </div>
               </div>
@@ -1282,7 +1287,7 @@
                 <div class="glass-popover">
                   <button class="glass-popover__trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="remind-panel" data-refract><span class="glass-popover__label">Remind me</span></button>
                   <div class="glass-popover__panel" id="remind-panel" role="dialog" aria-labelledby="remind-title" data-refract data-refract-bezel="20">
-                    <h2 class="glass-popover__title" id="remind-title">Remind me</h2>
+                    <p class="glass-popover__title" id="remind-title">Remind me</p>
                     <p class="glass-popover__text">We will nudge you about this thread.</p>
                     <div class="glass-popover__actions">
                       <button class="glass-popover__action" type="button" data-glass-close>In an hour</button>
@@ -1316,7 +1321,7 @@
               <div class="g-stage wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
                 <div class="glass-modal glass-modal--inline ov-preview">
                   <div class="glass-modal__panel" data-refract data-refract-bezel="24">
-                    <h4 class="glass-modal__title">Spatial Audio</h4>
+                    <p class="glass-modal__title">Spatial Audio</p>
                     <div class="glass-modal__body">A centred dialog on the native element.</div>
                     <footer class="glass-modal__actions"><button class="glass-btn glass-btn--plain glass-btn--prominent" type="button" id="modal-btn">Open dialog</button></footer>
                   </div>
@@ -1328,7 +1333,7 @@
               <div class="g-stage g-stage--sheet wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
                 <div class="glass-modal glass-modal--sheet glass-modal--inline ov-sheet">
                   <div class="glass-modal__panel" data-refract data-refract-bezel="24">
-                    <h4 class="glass-modal__title">Share</h4>
+                    <p class="glass-modal__title">Share</p>
                     <div class="glass-modal__body">Rises from the bottom edge.</div>
                     <footer class="glass-modal__actions"><button class="glass-btn glass-btn--plain glass-btn--prominent" type="button" id="sheet-btn">Open sheet</button></footer>
                   </div>
@@ -1340,7 +1345,7 @@
               <div class="g-stage wall-mini glass-demo" data-wall="dusk" data-glass-scheme="dark">
                 <div class="glass-modal glass-modal--alert glass-modal--inline ov-preview">
                   <div class="glass-modal__panel" data-refract data-refract-bezel="22">
-                    <h4 class="glass-modal__title">Delete this photo?</h4>
+                    <p class="glass-modal__title">Delete this photo?</p>
                     <div class="glass-modal__body">Open the real one, or its action sheet.</div>
                     <footer class="glass-modal__actions">
                       <button class="glass-btn glass-btn--plain" type="button" id="actions-btn">Options</button>

@@ -123,8 +123,12 @@ a wallpaper. Page cards, the nav at rest and the terminal are flat.
   dark scheme is right regardless of the page theme. The one light wallpaper, `paper`, is
   only offered in the playground, whose stage then switches to `light`. Page-level glass
   (toast, sheet) follows the page theme through `data-glass-scheme` on `<html>`.
-- Demo markup is the usage markup from the snippet's docblock. Demo sidebar links carry
-  `data-demo-link` so they do not jump the page. Shortcuts in demos are written for macOS
+- Demo markup is the usage markup from the snippet's docblock. Demo links (sidebar, tab bar,
+  toolbar brand) carry `data-demo-link` so they do not jump the page.
+- Demos keep the page outline whole: a title inside a gallery card (a nav bar's large title,
+  a popover or inline dialog title) is a `<p>` with the snippet's class, since the card's own
+  `h4` follows it and the snippets style by class. Real dialogs opened from the page keep
+  their `h2`. The page starts with a "Skip to content" link to `<main id="main">`. Shortcuts in demos are written for macOS
   (`⌘K`); on other platforms a script rewrites them to `Ctrl` (`isApplePlatform`).
 - The "Code" drawer builds its copies with `site/copy.js` from `catalog.json` and `usage/`; it
   loads the deployed files first and falls back to GitHub raw when the page runs from
