@@ -258,6 +258,7 @@ const ADAPTER_TERMS = [
   'will-change: backdrop-filter', // never
   'data-glass`', // custom roots join the derived tokens
   'frameworks.md', // the framework guide
+  'Before you finish', // the checklist
 ];
 for (const [adapter] of Object.values(ADAPTER_SKILL_DIRS)) {
   const text = read(adapter);

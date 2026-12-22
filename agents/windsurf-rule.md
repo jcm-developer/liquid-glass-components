@@ -71,3 +71,22 @@ The skill is installed at `.windsurf/skills/liquid-glass/`. Before writing a com
    hand-write the material.
 5. In React, Vue, Svelte or another framework, read `references/frameworks.md` there: the
    engine needs `LiquidGlass.init(root)` after mount and owns the ARIA state it changes.
+
+## Before you finish
+
+Go through this list before calling the work done:
+
+1. `tokens.css` loads first, then each component's stylesheets from its `css` in
+   `catalog.json` (or `liquid-glass.css` alone, never both).
+2. No glass inside glass, and at most three glass surfaces visible at once on a phone (a
+   toolbar, a tab bar and a floating button already make three).
+3. Any CSS you wrote for glass has the four fallbacks (reduced transparency, increased
+   contrast, reduced motion, forced colours); `data-refract` sits on a few prominent surfaces
+   only.
+4. No placeholder content is left: example labels, links, icons and counts are the project's
+   own.
+5. In DevTools, emulate `prefers-reduced-transparency`, `prefers-contrast: more` and
+   `forced-colors: active` and check every screen still reads; open it once in a browser that
+   is not Chromium (no refraction there).
+6. Text contrast is checked over the real backdrop the glass sits on (4.5:1 for body text),
+   including its brightest part, and `data-glass-scheme` matches that backdrop.
